@@ -23,6 +23,7 @@ import (
 	"git.subcult.tv/subculture-collective/mantik/internal/allocation"
 	"git.subcult.tv/subculture-collective/mantik/internal/alpaca"
 	"git.subcult.tv/subculture-collective/mantik/internal/domain"
+	"git.subcult.tv/subculture-collective/mantik/internal/exchangecalendar"
 	"git.subcult.tv/subculture-collective/mantik/internal/forward"
 	"git.subcult.tv/subculture-collective/mantik/internal/forwardtrial"
 	"git.subcult.tv/subculture-collective/mantik/internal/loopbacktest"
@@ -118,7 +119,9 @@ func tuiService(t *testing.T, replace map[string]any) string {
 			Sleeves: []account.OwnerSleeveView{{Sleeve: allocation.Sleeve{ID: "sleeve-1", StrategyID: "strategy-1", Stage: "incubating"}}}},
 		"/v1/operations": domain.OperationsSnapshot{Readiness: domain.ReadinessReport{Capabilities: map[string]domain.CapabilityReadiness{
 			"daily_bars": {Ready: true, Status: "ready"}, "social_bluesky_intake": {Status: "degraded", Code: "connector_unavailable"}, "sec_copy_intake": {Status: "not_configured"},
-		}}, Workers: map[string]domain.WorkerHealth{"daily_bars": {LastSuccessAt: now}}},
+		}}, Workers: map[string]domain.WorkerHealth{"daily_bars": {LastSuccessAt: now}}, BookWorkers: []domain.BookWorkerStatus{
+			{Book: "book-1", Capability: "protective_monitoring", Readiness: domain.CapabilityReadiness{Status: "degraded", Code: "cycle_failed"}, Worker: domain.WorkerHealth{Capability: "protective_monitoring", WorkerID: "incubation-book-1", Book: "book-1", At: now, LastSuccessAt: now.Add(-time.Hour), ErrorCode: "cycle_failed"}},
+		}},
 		"/v1/social-history": socialwatch.Catalog{ReceiverID: "receiver-1", Watches: []socialwatch.WatchView{{Policy: socialwatch.PolicyRecord{Command: socialwatch.PolicyCommand{Policy: policy}, SHA256: "abc"}, ConnectorHandle: "someone.example.com", LastCheckedAt: now}},
 			History: []socialwatch.Entry{{SHA256: "post-1", At: now, Capture: &socialwatch.CaptureRecord{Command: socialwatch.CaptureCommand{WatchID: "watch-someone"}, Source: post}}}},
 		"/v1/social-research-dispatches": map[string]any{"records": []any{map[string]any{"at": now, "links": []any{map[string]any{"symbol": "TEST", "case_id": "case-1"}}}}},
@@ -544,6 +547,36 @@ func TestTUIAllStocks(t *testing.T) {
 	m.tab, m.current[1] = 1, 2
 	m.do(m.refresh(true))
 	wantOnScreen(t, m, "the test refuses")
+}
+
+func TestTUIHealthListsBookWorkers(t *testing.T) {
+	m := testTUI(t, tuiService(t, nil))
+	m.width, m.height = 160, 60
+	m.tab, m.current[6] = 6, 0
+	m.do(m.refresh(true))
+	wantOnScreen(t, m, "Protective monitoring, b", "cycle failed")
+	m.press("/", "book-1", "esc", "enter")
+	wantOnScreen(t, m, "Protective monitoring, book-1", "incubation-book-1")
+	// A failed cycle is expected while the market is closed, so it is greyed
+	// then. A stopped or stale worker stays red at any hour.
+	for _, c := range []struct {
+		status string
+		phase  exchangecalendar.Phase
+		state  string
+		tone   tone
+	}{
+		{"degraded", exchangecalendar.Regular, "degraded", toneBad},
+		{"degraded", exchangecalendar.Closed, "market closed", toneDim},
+		{"degraded", exchangecalendar.AfterHours, "market closed", toneDim},
+		{"stopped", exchangecalendar.Closed, "stopped", toneBad},
+		{"stale", exchangecalendar.Overnight, "stale", toneBad},
+		{"ready", exchangecalendar.Closed, "working", toneGood},
+	} {
+		state, tn := bookWorkerState(domain.CapabilityReadiness{Ready: c.status == "ready", Status: c.status}, c.phase)
+		if state != c.state || tn != c.tone {
+			t.Fatal(c.status, c.phase, state, tn)
+		}
+	}
 }
 
 func TestTUIStocksWithoutPrices(t *testing.T) {
