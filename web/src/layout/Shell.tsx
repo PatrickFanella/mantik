@@ -1,13 +1,24 @@
 import { useEffect, useRef } from "react";
 import { Link, Outlet, useParams } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Search } from "lucide-react";
+import { ActionsProvider, Notice, useActions } from "@/actions/ActionsProvider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { tabs } from "./tabs";
 import { ThemeToggle } from "./ThemeToggle";
 
-/** Shell is the tab bar above every page. */
+/** Shell is the tab bar above every page, with the app's keys and palette
+ * around it. */
 export function Shell() {
+  return (
+    <ActionsProvider>
+      <Frame />
+    </ActionsProvider>
+  );
+}
+
+function Frame() {
+  const { openPalette } = useActions();
   const params = useParams({ strict: false }) as { tab?: string };
   const activeTab = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -40,6 +51,10 @@ export function Shell() {
           })}
         </nav>
         <div className="flex items-center gap-0.5 px-1">
+          <Button variant="ghost" size="sm" className="hover:bg-bar-active/20 hover:text-bar-foreground" onClick={openPalette} aria-label="Do anything" title="Do anything (:)">
+            <Search aria-hidden />
+            <span className="hidden md:inline">Do anything</span>
+          </Button>
           <ThemeToggle />
           <form method="post" action="/sign-out" className="flex">
             <Button type="submit" variant="ghost" size="sm" className="hover:bg-bar-active/20 hover:text-bar-foreground" aria-label="Sign out" title="Sign out">
@@ -52,6 +67,7 @@ export function Shell() {
       <main className="flex min-h-0 flex-1 flex-col">
         <Outlet />
       </main>
+      <Notice />
     </div>
   );
 }

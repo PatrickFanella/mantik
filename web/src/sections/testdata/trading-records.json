@@ -1,0 +1,62 @@
+{
+  "books": null,
+  "gates": null,
+  "windows": null,
+  "plans": null,
+  "programme_runs": null,
+  "trials": null,
+  "daily_bars": [
+    {
+      "symbol": "SPY",
+      "days": 1258,
+      "first": "2021-12-13",
+      "last": "2026-12-11"
+    },
+    {
+      "symbol": "ACHR",
+      "days": 9,
+      "first": "2026-11-27",
+      "last": "2026-12-11"
+    },
+    {
+      "symbol": "BRK.B",
+      "days": 1,
+      "first": "2026-12-11",
+      "last": "2026-12-11"
+    },
+    {
+      "symbol": "QQQ",
+      "days": 0,
+      "first": "—",
+      "last": "—"
+    }
+  ],
+  "daily_bar_stocks": 4,
+  "daily_bar_last": "2026-12-11",
+  "cash_rates": [
+    {
+      "series": "DTB3",
+      "days": 1258,
+      "last": "2026-12-10",
+      "percent": "3.6000"
+    },
+    {
+      "series": "SOFR",
+      "days": 1,
+      "last": "2026-12-11",
+      "percent": "3.65"
+    },
+    {
+      "series": "FEDFUNDS",
+      "days": 2,
+      "last": "2026-12-01",
+      "percent": "4"
+    },
+    {
+      "series": "T10Y",
+      "days": 1250,
+      "last": "2026-12-11",
+      "percent": "4.2500"
+    }
+  ]
+}

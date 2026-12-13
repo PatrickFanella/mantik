@@ -1,0 +1,167 @@
+{
+  "none": {
+    "headLines": [],
+    "rows": []
+  },
+  "some": {
+    "headLines": [
+      "These are 100 of the recorded problems. The rest are in Records."
+    ],
+    "rows": [
+      {
+        "key": "exc-open-same-a",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797108180
+          },
+          {
+            "text": "open",
+            "tone": "warn"
+          },
+          {
+            "text": "daily bars stale",
+            "tone": "none"
+          },
+          {
+            "text": "Daily stock prices",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "exc-open-same-b",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797108180
+          },
+          {
+            "text": "open",
+            "tone": "warn"
+          },
+          {
+            "text": "connector unavailable",
+            "tone": "none"
+          },
+          {
+            "text": "Bluesky posts",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "exc-open-old",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796935440
+          },
+          {
+            "text": "open",
+            "tone": "warn"
+          },
+          {
+            "text": "worker stopped",
+            "tone": "none"
+          },
+          {
+            "text": "Action delivery",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "exc-resolved-new",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797104640
+          },
+          {
+            "text": "resolved",
+            "tone": "good"
+          },
+          {
+            "text": "quote stale",
+            "tone": "none"
+          },
+          {
+            "text": "Protective monitoring",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "exc-failed",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797101040
+          },
+          {
+            "text": "failed",
+            "tone": "bad"
+          },
+          {
+            "text": "alpaca unavailable",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "exc-degraded",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797097440
+          },
+          {
+            "text": "degraded",
+            "tone": "warn"
+          },
+          {
+            "text": "market scan slow",
+            "tone": "none"
+          },
+          {
+            "text": "Market scan",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "exc-pending",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797093840
+          },
+          {
+            "text": "pending",
+            "tone": "warn"
+          },
+          {
+            "text": "recovery pending",
+            "tone": "none"
+          },
+          {
+            "text": "Theory check",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  }
+}

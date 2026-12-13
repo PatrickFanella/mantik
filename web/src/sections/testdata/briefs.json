@@ -1,0 +1,475 @@
+{
+  "briefs": {
+    "brief-2026-12-06.json": {
+      "date": "2026-12-06",
+      "brief": {
+        "Version": "",
+        "BookID": "trial-book",
+        "JournalSHA256": "",
+        "SourceSHA256": "",
+        "JournalVersion": 0,
+        "AsOf": "2026-12-12T15:44:00Z",
+        "ReturnStart": "0001-01-01T00:00:00Z",
+        "SourceIDs": null,
+        "ValuationSourceIDs": null,
+        "OpeningCapital": {},
+        "Deposits": {
+          "Unavailable": "none yet"
+        },
+        "Cash": {},
+        "SettledCash": {},
+        "Equity": {
+          "Unavailable": "no valuation"
+        },
+        "BookTWR": {},
+        "SPYTWR": {},
+        "DepositEvents": null,
+        "Strategies": null,
+        "Refusals": null,
+        "IdleCashReasons": null,
+        "Halted": false
+      }
+    },
+    "brief-2026-12-07.json": {
+      "date": "2026-12-07",
+      "brief": {
+        "Version": "",
+        "BookID": "trial-book",
+        "JournalSHA256": "",
+        "SourceSHA256": "",
+        "JournalVersion": 0,
+        "AsOf": "2026-12-12T15:44:00Z",
+        "ReturnStart": "0001-01-01T00:00:00Z",
+        "SourceIDs": null,
+        "ValuationSourceIDs": null,
+        "OpeningCapital": {},
+        "Deposits": {
+          "Value": "0"
+        },
+        "Cash": {
+          "Value": "1234567.5"
+        },
+        "SettledCash": {},
+        "Equity": {
+          "Value": "0.5"
+        },
+        "BookTWR": {
+          "Value": "-0.00625"
+        },
+        "SPYTWR": {},
+        "DepositEvents": null,
+        "Strategies": [
+          {
+            "SleeveID": "s1",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          },
+          {
+            "SleeveID": "s2",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          }
+        ],
+        "Refusals": null,
+        "IdleCashReasons": null,
+        "Halted": false
+      }
+    },
+    "brief-2026-12-08.json": {
+      "date": "2026-12-08",
+      "brief": {
+        "Version": "",
+        "BookID": "trial-book",
+        "JournalSHA256": "",
+        "SourceSHA256": "",
+        "JournalVersion": 0,
+        "AsOf": "2026-12-12T15:44:00Z",
+        "ReturnStart": "0001-01-01T00:00:00Z",
+        "SourceIDs": null,
+        "ValuationSourceIDs": null,
+        "OpeningCapital": {},
+        "Deposits": {
+          "Value": "0"
+        },
+        "Cash": {
+          "Value": "1234567.5"
+        },
+        "SettledCash": {},
+        "Equity": {
+          "Value": "5"
+        },
+        "BookTWR": {
+          "Value": "0.00375"
+        },
+        "SPYTWR": {},
+        "DepositEvents": null,
+        "Strategies": [
+          {
+            "SleeveID": "s1",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          },
+          {
+            "SleeveID": "s2",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          }
+        ],
+        "Refusals": null,
+        "IdleCashReasons": null,
+        "Halted": false
+      }
+    },
+    "brief-2026-12-09.json": {
+      "date": "2026-12-09",
+      "brief": {
+        "Version": "",
+        "BookID": "trial-book",
+        "JournalSHA256": "",
+        "SourceSHA256": "",
+        "JournalVersion": 0,
+        "AsOf": "2026-12-12T15:44:00Z",
+        "ReturnStart": "0001-01-01T00:00:00Z",
+        "SourceIDs": null,
+        "ValuationSourceIDs": null,
+        "OpeningCapital": {},
+        "Deposits": {
+          "Value": "0"
+        },
+        "Cash": {
+          "Value": "1234567.5"
+        },
+        "SettledCash": {},
+        "Equity": {
+          "Value": "1000000"
+        },
+        "BookTWR": {
+          "Value": "0.0000004"
+        },
+        "SPYTWR": {},
+        "DepositEvents": null,
+        "Strategies": [
+          {
+            "SleeveID": "s1",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          },
+          {
+            "SleeveID": "s2",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          }
+        ],
+        "Refusals": null,
+        "IdleCashReasons": null,
+        "Halted": false
+      }
+    },
+    "brief-2026-12-10.json": {
+      "date": "2026-12-10",
+      "brief": {
+        "Version": "",
+        "BookID": "evidence25-book-2",
+        "JournalSHA256": "",
+        "SourceSHA256": "",
+        "JournalVersion": 0,
+        "AsOf": "2026-12-12T15:44:00Z",
+        "ReturnStart": "0001-01-01T00:00:00Z",
+        "SourceIDs": null,
+        "ValuationSourceIDs": null,
+        "OpeningCapital": {},
+        "Deposits": {
+          "Value": "0"
+        },
+        "Cash": {
+          "Value": "1234567.5"
+        },
+        "SettledCash": {},
+        "Equity": {
+          "Value": "-0.001"
+        },
+        "BookTWR": {
+          "Value": "0.00125"
+        },
+        "SPYTWR": {},
+        "DepositEvents": null,
+        "Strategies": [
+          {
+            "SleeveID": "s1",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          },
+          {
+            "SleeveID": "s2",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          }
+        ],
+        "Refusals": null,
+        "IdleCashReasons": null,
+        "Halted": false
+      }
+    },
+    "brief-2026-12-11.json": {
+      "date": "2026-12-11",
+      "brief": {
+        "Version": "",
+        "BookID": "evidence25-book-2",
+        "JournalSHA256": "",
+        "SourceSHA256": "",
+        "JournalVersion": 0,
+        "AsOf": "2026-12-12T15:44:00Z",
+        "ReturnStart": "0001-01-01T00:00:00Z",
+        "SourceIDs": null,
+        "ValuationSourceIDs": null,
+        "OpeningCapital": {},
+        "Deposits": {
+          "Value": "0"
+        },
+        "Cash": {
+          "Value": "1234567.5"
+        },
+        "SettledCash": {},
+        "Equity": {
+          "Value": "999999.995"
+        },
+        "BookTWR": {
+          "Value": "-0.0001"
+        },
+        "SPYTWR": {},
+        "DepositEvents": null,
+        "Strategies": [
+          {
+            "SleeveID": "s1",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          },
+          {
+            "SleeveID": "s2",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          }
+        ],
+        "Refusals": null,
+        "IdleCashReasons": null,
+        "Halted": false
+      }
+    },
+    "brief-2026-12-12.json": {
+      "date": "2026-12-12",
+      "brief": {
+        "Version": "",
+        "BookID": "evidence25-book-2",
+        "JournalSHA256": "",
+        "SourceSHA256": "",
+        "JournalVersion": 0,
+        "AsOf": "2026-12-12T15:44:00Z",
+        "ReturnStart": "0001-01-01T00:00:00Z",
+        "SourceIDs": null,
+        "ValuationSourceIDs": null,
+        "OpeningCapital": {},
+        "Deposits": {
+          "Value": "0"
+        },
+        "Cash": {
+          "Value": "1234567.5"
+        },
+        "SettledCash": {},
+        "Equity": {
+          "Value": "100234.567"
+        },
+        "BookTWR": {
+          "Value": "0.0123456"
+        },
+        "SPYTWR": {},
+        "DepositEvents": null,
+        "Strategies": [
+          {
+            "SleeveID": "s1",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          },
+          {
+            "SleeveID": "s2",
+            "StrategyID": "",
+            "Stage": "",
+            "State": "",
+            "Action": "",
+            "ReviewID": "",
+            "Budget": {},
+            "Scale": {},
+            "BudgetCeiling": {},
+            "FamilyStatus": "",
+            "FamilyObservedAt": "0001-01-01T00:00:00Z",
+            "Reasons": null,
+            "PendingOrders": null
+          }
+        ],
+        "Refusals": null,
+        "IdleCashReasons": null,
+        "Halted": false
+      }
+    }
+  },
+  "list": [
+    {
+      "name": "brief-2026-12-12.json",
+      "date": "2026-12-12",
+      "book_id": "evidence25-book-2",
+      "equity": "100234.567",
+      "return": "0.0123456"
+    },
+    {
+      "name": "brief-2026-12-11.json",
+      "date": "2026-12-11",
+      "book_id": "evidence25-book-2",
+      "equity": "999999.995",
+      "return": "-0.0001"
+    },
+    {
+      "name": "brief-2026-12-10.json",
+      "date": "2026-12-10",
+      "book_id": "evidence25-book-2",
+      "equity": "-0.001",
+      "return": "0.00125"
+    },
+    {
+      "name": "brief-2026-12-09.json",
+      "date": "2026-12-09",
+      "book_id": "trial-book",
+      "equity": "1000000",
+      "return": "0.0000004"
+    },
+    {
+      "name": "brief-2026-12-08.json",
+      "date": "2026-12-08",
+      "book_id": "trial-book",
+      "equity": "5",
+      "return": "0.00375"
+    },
+    {
+      "name": "brief-2026-12-07.json",
+      "date": "2026-12-07",
+      "book_id": "trial-book",
+      "equity": "0.5",
+      "return": "-0.00625"
+    },
+    {
+      "name": "brief-2026-12-06.json",
+      "date": "2026-12-06",
+      "book_id": "trial-book",
+      "equity": "",
+      "return": ""
+    }
+  ]
+}

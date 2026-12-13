@@ -2,6 +2,7 @@ package hostinfo
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -142,5 +143,102 @@ func TestDiskSpace(t *testing.T) {
 	d, ok := DiskSpace(filepath.Join(t.TempDir(), "not", "made", "yet"))
 	if !ok || d.Total == 0 || d.Free > d.Total {
 		t.Errorf("the nearest parent that exists is read: %+v %v", d, ok)
+	}
+}
+
+func TestNamedInvestigations(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "investigations")
+	for i, symbol := range []string{"AAA", "BBB"} {
+		v := Investigation{Schema: InvestigationSchema, Symbol: symbol, At: time.Date(2025, 1, 1+i, 0, 0, 0, 0, time.UTC)}
+		if _, err := SaveInvestigation(dir, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list, err := ListInvestigations(dir, 10)
+	if err != nil || len(list) != 2 || list[0].Name != "20250102T000000Z-BBB.json" || list[0].Investigation.Symbol != "BBB" {
+		t.Fatalf("names, newest first: %+v %v", list, err)
+	}
+	v, err := ReadInvestigation(dir, list[1].Name)
+	if err != nil || v.Symbol != "AAA" {
+		t.Fatalf("%+v %v", v, err)
+	}
+	if _, err := ReadInvestigation(dir, "20250103T000000Z-NONE.json"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("a missing note: %v", err)
+	}
+	if _, err := ReadInvestigation(filepath.Join(dir, "none"), list[0].Name); !errors.Is(err, ErrNotFound) {
+		t.Errorf("a missing directory: %v", err)
+	}
+}
+
+// A name that leaves its directory is refused, whether it is one a note could
+// have or not, and a symbolic link out of the directory is never followed.
+func TestNamesStayInTheirDirectory(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "inside")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	note := `{"schema":"` + InvestigationSchema + `","symbol":"OUT","at":"2025-01-01T00:00:00Z","evidence":[]}`
+	brief := `{"Request":{"Date":"2026-12-12"},"Brief":{"BookID":"outside-book"}}`
+	for name, content := range map[string]string{"20250101T000000Z-OUT.json": note, "brief.json": brief} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Links inside the directory to files outside it, a directory with a note's
+	// name, and a file that is no note.
+	for link, target := range map[string]string{"20250101T000000Z-LNK.json": "../20250101T000000Z-OUT.json", "link.json": "../brief.json", "abs.json": filepath.Join(root, "brief.json")} {
+		if err := os.Symlink(target, filepath.Join(dir, link)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Mkdir(filepath.Join(dir, "20250101T000000Z-DIR.json"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "plain.json"), []byte(`{`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, name := range []string{"", ".", "..", "../20250101T000000Z-OUT.json", "../brief.json", "/etc/passwd", filepath.Join(root, "brief.json"), "sub/brief.json", `sub\brief.json`, "a\x00.json", "./brief.json"} {
+		if _, err := ReadInvestigation(dir, name); !errors.Is(err, ErrBadName) {
+			t.Errorf("investigation %q: %v", name, err)
+		}
+		if _, err := ReadBrief(dir, name); !errors.Is(err, ErrBadName) {
+			t.Errorf("brief %q: %v", name, err)
+		}
+	}
+	for _, name := range []string{"20250101T000000Z-LNK.json", "20250101T000000Z-DIR.json", "20250101T000000Z-NONE.json"} {
+		if _, err := ReadInvestigation(dir, name); !errors.Is(err, ErrNotFound) {
+			t.Errorf("investigation %q: %v", name, err)
+		}
+	}
+	for _, name := range []string{"link.json", "abs.json", "20250101T000000Z-DIR.json", "plain.json", "none.json"} {
+		if _, err := ReadBrief(dir, name); !errors.Is(err, ErrNotFound) {
+			t.Errorf("brief %q: %v", name, err)
+		}
+	}
+	if list, err := ListInvestigations(dir, 10); err != nil || len(list) != 0 {
+		t.Errorf("a link or directory is not a note: %+v %v", list, err)
+	}
+	if list, err := ListBriefs(dir); err != nil || len(list) != 0 {
+		t.Errorf("a link is not a brief: %+v %v", list, err)
+	}
+}
+
+func TestNamedBriefs(t *testing.T) {
+	dir := t.TempDir()
+	for name, date := range map[string]string{"a.json": "2026-12-10", "b.json": "2026-12-12"} {
+		raw, err := json.Marshal(BriefReceipt{Request: BriefRequest{Date: date}, Brief: service.DailyBrief{BookID: "book"}})
+		if err != nil || os.WriteFile(filepath.Join(dir, name), raw, 0o600) != nil {
+			t.Fatal(err)
+		}
+	}
+	list, err := ListBriefs(dir)
+	if err != nil || len(list) != 2 || list[0].Name != "b.json" || list[1].Name != "a.json" {
+		t.Fatalf("names, newest day first: %+v %v", list, err)
+	}
+	r, err := ReadBrief(dir, "a.json")
+	if err != nil || r.Request.Date != "2026-12-10" || r.Brief.BookID != "book" {
+		t.Errorf("%+v %v", r, err)
 	}
 }

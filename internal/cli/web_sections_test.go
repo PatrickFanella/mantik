@@ -13,6 +13,7 @@ import (
 
 	"git.subcult.tv/subculture-collective/mantik/internal/domain"
 	"git.subcult.tv/subculture-collective/mantik/internal/exchangecalendar"
+	"git.subcult.tv/subculture-collective/mantik/internal/hostinfo"
 )
 
 // The web app (web/) copies the terminal app's tabs. web/src/tabs.json names
@@ -24,45 +25,31 @@ import (
 // section as "tab/section", an action as "tab/section key". Remove an entry
 // when its section or action is added to web/src/sections.json.
 var webPending = []string{
-	"home/home",
 	"stocks/stocks", "stocks/stocks i", "stocks/stocks w", "stocks/stocks t",
 	"stocks/scan", "stocks/scan i", "stocks/scan w", "stocks/scan t",
 	"stocks/all", "stocks/all i", "stocks/all w", "stocks/all t",
-	"portfolio/account", "portfolio/account i", "portfolio/account w", "portfolio/account t",
-	"portfolio/orders", "portfolio/orders i", "portfolio/orders w", "portfolio/orders t",
-	"portfolio/book", "portfolio/book p", "portfolio/book u", "portfolio/book x", "portfolio/book c", "portfolio/book d", "portfolio/book n",
-	"portfolio/fills",
-	"portfolio/deposits",
-	"social/accounts", "social/accounts b", "social/accounts e", "social/accounts a", "social/accounts p",
-	"social/posts", "social/posts i", "social/posts o",
-	"social/research",
-	"social/insider",
-	"social/limits",
-	"trading/windows",
-	"trading/forward-trials",
-	"trading/trial-admissions",
+	"portfolio/account i", "portfolio/account w", "portfolio/account t",
+	"portfolio/orders i", "portfolio/orders w", "portfolio/orders t",
+	"portfolio/book p", "portfolio/book u", "portfolio/book x", "portfolio/book c", "portfolio/book d", "portfolio/book n",
+	"social/accounts b", "social/accounts e", "social/accounts a", "social/accounts p",
+	"social/posts i", "social/posts o",
 	"trading/collector", "trading/collector a", "trading/collector v",
-	"trading/strategies",
-	"trading/ideas",
-	"trading/decisions",
-	"research/notes", "research/notes n", "research/notes o",
+	"research/notes n", "research/notes o",
 	"research/theories",
 	"research/theory-outcomes",
-	"research/briefs",
 	"research/cases",
 	"research/news",
 	"research/questions",
 	"research/trials",
 	"research/methods",
-	"system/problems", "system/problems x",
-	"system/services", "system/services a", "system/services t", "system/services x",
-	"system/data", "system/data i", "system/data w", "system/data t",
-	"system/activity",
+	"system/problems x",
+	"system/services a", "system/services t", "system/services x",
+	"system/data i", "system/data w", "system/data t",
 	"runs/start", "runs/start enter",
 	"runs/jobs", "runs/jobs x",
 	"runs/commands", "runs/commands a",
-	"records/lists", "records/lists enter", "records/lists o",
-	"records/list", "records/list o",
+	"records/lists enter", "records/lists o",
+	"records/list o",
 }
 
 type webTab struct {
@@ -271,6 +258,85 @@ func TestWebHealthFixture(t *testing.T) {
 		}
 		if !bytes.Equal(got, want) {
 			t.Errorf("web/src/sections/testdata/%s is out of date; run UPDATE_WEB_FIXTURES=1 go test -run TestWebHealthFixture ./internal/cli", name)
+		}
+	}
+}
+
+// TestWebServicesFixture writes the units the service list can hold, as
+// GET /api/services sends them, and the rows unitsPane makes of them. The web
+// app's tests read both files and expect its System › Services to give the
+// same rows, order and tones. Run with UPDATE_WEB_FIXTURES=1 to rewrite them.
+func TestWebServicesFixture(t *testing.T) {
+	next := time.Date(2026, 12, 14, 14, 45, 0, 0, time.UTC)
+	last := time.Date(2026, 12, 12, 14, 45, 0, 0, time.UTC)
+	units := []hostinfo.Unit{
+		{Unit: "mantik-supervisor.service", Load: "loaded", Active: "active", Sub: "running", Description: "Mantik supervisor"},
+		{Unit: "mantik-safety-quotes.service", Load: "loaded", Active: "inactive", Sub: "dead", Description: "Mantik safety quotes"},
+		{Unit: "mantik-qual-collect.timer", Load: "loaded", Active: "active", Sub: "waiting", Description: "Collector\ttimer\n  every   weekday\u200b", Next: next, Last: last, Timed: true},
+		{Unit: "mantik-qual-collect.service", Load: "loaded", Active: "inactive", Sub: "dead", Description: "Collector", Next: next, Last: last, Timed: true},
+		{Unit: "mantik-research.service", Load: "loaded", Active: "activating", Sub: "start", Description: "Research", Timed: true},
+		{Unit: "mantik-trial-collect.timer", Load: "loaded", Active: "active", Sub: "waiting", Description: "A timer with no next run", Timed: true},
+		{Unit: "mantik-trial-admit.timer", Load: "loaded", Active: "inactive", Sub: "dead", Description: "Trial admission timer", Timed: true},
+		{Unit: "mantik-trial-safety.path", Load: "loaded", Active: "active", Sub: "waiting", Description: "Trial safety path"},
+		{Unit: "mantik-feed-collector.service", Load: "loaded", Active: "failed", Sub: "failed", Description: "Feed collector"},
+		{Unit: "mantik-follow-quotes.service", Load: "loaded", Active: "activating", Sub: "start", Description: "Follow quotes"},
+		{Unit: "mantik-dev-mantik-1", Active: "active", Sub: "Up 2 hours (healthy)", Description: "Docker container", Docker: true},
+		{Unit: "mantik-dev-postgres-1", Active: "active", Sub: "Up 2 hours (unhealthy)", Description: "Docker container", Docker: true},
+		{Unit: "mantik-dev-migrate-1", Active: "exited", Sub: "Exited (0) 2 hours ago", Description: "Docker container", Docker: true},
+	}
+
+	toneName := map[tone]string{toneNone: "none", toneDim: "dim", toneGood: "good", toneBad: "bad", toneWarn: "warn"}
+	type cell struct {
+		Text string   `json:"text"`
+		Tone string   `json:"tone"`
+		Num  *float64 `json:"num,omitempty"`
+	}
+	type row struct {
+		Key   string `json:"key"`
+		Cells []cell `json:"cells"`
+	}
+	var rows []row
+	tuiUnits := make([]tuiUnit, len(units))
+	for i, u := range units {
+		tuiUnits[i] = tuiUnit(u)
+	}
+	for _, r := range unitsPane(tuiUnits, nil).rows {
+		got := row{Key: r.key}
+		for i, c := range r.cells {
+			switch {
+			case i == 2: // times are written by the browser in its own zone
+				c.text = ""
+			case i == 1 && strings.HasPrefix(c.text, "next run "):
+				c.text = "next run"
+			}
+			out := cell{Text: c.text, Tone: toneName[c.tone]}
+			if c.numeric {
+				out.Num = &c.num
+			}
+			got.Cells = append(got.Cells, out)
+		}
+		rows = append(rows, got)
+	}
+
+	for name, value := range map[string]any{"services.json": units, "services-rows.json": rows} {
+		want, err := json.MarshalIndent(value, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		want = append(want, '\n')
+		path := filepath.Join("..", "..", "web", "src", "sections", "testdata", name)
+		if os.Getenv("UPDATE_WEB_FIXTURES") != "" {
+			if err := os.WriteFile(path, want, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		got, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("web/src/sections/testdata/%s is out of date; run UPDATE_WEB_FIXTURES=1 go test -run TestWebServicesFixture ./internal/cli", name)
 		}
 	}
 }
