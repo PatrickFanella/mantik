@@ -3,7 +3,9 @@ import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { builtSection } from "./layout/tabs";
 import { makeRouter } from "./router";
+import home from "./sections/testdata/home.json";
 import operations from "./sections/testdata/operations.json";
 import tabs from "./tabs.json";
 
@@ -18,7 +20,10 @@ const href = (router: ReturnType<typeof makeRouter>) => router.state.location.hr
 describe("routes", () => {
   beforeEach(() => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {}); // jsdom has no scrolling; the router resets it on navigation
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(operations), { headers: { "Content-Type": "application/json" } })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => new Response(JSON.stringify(url === "/api/home" ? home.cases[0].overview : operations), { headers: { "Content-Type": "application/json" } })),
+    );
   });
   afterEach(() => {
     cleanup();
@@ -28,9 +33,9 @@ describe("routes", () => {
 
   it("opens Home first, as the terminal app does", async () => {
     const router = renderAt("/");
-    expect(await screen.findByText("Home › Overview is not in the web app yet.")).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Alpaca paper account" })).toBeTruthy();
     expect(href(router)).toBe("/home/home");
-    expect(fetch).not.toHaveBeenCalled();
+    expect(vi.mocked(fetch).mock.calls.map((c) => c[0])).toEqual(["/api/home"]);
   });
 
   it("opens a tab on its first section", async () => {
@@ -40,13 +45,21 @@ describe("routes", () => {
   });
 
   it("has every tab and section of the terminal app, in its order", async () => {
-    renderAt("/system/problems");
+    renderAt("/system/health");
     const tabBar = await screen.findByRole("navigation", { name: "Tabs" });
     expect(within(tabBar).getAllByRole("link").map((a) => a.textContent)).toEqual(tabs.map((t) => t.title));
     expect(within(tabBar).getByRole("link", { name: "System" }).getAttribute("aria-current")).toBe("page");
     const sections = screen.getByRole("navigation", { name: "System sections" });
     expect(within(sections).getAllByRole("link").map((a) => a.textContent)).toEqual(["Health", "Problems", "Services", "Data", "Activity"]);
-    expect(screen.getByText("System › Problems is not in the web app yet.")).toBeTruthy();
+  });
+
+  // The first section not built yet, wherever it is, so the test survives
+  // each section PR; it is skipped once every section is built.
+  const unbuilt = tabs.flatMap((tab) => tab.sections.map((section) => ({ tab, section }))).find(({ tab, section }) => !builtSection(tab.id, section.id));
+  it.skipIf(!unbuilt)("says when a section is not in the web app yet", async () => {
+    const { tab, section } = unbuilt!;
+    renderAt(`/${tab.id}/${section.id}`);
+    expect(await screen.findByText(`${tab.title} › ${section.title} is not in the web app yet.`)).toBeTruthy();
   });
 
   it("refuses a tab or section the terminal app does not have", async () => {

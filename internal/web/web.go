@@ -94,6 +94,7 @@ func New(cfg Config) (*Server, error) {
 	// Local routes are JSON under /api/.
 	mux.Handle("/api/home", s.signedIn(s.home()))
 	s.files(mux)
+	mux.Handle("/api/ideas", s.signedIn(s.ideas()))
 	mux.Handle("/api/", s.signedIn(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, "there is no such route", "not_found")
 	})))

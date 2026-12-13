@@ -62,7 +62,7 @@ describe("Research", () => {
     expect(reads(fetcher)).toContain(`/api/investigations/${nvda}`);
     expect(within(detail).getByText(/research note, not trading advice/)).toBeTruthy();
     expect(within(detail).getByText("PRICES")).toBeTruthy();
-    const link = within(detail).getByRole("link", { name: "Open the page for NVDA" });
+    const link = within(detail).getByRole("link", { name: "Open NVDA" });
     expect(link.getAttribute("href")).toBe("/stocks/NVDA");
   });
 
