@@ -897,10 +897,17 @@ reload shows them again, and they end when `mantik web` stops. It keeps the
 newest 50. The terminal app's runs are its own and are not listed.
 
 A row opens to the command as a reader would type it, why it failed, and its
-output so far as plain text without colours. While the run runs, its output is
-read again every second and stays scrolled to the newest line unless the
-reader scrolls up. Once it has ended it is not read again. The terminal app
-shows only the newest 200 lines of a running run; the page shows them all.
+output so far as plain text without colours. While the run runs, the page
+follows its output over server-sent events from
+[`GET /api/jobs/{id}/events`](#get-apijobsidevents), so each line is sent once,
+as it is written, and the page stays scrolled to the newest line unless the
+reader scrolls up. When the run ends the page reads its output once from
+`GET /api/jobs/{id}`, and does not read it again. If the stream drops before
+the run ends, the page reads the output once, says so, and does not follow the
+run any more; Reload follows it again, and so does reloading the browser. A
+page keeps the newest 256 KiB of a run's output, as the server does. The
+terminal app shows only the newest 200 lines of a running run; the page shows
+them all. The list of runs is still read every second.
 
 `x` stops the run under the cursor, or the opened one, after the terminal app's
 question "Stop this run?" with the run's title. The run gets an interrupt and
@@ -1321,6 +1328,14 @@ terminal app's end when it quits: each gets an interrupt, and `mantik web`
 waits up to 6 seconds for each before it exits. Without a runner
 (`Config.Jobs`) the job routes answer `503 {"code":"jobs_unavailable"}`.
 
+A run inherits `mantik web`'s environment. Like the terminal app, `mantik web`
+puts the service token there at start (`MANTIK_API_TOKEN`, or the token
+`scripts/install.sh` wrote for this machine's service), so commands that call
+the service, such as `bluesky-watch`, `investigate` and `recover`, are let in.
+The token never reaches the browser or the log. Unlike the terminal app,
+`mantik web` does not add `--api-url`: a run calls the commands' default
+address, `http://127.0.0.1:40880`, unless its arguments name another.
+
 ### `GET /api/jobs/{id}`
 
 One run with `lines`: what it has printed so far on standard output and error,
@@ -1328,6 +1343,45 @@ as plain lines (`hostjob.PlainLine`: colours and control characters removed, a
 tab as four spaces, a progress bar at its last state). The newest 256 KiB are
 kept. `lines` is `[]` before the run prints anything. An unknown id answers
 `404 {"code":"unknown_job"}`.
+
+### `GET /api/jobs/{id}/events`
+
+A run's output as server-sent events (`Content-Type: text/event-stream`,
+`Cache-Control: no-store`), for a page that follows a long run. Only GET is
+accepted; any other method answers `405`. An unknown id answers
+`404 {"code":"unknown_job"}`, as the other run routes do.
+
+Two kinds of event, each with a JSON object as its data:
+
+- `output`, `{"from": 2, "lines": ["…", "…"]}`: keep the first `from` lines you
+  hold, then add `lines`. The first event has `from` 0 and every line the run
+  has kept, which is `[]` before it prints anything. After that, `from` is the
+  first line that changed: the last line sent when it was not finished yet (it
+  had no line break) or when a carriage return redrew it, so such a line is
+  sent again, whole, each time it grows. The lines are plain, as in
+  `GET /api/jobs/{id}`.
+- `end`, the run as `GET /api/jobs` lists it, with its final `state`. It comes
+  after the last `output` event. The server then ends the stream, so the
+  browser's `EventSource` must close it, or it would reconnect and replay the
+  output.
+
+A run keeps only its newest 256 KiB of output. When a reader is so far behind
+that older lines were dropped before they were sent, the next `output` event
+has `from` 0 and starts at the oldest line the run still has: the reader
+replaces everything it holds, which is what `GET /api/jobs/{id}` would show. A
+reader that keeps up never sees this. A page that streams a very long run
+keeps only the newest 256 KiB itself, so it never holds more than the server.
+
+Events for a burst of output are batched: at least 100 ms pass between two
+`output` events, and the stream otherwise waits for the run to write; it does
+not poll. A `: keep-alive` comment goes out after 20 seconds without an event,
+so a proxy does not close a quiet stream. A run that has ended gets its output
+and the `end` event at once. Each event is flushed as it is written
+(`http.ResponseController`), and the route is not wrapped by anything that
+buffers or compresses; `X-Accel-Buffering: no` is set for proxies that would.
+`tailscale serve` passes the stream through. Closing the page ends the request,
+and the server frees the stream at once; the run goes on. A write that takes
+30 seconds fails and ends the stream.
 
 ### `POST /api/jobs/{id}/stop`
 
