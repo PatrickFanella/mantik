@@ -1,3 +1,5 @@
 [
+  { "tab": "research", "section": "notes", "everySeconds": 10, "actions": [] },
+  { "tab": "research", "section": "briefs", "everySeconds": 60, "actions": [] },
   { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] }
 ]

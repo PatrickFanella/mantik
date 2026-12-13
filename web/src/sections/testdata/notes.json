@@ -1,0 +1,320 @@
+{
+  "list": [
+    {
+      "name": "20261212T154400Z-NVDA.json",
+      "at": "2026-12-12T15:44:00Z",
+      "symbol": "NVDA",
+      "stock": "NVIDIA Corp",
+      "facts": 5,
+      "found": "A weak week after a strong year."
+    },
+    {
+      "name": "20261212T140000Z-AMD.json",
+      "at": "2026-12-12T14:14:00Z",
+      "symbol": "AMD",
+      "facts": 1,
+      "found": "No write-up. the writer is not signed in"
+    },
+    {
+      "name": "20261211T200000Z-BRK.B.json",
+      "at": "2026-12-11T19:44:00Z",
+      "symbol": "BRK.B",
+      "stock": "Berkshire Hathaway",
+      "facts": 0,
+      "found": "Quiet."
+    },
+    {
+      "name": "20261210T200000Z-SPY.json",
+      "at": "2026-12-10T19:44:00Z",
+      "symbol": "SPY",
+      "facts": 0,
+      "found": "Flat."
+    },
+    {
+      "name": "20261209T200000Z-QQQ.json",
+      "at": "2026-12-09T19:44:00Z",
+      "symbol": "QQQ",
+      "facts": 0,
+      "found": "No write-up."
+    }
+  ],
+  "notes": {
+    "20261209T200000Z-QQQ.json": {
+      "schema": "mantik-stock-investigation-v1",
+      "authority": "",
+      "symbol": "QQQ",
+      "at": "2026-12-09T19:44:00Z",
+      "evidence": null
+    },
+    "20261210T200000Z-SPY.json": {
+      "schema": "mantik-stock-investigation-v1",
+      "authority": "",
+      "symbol": "SPY",
+      "at": "2026-12-10T19:44:00Z",
+      "evidence": null,
+      "write_up": {
+        "provider": "claude",
+        "prompt_sha256": "",
+        "summary": "Flat.",
+        "findings": null,
+        "risks": null,
+        "questions": null,
+        "dropped": 0,
+        "theories": [
+          {
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA"
+            ],
+            "reason": "r",
+            "evidence": [
+              "P1"
+            ]
+          },
+          {
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA"
+            ],
+            "reason": "r",
+            "evidence": [
+              "P1"
+            ]
+          }
+        ]
+      }
+    },
+    "20261211T200000Z-BRK.B.json": {
+      "schema": "mantik-stock-investigation-v1",
+      "authority": "",
+      "symbol": "BRK.B",
+      "name": "Berkshire Hathaway",
+      "at": "2026-12-11T19:44:00Z",
+      "evidence": null,
+      "write_up": {
+        "provider": "codex",
+        "prompt_sha256": "",
+        "summary": "Quiet.",
+        "findings": null,
+        "risks": null,
+        "questions": null,
+        "dropped": 0,
+        "theories": [
+          {
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA"
+            ],
+            "reason": "r",
+            "evidence": [
+              "P1"
+            ]
+          }
+        ],
+        "unread_theories": 1
+      },
+      "theories_failure": "the service refused them"
+    },
+    "20261212T140000Z-AMD.json": {
+      "schema": "mantik-stock-investigation-v1",
+      "authority": "",
+      "symbol": "AMD",
+      "at": "2026-12-12T14:14:00Z",
+      "evidence": [
+        {
+          "id": "P1",
+          "kind": "price",
+          "source": "alpaca",
+          "text": "Closed at 120."
+        }
+      ],
+      "write_up_failure": "the writer is not signed in"
+    },
+    "20261212T154400Z-NVDA.json": {
+      "schema": "mantik-stock-investigation-v1",
+      "authority": "",
+      "symbol": "NVDA",
+      "name": "NVIDIA Corp",
+      "question": "Is the  dip   a buying chance?",
+      "at": "2026-12-12T15:44:00Z",
+      "evidence": [
+        {
+          "id": "P1",
+          "kind": "price",
+          "source": "alpaca",
+          "text": "Closed at 140.10, down 4% on the week."
+        },
+        {
+          "id": "N2",
+          "kind": "news",
+          "at": "2026-12-11",
+          "source": "Reuters",
+          "text": "Chip   demand\nstays strong."
+        },
+        {
+          "id": "E3",
+          "kind": "event",
+          "at": "2026-12-10",
+          "source": "alpaca",
+          "text": "Dividend of 0.01."
+        },
+        {
+          "id": "X4",
+          "kind": "post",
+          "at": "2026-12-12T09:00:00Z",
+          "source": "bluesky:someone",
+          "text": "Buying more."
+        },
+        {
+          "id": "N5",
+          "kind": "news",
+          "source": "AP",
+          "text": "No date."
+        }
+      ],
+      "missing": {
+        "events": "timed out",
+        "post": "the feed\nis down"
+      },
+      "write_up": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "",
+        "summary": "A weak week after a strong year.",
+        "findings": [
+          {
+            "text": "Fell 4% on the week.",
+            "evidence": [
+              "P1"
+            ]
+          },
+          {
+            "text": "No evidence listed",
+            "evidence": null
+          }
+        ],
+        "risks": [
+          {
+            "text": "News may already be priced in.",
+            "evidence": [
+              "N2",
+              "N5"
+            ]
+          }
+        ],
+        "questions": [
+          "What did earnings say?"
+        ],
+        "dropped": 2,
+        "theories": [
+          {
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA"
+            ],
+            "reason": "r",
+            "evidence": [
+              "P1"
+            ]
+          },
+          {
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA"
+            ],
+            "reason": "r",
+            "evidence": [
+              "P1"
+            ]
+          },
+          {
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA"
+            ],
+            "reason": "r",
+            "evidence": [
+              "P1"
+            ]
+          }
+        ]
+      },
+      "theories": {
+        "id": "",
+        "symbol": "",
+        "note_at": "0001-01-01T00:00:00Z",
+        "proposer": {
+          "provider": "",
+          "prompt_sha256": ""
+        },
+        "theories": [
+          {
+            "number": 1,
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA"
+            ],
+            "reason": "Buys after a  weak week.",
+            "evidence": [
+              "P1",
+              "N2"
+            ],
+            "status": "kept",
+            "name": "Weak week",
+            "kind": "expression",
+            "cadence": "daily"
+          },
+          {
+            "number": 2,
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA",
+              "AMD"
+            ],
+            "reason": "Follows momentum.",
+            "evidence": [
+              "P1"
+            ],
+            "status": "kept",
+            "name": "Momentum",
+            "kind": "momentum",
+            "cadence": "weekly"
+          },
+          {
+            "number": 3,
+            "spec": {
+              "kind": "expression"
+            },
+            "symbols": [
+              "NVDA"
+            ],
+            "reason": "Reads tomorrow's price.",
+            "evidence": [],
+            "status": "dropped",
+            "dropped": "its rule looks ahead"
+          }
+        ],
+        "recorded_at": "0001-01-01T00:00:00Z"
+      },
+      "tried_theories": [
+        "Buy the dip: failed its history check."
+      ]
+    }
+  }
+}
