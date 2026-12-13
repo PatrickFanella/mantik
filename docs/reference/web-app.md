@@ -630,9 +630,9 @@ The same list as the terminal app's Records › All records: each catalogue the
 service publishes, in the reader's words, with its service path. It comes from
 [`GET /api/record-lists`](#get-apirecord-lists), which serves the Go list in
 `internal/recordlists` that the terminal app also reads, so the two cannot
-differ. Both read it once an hour. Pressing a
-row opens that catalogue under Opened (the terminal app's Enter), and Back
-returns to the list. The terminal app's `enter` and `o` keys are not bound in
+differ. Both read it once an hour. Pressing a row, or Enter on the row under
+the cursor, opens that catalogue under Opened, as Enter does in the terminal
+app, and Back returns to the list. The terminal app's `o` key is not bound in
 the web app yet.
 
 ### Records › Opened
