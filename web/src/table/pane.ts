@@ -37,6 +37,16 @@ export interface Detail {
   /** stocks are linked to their pages above the parts. */
   stocks?: string[];
   parts: { heading?: string; value: unknown }[];
+  /** stock is a symbol whose page (/stocks/<symbol>) the row opens to. */
+  stock?: string;
+}
+
+/** Fact is one labelled line above a table or on a page, as the terminal
+ * app's factLines draw it. */
+export interface Fact {
+  label: string;
+  text: string;
+  tone?: Tone;
 }
 
 /** RowLink is where a row goes instead of opening its details. */
@@ -58,10 +68,13 @@ export type HeadLine = { text: string; tone?: Tone }[];
 export interface Pane {
   columns: Column[];
   rows: Row[];
+  /** head is what the terminal app draws above the table: facts about the rows as a whole. */
+  head?: Fact[];
   /** empty is said instead of a table without rows. */
   empty: string;
-  /** head is what the section says above the table, rows or not. */
-  head?: HeadLine[];
+  /** headLines is what the section says above the table, rows or not, as
+   * lines of toned pieces rather than labelled facts. */
+  headLines?: HeadLine[];
 }
 
 /** timeCell is the terminal app's timeCell: a dim time that sorts by its

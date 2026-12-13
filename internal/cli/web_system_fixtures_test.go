@@ -31,8 +31,8 @@ type systemFixtureRow struct {
 }
 
 type systemFixturePane struct {
-	Head []string           `json:"head"`
-	Rows []systemFixtureRow `json:"rows"`
+	HeadLines []string           `json:"headLines"`
+	Rows      []systemFixtureRow `json:"rows"`
 }
 
 var ansiEscape = regexp.MustCompile(`\x1b\[[0-9;]*m`)
@@ -42,14 +42,14 @@ var ansiEscape = regexp.MustCompile(`\x1b\[[0-9;]*m`)
 // their sort value is kept.
 func systemFixture(p tuiPane, timeColumns ...int) systemFixturePane {
 	toneName := map[tone]string{toneNone: "none", toneDim: "dim", toneGood: "good", toneBad: "bad", toneWarn: "warn"}
-	out := systemFixturePane{Head: []string{}, Rows: []systemFixtureRow{}}
+	out := systemFixturePane{HeadLines: []string{}, Rows: []systemFixtureRow{}}
 	if p.head != nil {
 		lines := p.head(200)
 		for len(lines) > 0 && lines[len(lines)-1] == "" {
 			lines = lines[:len(lines)-1]
 		}
 		for _, line := range lines {
-			out.Head = append(out.Head, ansiEscape.ReplaceAllString(line, ""))
+			out.HeadLines = append(out.HeadLines, ansiEscape.ReplaceAllString(line, ""))
 		}
 	}
 	for _, r := range p.rows {

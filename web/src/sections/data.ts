@@ -1,6 +1,6 @@
 // System › Data, copied from dataPane in internal/cli/tui_sections.go: the
 // cash rates, then the stocks with retained daily prices.
-// TestWebDataFixture writes Go's head and rows for testdata/trading-records.json
+// TestWebDataFixture writes Go's head lines and rows for testdata/trading-records.json
 // to testdata/data.json, and data.test.ts expects the same here.
 import type { storage } from "@/api/types.gen";
 import { stockLink } from "@/lib/stock";
@@ -21,7 +21,7 @@ export function dataPane(r: storage.TradingRecords): Pane {
       link: stockLink(b.symbol),
     })),
     empty: "No daily price is retained.",
-    head: (r.cash_rates ?? []).map((c) => [
+    headLines: (r.cash_rates ?? []).map((c) => [
       { text: `Cash rate ${plain(c.series)}: ${trimDecimal(c.percent)}% on ${c.last}` },
       { text: ` (${plural(c.days, "day")})`, tone: "dim" },
     ]),

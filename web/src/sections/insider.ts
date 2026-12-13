@@ -146,5 +146,5 @@ export function insiderPane({ filings: f, opened, archive }: InsiderAnswer, now:
       if (!shown.has(c.dispatch.command.accession)) rows.push(archivedRow(c, now));
     }
   }
-  return { columns, rows, empty: "No insider filing has been read yet.", head: [[{ text: rule, tone: "dim" }]] };
+  return { columns, rows, empty: "No insider filing has been read yet.", headLines: [[{ text: rule, tone: "dim" }]] };
 }

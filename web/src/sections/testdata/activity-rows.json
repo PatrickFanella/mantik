@@ -1,10 +1,10 @@
 {
   "none": {
-    "head": [],
+    "headLines": [],
     "rows": []
   },
   "some": {
-    "head": [],
+    "headLines": [],
     "rows": [
       {
         "key": "90",

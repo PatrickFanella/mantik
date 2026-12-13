@@ -153,12 +153,12 @@ describe("insiderPane", () => {
   });
 
   it("says the rule above the table, and how many cases are used", () => {
-    const text = (p: Pane) => p.head?.map((l) => l.map((x) => x.text).join("")).join(" ");
+    const text = (p: Pane) => p.headLines?.map((l) => l.map((x) => x.text).join("")).join(" ");
     const withOpened = { opened: input.opened } as Partial<InsiderAnswer>;
-    expect(text(insider(withOpened))).toBe(expected.insider.head);
-    expect(insider(withOpened).head?.[0][0].tone).toBe("dim");
+    expect(text(insider(withOpened))).toBe(expected.insider.headLines);
+    expect(insider(withOpened).headLines?.[0][0].tone).toBe("dim");
     const none = insiderPane({ filings: input.no_filings, opened: { capacity: 256, records: null, archived: 0 } } as unknown as InsiderAnswer, now);
-    expect(text(none)).toBe(expected.insider_none.head);
+    expect(text(none)).toBe(expected.insider_none.headLines);
     expect(none.empty).toBe(expected.insider_none.empty);
     expect(none.rows).toEqual([]);
   });
@@ -166,7 +166,7 @@ describe("insiderPane", () => {
   it("says the intake is off when the service is not configured", () => {
     const pane = insiderPane({ filings: input.unconfigured } as unknown as InsiderAnswer, now);
     expect(pane.empty).toBe(expected.insider_unconfigured.empty);
-    expect(pane.head).toBeUndefined();
+    expect(pane.headLines).toBeUndefined();
     expect(pane.rows).toEqual([]);
   });
 

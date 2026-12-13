@@ -172,7 +172,7 @@
   },
   "insider": {
     "empty": "No insider filing has been read yet.",
-    "head": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 1 of 256 cases used. 2 finished and archived.",
+    "headLines": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 1 of 256 cases used. 2 finished and archived.",
     "rows": [
       {
         "key": "0000320193-26-000009",
@@ -421,17 +421,17 @@
   },
   "insider_none": {
     "empty": "No insider filing has been read yet.",
-    "head": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 0 of 256 cases used.",
+    "headLines": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 0 of 256 cases used.",
     "rows": []
   },
   "insider_unconfigured": {
     "empty": "Insider filings for all stocks are off. Start the service with --sec-market-filings to read them.",
-    "head": "",
+    "headLines": "",
     "rows": []
   },
   "insider_with_archive": {
     "empty": "No insider filing has been read yet.",
-    "head": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 1 of 256 cases used. 2 finished and archived.",
+    "headLines": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 1 of 256 cases used. 2 finished and archived.",
     "rows": [
       {
         "key": "0000320193-26-000009",

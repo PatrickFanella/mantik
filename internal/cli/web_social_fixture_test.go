@@ -126,7 +126,7 @@ func TestWebSocialFixture(t *testing.T) {
 		return recordPane(items, researchStartedColumns, true, researchStartedEmpty)
 	}
 
-	// The insider pane's head is one paragraph the terminal app wraps; the web
+	// The insider pane's head lines are one paragraph the terminal app wraps; the web
 	// app draws it as one line, so the fixture joins it.
 	insider := func(f service.SecMarketFilings, o storage.SECMarketResearchCatalog, a *storage.SECMarketArchivePage) map[string]any {
 		p := insiderPane(f, o, a)
@@ -135,7 +135,7 @@ func TestWebSocialFixture(t *testing.T) {
 		if p.head != nil {
 			head = ansiEscape.ReplaceAllString(strings.Join(strings.Fields(strings.Join(p.head(200), " ")), " "), "")
 		}
-		return map[string]any{"head": head, "empty": p.empty, "rows": out.Rows}
+		return map[string]any{"headLines": head, "empty": p.empty, "rows": out.Rows}
 	}
 	social := func(p tuiPane, timeColumns ...int) map[string]any {
 		out := systemFixture(p, timeColumns...)

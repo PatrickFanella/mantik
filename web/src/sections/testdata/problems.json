@@ -1,10 +1,10 @@
 {
   "none": {
-    "head": [],
+    "headLines": [],
     "rows": []
   },
   "some": {
-    "head": [
+    "headLines": [
       "These are 100 of the recorded problems. The rest are in Records."
     ],
     "rows": [

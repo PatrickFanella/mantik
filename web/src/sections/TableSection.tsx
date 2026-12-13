@@ -3,9 +3,10 @@
 import { useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useServiceRead } from "@/lib/api";
+import { useServiceRead, type ServiceError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { DataTable, toneClass, useDataTable, visibleRows } from "@/table/DataTable";
+import { Facts } from "@/table/Facts";
 import { useKeepPlace } from "@/table/keepPlace";
 import type { Pane } from "@/table/pane";
 import { CloseButton, RowDetail } from "@/table/RowDetail";
@@ -21,10 +22,12 @@ interface TableSectionProps<T> extends SectionProps {
   read?: (path: string, signal?: AbortSignal) => Promise<T>;
   /** toPane turns the answer into the table; readAt is when it was read. */
   toPane: (data: T, readAt: Date) => Pane;
+  /** recover turns a failed read into an answer, or throws a better error. */
+  recover?: (err: ServiceError) => T | undefined;
 }
 
-export function TableSection<T>({ path, read, toPane, everySeconds, view, setView }: TableSectionProps<T>) {
-  const query = useServiceRead<T>(path, everySeconds, read);
+export function TableSection<T>({ path, read, toPane, recover, everySeconds, view, setView }: TableSectionProps<T>) {
+  const query = useServiceRead<T>(path, everySeconds, { read, recover });
   const pane = useMemo(() => (query.data === undefined ? undefined : toPane(query.data, new Date(query.dataUpdatedAt))), [query.data, query.dataUpdatedAt, toPane]);
   const table = useDataTable(pane ?? noPane, view, setView);
   const rows = visibleRows(table);
@@ -83,9 +86,10 @@ export function TableSection<T>({ path, read, toPane, everySeconds, view, setVie
       </div>
       <div className="flex min-h-0 flex-1">
         <div ref={scroller} className={cn("min-h-0 min-w-0 flex-1 overflow-auto [overflow-anchor:none]", view.row !== undefined && "hidden lg:block")}>
-          {pane?.head && pane.head.length > 0 && (
+          {pane?.head && <Facts facts={pane.head} className="border-b p-3" />}
+          {pane?.headLines && pane.headLines.length > 0 && (
             <div className="space-y-0.5 border-b px-3 py-2">
-              {pane.head.map((line, i) => (
+              {pane.headLines.map((line, i) => (
                 <p key={i}>
                   {line.map((piece, j) => (
                     <span key={j} className={toneClass[piece.tone ?? "none"]}>
