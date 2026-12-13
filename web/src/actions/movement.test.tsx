@@ -188,16 +188,27 @@ describe("movement keys", () => {
     await waitFor(() => expect(router.state.location.href).toBe("/system/health"));
   });
 
-  it("starts the cursor on the opened row, and acts on the cursor row once there is one", async () => {
+  it("starts the cursor on the opened row, moves the opened row with it, and acts on the opened row", async () => {
     sectionActions["system/health"] = [{ key: "t", label: "test this part", needsRow: true, run: (ctx) => ran("t", ctx) }];
-    await health("/system/health?row=market_scan");
+    const router = await health("/system/health?row=market_scan");
     const open = rows().findIndex((r) => r.dataset.key === "market_scan");
     expect(cursor()).toBe(open);
     press("t");
     expect(ran.mock.calls[0][1].row?.key).toBe("market_scan");
     press("j");
+    const next = rows()[open + 1].dataset.key!;
+    await waitFor(() => expect(router.state.location.href).toBe(`/system/health?${new URLSearchParams({ row: next })}`));
     press("t");
-    expect(ran.mock.calls[1][1].row?.key).toBe(rows()[open + 1].dataset.key);
+    expect(ran.mock.calls[1][1].row?.key).toBe(next);
+  });
+
+  it("acts on the opened row when the focus is on another row", async () => {
+    sectionActions["system/health"] = [{ key: "t", label: "test this part", needsRow: true, run: (ctx) => ran("t", ctx) }];
+    await health("/system/health?row=market_scan");
+    const other = rows().find((r) => r.dataset.key !== "market_scan")!;
+    act(() => other.focus());
+    press("t");
+    expect(ran.mock.calls[0][1].row?.key).toBe("market_scan");
   });
 
   it("scrolls the opened row with J, K, Shift+Down and Shift+Up", async () => {

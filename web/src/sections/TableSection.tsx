@@ -31,13 +31,14 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
   const close = () => setView({ row: undefined }, true);
 
   // The row cursor is the row that last had the focus; before any has, it is
-  // the opened row. Keys and the palette act on it, else on the opened row.
+  // the opened row. Keys and the palette act on the opened row, the one the
+  // page shows, else on the cursor row.
   const [cursor, setCursor] = useState<string>();
   const at = rows.findIndex((r) => r.key === (cursor ?? view.row));
   const cursorRow = at < 0 ? undefined : rows[at];
   const { actions, select, setKeys, say } = useActions();
   useEffect(() => {
-    select(cursorRow ?? opened);
+    select(opened ?? cursorRow);
     return () => select(undefined);
   }, [cursorRow, opened, select]);
 
@@ -49,6 +50,10 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
     if (rows.length === 0) return false;
     const key = rows[Math.max(0, Math.min(rows.length - 1, i))].key;
     setCursor(key);
+    // With a row open, the opened row follows the cursor, as the terminal
+    // app's details follow its selection, so an action never acts on a row
+    // the page does not show.
+    if (view.row !== undefined && key !== view.row) setView({ row: key });
     const tr = Array.from(list.current?.querySelectorAll<HTMLElement>("tbody tr[data-key]") ?? []).find((el) => el.dataset.key === key);
     tr?.focus({ preventScroll: true });
     tr?.scrollIntoView?.({ block: "nearest" });

@@ -197,7 +197,9 @@ and a row that gets the focus by Tab or a press becomes the cursor. It stays on
 its row when the focus moves elsewhere, such as into the filter. A table has no
 cursor until a key or the focus puts one there; a move down then starts at the
 first row. A page opened with a row starts with the cursor on that row. The
-terminal app starts every table with its cursor on the first row.
+terminal app starts every table with its cursor on the first row. While a row
+is open, a key that moves the cursor opens the row it lands on, so the details
+follow the cursor as they follow the selection in the terminal app.
 
 Enter and Space on a focused button or link press it, as anywhere in a
 browser, rather than opening the row under the cursor, moving a page or
@@ -220,8 +222,8 @@ when no choice matches.
 **Actions.** Each section's actions are in `web/src/actions/registry.ts`, with
 the terminal app's key and label, whether the action needs a row, and the text
 of its confirmation when it changes something. An action that needs a row acts
-on the row under the cursor, as in the terminal app, or on the opened row when
-the table has no cursor; with neither it says "Open a row first." Every action can also be reached by
+on the opened row, the one the page shows, or on the row under the cursor when
+no row is open; with neither it says "Open a row first." Every action can also be reached by
 touch: the **Actions** menu above the table lists the section's actions that
 need no row, and the menu at the end of each row, and beside **Close** on an
 opened row, lists all of them for that row. Each menu item shows its key. No
