@@ -6,8 +6,8 @@ browser signs in to `mantik web`, and `mantik web` adds the token when it
 forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
-sections; so far only System › Health shows data, and the other sections say
-they are not in the web app yet.
+sections; so far System › Health and the Portfolio tab show data, and each
+stock has a page. The other sections say they are not in the web app yet.
 
 ## Running it
 
@@ -158,6 +158,52 @@ The theme follows the system's light or dark setting. The button beside
 **Sign out** switches to light, then dark, then back to the system setting;
 the choice is kept in that browser's local storage.
 
+### A stock's page
+
+`/stocks/<SYMBOL>` shows one stock as the terminal app's stock page does, from
+`GET /v1/market/stocks/{symbol}`. It is not a section. The ids `stocks`, `scan`
+and `all` stay the Stocks tab's sections, and any other id in that tab is a
+symbol, so section ids are lower case and symbols upper case. `/stocks/nvda`
+goes to `/stocks/NVDA`. Other pages link to it with `stockLink("SPY")` from
+`web/src/lib/stock.ts`.
+
+The page shows:
+
+- the symbol and name, the price, today's move since the previous close (green,
+  red or grey) and the exchange with whether the stock is tradable;
+- a year of daily closes, drawn with [Lightweight Charts](https://github.com/tradingview/lightweight-charts)
+  in the theme's colours and redrawn when the theme changes. SPY, started from
+  the stock's first price, is the grey line; it is left out for SPY itself. With
+  fewer than 10 days there is no chart;
+- Numbers: the terminal app's lines (52-week range, moves over 1 week to 1
+  year against SPY, 50- and 200-day averages, RSI, daily range, volatility,
+  beta, worst fall and money traded a day);
+- News, the 12 newest headlines, and Splits, dividends and other changes, the
+  10 newest.
+
+Outside regular hours the price is the last price of all exchanges, 15 minutes
+late. The page says so under the price, and the Numbers have a "Price from"
+line. The page reads the stock again every minute, as the terminal app does for
+an open stock, and shows when it was read as the sections do.
+
+A part the service names in `unavailable` is reported in amber, such as "The
+news could not be read: ...", and the rest of the page is shown. Three failures
+get their own message: an unknown symbol ("No stock has the symbol ZZZZ."), a
+symbol that cannot be one (it must start with a capital letter and have up to 20
+capital letters, digits, dots or hyphens; the service is not asked) and a
+service with no market view (it says to start the service with
+`paper-account-credentials-file` and `paper-account-id`).
+
+Not on the page yet: what you hold, investigations and posts by followed
+accounts, which come from other routes, and the investigate, watch and
+theories-tried actions.
+
+`web/src/stock/measures.ts` copies `measureStock` and `stockFacts`, with
+TA-Lib's RSI and ATR. `TestWebStockFixture` writes service answers and Go's
+numbers for them to `web/src/stock/testdata/`, and the web tests expect the
+same. Rewrite them with
+`UPDATE_WEB_FIXTURES=1 go test -run TestWebStockFixture ./internal/cli`.
+
 ### Portfolio
 
 Five sections, as in the terminal app's Portfolio tab. Holdings and Orders read
@@ -181,9 +227,8 @@ seconds. A book in the URL is read at once, without waiting for the list.
 **Stock pages.** A Holdings or Orders row opens to its record. When the symbol
 is a stock (`A` to `Z` first, then up to 15 capitals, digits or dots, as
 `hostinfo.StockSymbol`), the details start with an **Open SPY** link to
-`/stocks/SPY`. An order that spans several stocks, and a holding such as
-`BTC/USD`, have no link. The stock page is not built yet (#344): until it is,
-the link shows "The web app has no such page".
+`/stocks/SPY`, the stock's page. An order that spans several stocks, and a
+holding such as `BTC/USD`, have no link.
 
 ### Portfolio › Holdings
 
@@ -427,6 +472,6 @@ before the host firewall sees it, so the sign-in is what limits access.
 
 ## Not yet
 
-- Every section but System › Health, and every action.
+- Every section but System › Health and the Portfolio tab, and every action.
 - The command palette and the terminal app's key bindings.
 - Local routes for logs, private files and jobs.

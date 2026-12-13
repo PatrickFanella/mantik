@@ -1,0 +1,286 @@
+{
+  "delayed": [
+    [
+      "Price",
+      "126.47 (+1.10% since the last close)"
+    ],
+    [
+      "Price from",
+      ", 15 minutes late"
+    ],
+    [
+      "52-week range",
+      "111.68 to 142.17 (49% of the way up)"
+    ],
+    [
+      "1 week",
+      "-3.03% (SPY -1.33%)"
+    ],
+    [
+      "1 month",
+      "-9.19% (SPY -4.23%)"
+    ],
+    [
+      "3 months",
+      "+1.53% (SPY +0.10%)"
+    ],
+    [
+      "6 months",
+      "+1.02% (SPY -0.63%)"
+    ],
+    [
+      "1 year",
+      "-0.03% (SPY -2.08%)"
+    ],
+    [
+      "50-day average",
+      "132.86 (price is -4.81% from it)"
+    ],
+    [
+      "200-day average",
+      "128.48 (price is -1.56% from it)"
+    ],
+    [
+      "RSI (14 days)",
+      "41"
+    ],
+    [
+      "Typical day's range",
+      "3.9%"
+    ],
+    [
+      "Volatility (yearly)",
+      "32%"
+    ],
+    [
+      "Moves with SPY",
+      "2.39 times (beta)"
+    ],
+    [
+      "Worst fall, 1 year",
+      "-11.57%"
+    ],
+    [
+      "Traded per day",
+      "$175.8M"
+    ]
+  ],
+  "full": [
+    [
+      "Price",
+      "126.47 (+1.10% since the last close)"
+    ],
+    [
+      "Last session",
+      "121.88 to 129.40 on IEX"
+    ],
+    [
+      "52-week range",
+      "111.68 to 142.17 (49% of the way up)"
+    ],
+    [
+      "1 week",
+      "-3.03% (SPY -1.33%)"
+    ],
+    [
+      "1 month",
+      "-9.19% (SPY -4.23%)"
+    ],
+    [
+      "3 months",
+      "+1.53% (SPY +0.10%)"
+    ],
+    [
+      "6 months",
+      "+1.02% (SPY -0.63%)"
+    ],
+    [
+      "1 year",
+      "-0.03% (SPY -2.08%)"
+    ],
+    [
+      "50-day average",
+      "132.86 (price is -4.81% from it)"
+    ],
+    [
+      "200-day average",
+      "128.48 (price is -1.56% from it)"
+    ],
+    [
+      "RSI (14 days)",
+      "41"
+    ],
+    [
+      "Typical day's range",
+      "3.9%"
+    ],
+    [
+      "Volatility (yearly)",
+      "32%"
+    ],
+    [
+      "Moves with SPY",
+      "2.39 times (beta)"
+    ],
+    [
+      "Worst fall, 1 year",
+      "-11.57%"
+    ],
+    [
+      "Traded per day",
+      "$175.8M"
+    ]
+  ],
+  "parts": [
+    [
+      "Price",
+      "126.47 (+1.10% since the last close)"
+    ],
+    [
+      "Last session",
+      "121.88 to 129.40 on IEX"
+    ]
+  ],
+  "short": [
+    [
+      "Price",
+      "125.10 (-1.69% since the last close)"
+    ],
+    [
+      "52-week range",
+      "122.88 to 133.62 (21% of the way up)"
+    ],
+    [
+      "1 week",
+      "-3.03%"
+    ],
+    [
+      "Worst fall, 1 year",
+      "-4.87%"
+    ]
+  ],
+  "spy": [
+    [
+      "Price",
+      "596.76 (-0.72% since the last close)"
+    ],
+    [
+      "52-week range",
+      "581.37 to 632.28 (30% of the way up)"
+    ],
+    [
+      "1 week",
+      "-1.33% (SPY -1.33%)"
+    ],
+    [
+      "1 month",
+      "-4.23% (SPY -4.23%)"
+    ],
+    [
+      "3 months",
+      "+0.10% (SPY +0.10%)"
+    ],
+    [
+      "6 months",
+      "-0.63% (SPY -0.63%)"
+    ],
+    [
+      "1 year",
+      "-2.08% (SPY -2.08%)"
+    ],
+    [
+      "50-day average",
+      "613.50 (price is -2.73% from it)"
+    ],
+    [
+      "200-day average",
+      "608.48 (price is -1.93% from it)"
+    ],
+    [
+      "RSI (14 days)",
+      "40"
+    ],
+    [
+      "Typical day's range",
+      "1.6%"
+    ],
+    [
+      "Volatility (yearly)",
+      "14%"
+    ],
+    [
+      "Moves with SPY",
+      "1.00 times (beta)"
+    ],
+    [
+      "Worst fall, 1 year",
+      "-5.15%"
+    ],
+    [
+      "Traded per day",
+      "$820.2M"
+    ]
+  ],
+  "untradable": [
+    [
+      "Price",
+      "125.10 (-1.69% since the last close)"
+    ],
+    [
+      "52-week range",
+      "111.68 to 142.17 (44% of the way up)"
+    ],
+    [
+      "1 week",
+      "-3.03% (SPY -1.33%)"
+    ],
+    [
+      "1 month",
+      "-9.19% (SPY -4.23%)"
+    ],
+    [
+      "3 months",
+      "+1.53% (SPY +0.10%)"
+    ],
+    [
+      "6 months",
+      "+1.02% (SPY -0.63%)"
+    ],
+    [
+      "1 year",
+      "-0.03% (SPY -2.08%)"
+    ],
+    [
+      "50-day average",
+      "132.86 (price is -5.84% from it)"
+    ],
+    [
+      "200-day average",
+      "128.48 (price is -2.63% from it)"
+    ],
+    [
+      "RSI (14 days)",
+      "41"
+    ],
+    [
+      "Typical day's range",
+      "3.9%"
+    ],
+    [
+      "Volatility (yearly)",
+      "32%"
+    ],
+    [
+      "Moves with SPY",
+      "2.39 times (beta)"
+    ],
+    [
+      "Worst fall, 1 year",
+      "-11.57%"
+    ],
+    [
+      "Traded per day",
+      "$175.8M"
+    ]
+  ]
+}
