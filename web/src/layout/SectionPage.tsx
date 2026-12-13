@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef } from "react";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { useCallback } from "react";
+import { getRouteApi } from "@tanstack/react-router";
+import { StockPage } from "@/stock/StockPage";
 import { sectionViews } from "@/sections/registry";
-import { cn } from "@/lib/utils";
+import { SectionBar } from "./SectionBar";
 import { tableView, type TableView } from "./search";
 import { builtSection, findSection, type SectionInfo, type TabInfo } from "./tabs";
 
@@ -23,45 +24,18 @@ export function SectionPage() {
     [navigate],
   );
 
-  if (!found) return null; // the route refuses unknown sections first
+  // In the Stocks tab, an id that is no section is a symbol: /stocks/NVDA.
+  // The route's beforeLoad refuses every other unknown section.
+  if (!found) return tab === "stocks" ? <StockPage symbol={section} /> : null;
   return (
     <>
-      <SectionBar tab={found.tab} current={section} />
+      <SectionBar tab={found.tab} current={section} book={view.book} />
       {View && built ? (
         <View key={`${tab}/${section}`} everySeconds={built.everySeconds} view={view} setView={setView} />
       ) : (
         <NotYet tab={found.tab} section={found.section} />
       )}
     </>
-  );
-}
-
-function SectionBar({ tab, current }: { tab: TabInfo; current: string }) {
-  const activeSection = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    activeSection.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [tab.id, current]);
-  return (
-    <nav aria-label={`${tab.title} sections`} className="flex overflow-x-auto border-b px-1 [scrollbar-width:none]">
-      {tab.sections.map((s) => {
-        const active = s.id === current;
-        return (
-          <Link
-            key={s.id}
-            ref={active ? activeSection : undefined}
-            to="/$tab/$section"
-            params={{ tab: tab.id, section: s.id }}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "px-2.5 py-1.5 whitespace-nowrap text-muted-foreground hover:text-foreground",
-              active && "font-semibold text-tone-title underline decoration-2 underline-offset-[0.4rem] hover:text-tone-title",
-            )}
-          >
-            {s.title}
-          </Link>
-        );
-      })}
-    </nav>
   );
 }
 

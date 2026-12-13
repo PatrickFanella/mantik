@@ -1,0 +1,1272 @@
+{
+  "places": [
+    {
+      "tab": "Portfolio",
+      "section": "Paper book"
+    },
+    {
+      "tab": "Social",
+      "section": "Accounts"
+    },
+    {
+      "tab": "Social",
+      "section": "Insider filings"
+    },
+    {
+      "tab": "Social",
+      "section": "Limits"
+    },
+    {
+      "tab": "System",
+      "section": "Health"
+    },
+    {
+      "tab": "System",
+      "section": "Problems"
+    },
+    {
+      "tab": "System",
+      "section": "Services"
+    },
+    {
+      "tab": "Trading",
+      "section": "Collector"
+    }
+  ],
+  "cases": [
+    {
+      "name": "open",
+      "now": "2026-12-14T15:00:30Z",
+      "overview": {
+        "at": "2026-12-14T15:00:00Z",
+        "attention": [
+          {
+            "tone": "bad",
+            "text": "The supervisor's safety check does not pass (quote stale).",
+            "where": {
+              "tab": "System",
+              "section": "Services"
+            }
+          },
+          {
+            "tone": "warn",
+            "text": "Daily stock prices is not working (daily bars stale).",
+            "where": {
+              "tab": "System",
+              "section": "Health"
+            }
+          },
+          {
+            "tone": "warn",
+            "text": "The disk is nearly full (12G free, 2%)."
+          }
+        ],
+        "failed": [
+          {
+            "parts": [
+              "the investigations"
+            ],
+            "reason": "The investigations folder cannot be read."
+          }
+        ],
+        "account": {
+          "configured": true,
+          "status": {
+            "account_id": "",
+            "status": "ACTIVE",
+            "blocked": false,
+            "equity": "100412.3456",
+            "last_equity": "100000",
+            "cash": "95000",
+            "buying_power": "190000",
+            "market_open": true,
+            "next_open": "2026-12-15T09:00:00Z",
+            "next_close": "2026-12-14T16:00:00Z",
+            "positions": [
+              {
+                "symbol": "SPY",
+                "qty": "",
+                "current_price": "",
+                "market_value": "",
+                "unrealized_pl": ""
+              },
+              {
+                "symbol": "QQQ",
+                "qty": "",
+                "current_price": "",
+                "market_value": "",
+                "unrealized_pl": ""
+              }
+            ],
+            "orders": null,
+            "read_at": "0001-01-01T00:00:00Z"
+          }
+        },
+        "book_id": "evidence25-book-2",
+        "books": [
+          "evidence25-book-2"
+        ],
+        "book": {
+          "view": {
+            "Config": {
+              "ID": "evidence25-book-2",
+              "BrokerAccountID": "",
+              "Type": "",
+              "OpenedAt": "0001-01-01T00:00:00Z",
+              "OpeningCash": "",
+              "DepositAmount": "",
+              "EveryWeeks": 0
+            },
+            "Version": 0,
+            "AsOf": "0001-01-01T00:00:00Z",
+            "Cash": "1500.250000000",
+            "SettledCash": "",
+            "Equity": "2003.500000000",
+            "EquityUnavailable": "",
+            "Positions": {
+              "QQQ": "2.000000000",
+              "SPY": "1.500000000"
+            },
+            "Halted": false,
+            "Risk": {
+              "At": "0001-01-01T00:00:00Z",
+              "Equity": "",
+              "Deposits": "",
+              "NAV": "",
+              "HighNAV": "",
+              "DayNAV": "",
+              "Day": "",
+              "Warn": false,
+              "Paused": false,
+              "Halted": false,
+              "Kill": false,
+              "ReduceOnly": false,
+              "PauseReason": "",
+              "Breakers": null
+            },
+            "Sleeves": [
+              {
+                "Sleeve": {
+                  "ID": "",
+                  "StrategyID": "",
+                  "Stage": "",
+                  "GateID": "",
+                  "Risk": "",
+                  "Minimum": "",
+                  "ModelDriven": false
+                },
+                "Paused": false,
+                "Retired": false,
+                "LastAllocation": null,
+                "LastReview": null
+              },
+              {
+                "Sleeve": {
+                  "ID": "",
+                  "StrategyID": "",
+                  "Stage": "",
+                  "GateID": "",
+                  "Risk": "",
+                  "Minimum": "",
+                  "ModelDriven": false
+                },
+                "Paused": false,
+                "Retired": false,
+                "LastAllocation": null,
+                "LastReview": null
+              }
+            ],
+            "Deposits": null
+          },
+          "state": "paused (quote stale)",
+          "tone": "warn"
+        },
+        "windows": [
+          {
+            "id": "rehearsal-window-3",
+            "rehearsal": true,
+            "strategy": "Hold SPY",
+            "state": "opens in 3 hours",
+            "tone": "warn",
+            "start": "2026-12-14T18:00:00Z",
+            "entry_end": "2027-05-13T15:00:00Z"
+          },
+          {
+            "id": "window-9",
+            "rehearsal": false,
+            "strategy": "Buy and hold",
+            "state": "open",
+            "tone": "good",
+            "start": "2026-12-11T15:00:00Z",
+            "entry_end": "2026-12-15T15:00:00Z"
+          }
+        ],
+        "safety": {
+          "current": false,
+          "text": "quote stale"
+        },
+        "last_run": {
+          "at": "2026-12-14T10:00:00Z",
+          "state": "collected",
+          "tone": "good"
+        },
+        "markets": {
+          "quotes": [
+            {
+              "symbol": "SPY",
+              "price": 612.34,
+              "move": 0.5
+            },
+            {
+              "symbol": "QQQ",
+              "price": 0.4321,
+              "move": -1.25
+            },
+            {
+              "symbol": "AAPL",
+              "price": 1234.5,
+              "move": 0.001
+            },
+            {
+              "symbol": "MSFT",
+              "price": 400
+            },
+            {
+              "symbol": "A",
+              "price": 10
+            },
+            {
+              "symbol": "B",
+              "price": 11
+            },
+            {
+              "symbol": "C",
+              "price": 12
+            },
+            {
+              "symbol": "D",
+              "price": 13
+            },
+            {
+              "symbol": "E",
+              "price": 14
+            },
+            {
+              "symbol": "F",
+              "price": 15
+            },
+            {
+              "symbol": "G",
+              "price": 16
+            },
+            {
+              "symbol": "H",
+              "price": 17
+            }
+          ],
+          "movers": [
+            {
+              "symbol": "FX",
+              "price": 25,
+              "move": 5
+            },
+            {
+              "symbol": "EX",
+              "price": 24,
+              "move": 3
+            },
+            {
+              "symbol": "DX",
+              "price": 23,
+              "move": 1
+            },
+            {
+              "symbol": "SPY",
+              "price": 612.34,
+              "move": 0.5
+            },
+            {
+              "symbol": "TINY",
+              "price": 0.0012,
+              "move": 0.004
+            },
+            {
+              "symbol": "CX",
+              "price": 22,
+              "move": -1
+            },
+            {
+              "symbol": "QQQ",
+              "price": 0.4321,
+              "move": -1.25
+            },
+            {
+              "symbol": "BX",
+              "price": 21,
+              "move": -3
+            },
+            {
+              "symbol": "AX",
+              "price": 20,
+              "move": -5
+            },
+            {
+              "symbol": "BIG",
+              "price": 12345.6,
+              "move": -40
+            }
+          ]
+        },
+        "posts": {
+          "following": 3,
+          "latest": [
+            {
+              "at": "2026-12-14T14:00:00Z",
+              "account": "someone.bsky.social",
+              "text": "$SPY looks fine"
+            },
+            {
+              "at": "2026-12-13T09:00:00Z",
+              "account": "other.bsky.social",
+              "text": "(reply) thanks"
+            },
+            {
+              "at": "2025-06-01T12:00:00Z",
+              "account": "old.bsky.social",
+              "text": "an old post"
+            }
+          ]
+        },
+        "data": {
+          "feeds": [
+            {
+              "id": "daily_bars",
+              "label": "Daily stock prices",
+              "state": "stale",
+              "tone": "bad"
+            },
+            {
+              "id": "market_scan",
+              "label": "Market scan",
+              "state": "up to date",
+              "tone": "good"
+            },
+            {
+              "id": "sec_copy_intake",
+              "label": "SEC insider filings",
+              "state": "off",
+              "tone": "dim"
+            }
+          ],
+          "prices": {
+            "stocks": 13250,
+            "last": "2026-12-11"
+          },
+          "cash_rates": [
+            {
+              "percent": "4.3500",
+              "last": "2026-12-11"
+            }
+          ]
+        },
+        "investigations": [
+          {
+            "at": "2026-12-14T13:00:00Z",
+            "symbol": "ACHR",
+            "text": "Archer's backlog grew."
+          },
+          {
+            "at": "2026-12-12T13:00:00Z",
+            "symbol": "LEE",
+            "text": "An officer bought $120,000."
+          }
+        ],
+        "services": [
+          {
+            "unit": "mantik-supervisor.service",
+            "active": "active",
+            "sub": "running",
+            "description": "",
+            "docker": false,
+            "timed": false
+          },
+          {
+            "unit": "mantik-qual-collect.timer",
+            "active": "active",
+            "sub": "waiting",
+            "description": "",
+            "next": "2026-12-15T09:45:00Z",
+            "docker": false,
+            "timed": true
+          },
+          {
+            "unit": "mantik-trial-supervisor.service",
+            "active": "inactive",
+            "sub": "dead",
+            "description": "",
+            "docker": false,
+            "timed": false
+          },
+          {
+            "unit": "mantik-research.timer",
+            "active": "active",
+            "sub": "waiting",
+            "description": "",
+            "next": "2026-12-14T16:00:00Z",
+            "docker": false,
+            "timed": false
+          },
+          {
+            "unit": "mantik-backup.service",
+            "active": "inactive",
+            "sub": "dead",
+            "description": "",
+            "docker": false,
+            "timed": true
+          },
+          {
+            "unit": "mantik-safety-quotes.service",
+            "active": "failed",
+            "sub": "failed",
+            "description": "",
+            "docker": false,
+            "timed": false
+          },
+          {
+            "unit": "mantik",
+            "active": "active",
+            "sub": "Up 3 hours (healthy)",
+            "description": "",
+            "docker": true,
+            "timed": false
+          }
+        ]
+      },
+      "model": {
+        "headline": [
+          "$100,412.35 +0.41%",
+          "market open",
+          "⚠ 3"
+        ],
+        "account": {
+          "title": "Alpaca paper account",
+          "facts": [
+            {
+              "label": "Equity",
+              "text": "$100,412.35"
+            },
+            {
+              "label": "Last move",
+              "text": "+$412.35 (+0.41%)",
+              "tone": "good"
+            },
+            {
+              "label": "Cash",
+              "text": "$95,000.00"
+            },
+            {
+              "label": "Buying power",
+              "text": "$190,000.00"
+            },
+            {
+              "label": "Holdings",
+              "text": "2"
+            },
+            {
+              "label": "Market",
+              "text": "open until Mon 16:00"
+            },
+            {
+              "label": "Status",
+              "text": "active"
+            }
+          ]
+        },
+        "markets": {
+          "quotes": [
+            {
+              "symbol": "SPY",
+              "price": "612.34",
+              "move": "+0.50%",
+              "tone": "good"
+            },
+            {
+              "symbol": "QQQ",
+              "price": "0.4321",
+              "move": "-1.25%",
+              "tone": "bad"
+            },
+            {
+              "symbol": "AAPL",
+              "price": "1,234.50",
+              "move": "+0.00%",
+              "tone": "dim"
+            },
+            {
+              "symbol": "MSFT",
+              "price": "400.00",
+              "move": "—",
+              "tone": "dim"
+            },
+            {
+              "symbol": "A",
+              "price": "10.00",
+              "move": "—",
+              "tone": "dim"
+            },
+            {
+              "symbol": "B",
+              "price": "11.00",
+              "move": "—",
+              "tone": "dim"
+            },
+            {
+              "symbol": "C",
+              "price": "12.00",
+              "move": "—",
+              "tone": "dim"
+            },
+            {
+              "symbol": "D",
+              "price": "13.00",
+              "move": "—",
+              "tone": "dim"
+            },
+            {
+              "symbol": "E",
+              "price": "14.00",
+              "move": "—",
+              "tone": "dim"
+            },
+            {
+              "symbol": "F",
+              "price": "15.00",
+              "move": "—",
+              "tone": "dim"
+            }
+          ],
+          "more": "and 2 more in Stocks"
+        },
+        "book": {
+          "title": "Paper book evidence25-book-2",
+          "holds": [
+            {
+              "symbol": "QQQ",
+              "shares": "2"
+            },
+            {
+              "symbol": "SPY",
+              "shares": "1.5"
+            }
+          ],
+          "facts": [
+            {
+              "label": "Equity",
+              "text": "$2,003.50"
+            },
+            {
+              "label": "Cash",
+              "text": "$1,500.25"
+            },
+            {
+              "label": "Holds",
+              "text": "QQQ 2, SPY 1.5"
+            },
+            {
+              "label": "Strategies",
+              "text": "2"
+            }
+          ],
+          "state": "paused (quote stale)",
+          "state_tone": "warn"
+        },
+        "windows": {
+          "windows": [
+            {
+              "head": "Rehearsal rehearsal-window-3",
+              "state": "opens in 3 hours",
+              "tone": "warn",
+              "facts": [
+                {
+                  "label": "Strategy",
+                  "text": "Hold SPY"
+                },
+                {
+                  "label": "Trades",
+                  "text": "14 Dec 2026 to 13 May 2027"
+                }
+              ]
+            },
+            {
+              "head": "Window window-9",
+              "state": "open",
+              "tone": "good",
+              "facts": [
+                {
+                  "label": "Strategy",
+                  "text": "Buy and hold"
+                },
+                {
+                  "label": "Trades",
+                  "text": "11 Dec 2026 to 15 Dec 2026"
+                }
+              ]
+            }
+          ],
+          "next_run": "Tue 15 Dec 09:45, in 18 hours",
+          "safety": "quote stale",
+          "safety_tone": "bad",
+          "last_run": "collected at 10:00:00"
+        },
+        "posts": {
+          "following": "Following 3 accounts",
+          "latest": [
+            "14:00:00  someone.bsky.social: $SPY looks fine",
+            "13 Dec 09:00  other.bsky.social: (reply) thanks",
+            "1 Jun 2025  old.bsky.social: an old post"
+          ]
+        },
+        "movers": [
+          {
+            "symbol": "FX",
+            "price": "25.00",
+            "move": "+5.00%",
+            "tone": "good"
+          },
+          {
+            "symbol": "EX",
+            "price": "24.00",
+            "move": "+3.00%",
+            "tone": "good"
+          },
+          {
+            "symbol": "DX",
+            "price": "23.00",
+            "move": "+1.00%",
+            "tone": "good"
+          },
+          {
+            "symbol": "SPY",
+            "price": "612.34",
+            "move": "+0.50%",
+            "tone": "good"
+          },
+          {
+            "symbol": "QQQ",
+            "price": "0.4321",
+            "move": "-1.25%",
+            "tone": "bad"
+          },
+          {
+            "symbol": "BX",
+            "price": "21.00",
+            "move": "-3.00%",
+            "tone": "bad"
+          },
+          {
+            "symbol": "AX",
+            "price": "20.00",
+            "move": "-5.00%",
+            "tone": "bad"
+          },
+          {
+            "symbol": "BIG",
+            "price": "12,345.60",
+            "move": "-40.00%",
+            "tone": "bad"
+          }
+        ],
+        "data": {
+          "feeds": [
+            {
+              "label": "Daily stock prices",
+              "text": "stale",
+              "tone": "bad"
+            },
+            {
+              "label": "Market scan",
+              "text": "up to date",
+              "tone": "good"
+            },
+            {
+              "label": "SEC insider filings",
+              "text": "off",
+              "tone": "dim"
+            }
+          ],
+          "lines": [
+            "13.2K stocks with daily prices, to 2026-12-11",
+            "Cash rate 4.35% on 2026-12-11"
+          ]
+        },
+        "services": [
+          {
+            "label": "supervisor.service",
+            "text": "running",
+            "tone": "good"
+          },
+          {
+            "label": "qual-collect.timer",
+            "text": "next run Tue 09:45",
+            "tone": "good"
+          },
+          {
+            "label": "trial-supervisor.service",
+            "text": "inactive (dead)",
+            "tone": "dim"
+          },
+          {
+            "label": "research.timer",
+            "text": "next run Mon 16:00",
+            "tone": "good"
+          },
+          {
+            "label": "backup.service",
+            "text": "waits for its next run",
+            "tone": "dim"
+          },
+          {
+            "label": "safety-quotes.service",
+            "text": "failed (failed)",
+            "tone": "bad"
+          },
+          {
+            "label": "mantik",
+            "text": "up 3 hours (healthy)",
+            "tone": "good"
+          }
+        ],
+        "notes": [
+          {
+            "at": "13:00:00",
+            "symbol": "ACHR",
+            "text": "Archer's backlog grew."
+          },
+          {
+            "at": "12 Dec 13:00",
+            "symbol": "LEE",
+            "text": "An officer bought $120,000."
+          }
+        ]
+      }
+    },
+    {
+      "name": "closed",
+      "now": "2026-12-13T15:01:00Z",
+      "overview": {
+        "at": "2026-12-13T15:00:00Z",
+        "attention": null,
+        "failed": [
+          {
+            "parts": [
+              "the investigations"
+            ],
+            "reason": "The investigations folder cannot be read."
+          }
+        ],
+        "account": {
+          "configured": true,
+          "status": {
+            "account_id": "",
+            "status": "ACTIVE",
+            "blocked": true,
+            "equity": "100412.3456",
+            "last_equity": "100000",
+            "cash": "95000",
+            "buying_power": "190000",
+            "market_open": false,
+            "next_open": "2026-12-14T14:30:00Z",
+            "next_close": "2026-12-14T16:00:00Z",
+            "positions": [
+              {
+                "symbol": "SPY",
+                "qty": "",
+                "current_price": "",
+                "market_value": "",
+                "unrealized_pl": ""
+              },
+              {
+                "symbol": "QQQ",
+                "qty": "",
+                "current_price": "",
+                "market_value": "",
+                "unrealized_pl": ""
+              }
+            ],
+            "orders": null,
+            "read_at": "0001-01-01T00:00:00Z"
+          }
+        },
+        "book_id": "evidence25-book-2",
+        "books": [
+          "evidence25-book-2"
+        ],
+        "book": {
+          "view": {
+            "Config": {
+              "ID": "trial-book",
+              "BrokerAccountID": "",
+              "Type": "",
+              "OpenedAt": "0001-01-01T00:00:00Z",
+              "OpeningCash": "",
+              "DepositAmount": "",
+              "EveryWeeks": 0
+            },
+            "Version": 0,
+            "AsOf": "0001-01-01T00:00:00Z",
+            "Cash": "",
+            "SettledCash": "",
+            "Equity": "",
+            "EquityUnavailable": "no_quote",
+            "Positions": null,
+            "Halted": false,
+            "Risk": {
+              "At": "0001-01-01T00:00:00Z",
+              "Equity": "",
+              "Deposits": "",
+              "NAV": "",
+              "HighNAV": "",
+              "DayNAV": "",
+              "Day": "",
+              "Warn": false,
+              "Paused": false,
+              "Halted": false,
+              "Kill": false,
+              "ReduceOnly": false,
+              "PauseReason": "",
+              "Breakers": null
+            },
+            "Sleeves": null,
+            "Deposits": null
+          },
+          "state": "halted",
+          "tone": "bad"
+        },
+        "windows": null,
+        "safety": {
+          "current": false,
+          "text": "quote stale"
+        },
+        "markets": {
+          "quotes": null,
+          "movers": null
+        },
+        "posts": {
+          "following": 1,
+          "latest": null
+        },
+        "data": {
+          "feeds": null,
+          "cash_rates": null
+        },
+        "investigations": null,
+        "services": null
+      },
+      "model": {
+        "headline": [
+          "$100,412.35 +0.41%",
+          "market closed"
+        ],
+        "account": {
+          "title": "Alpaca paper account",
+          "facts": [
+            {
+              "label": "Equity",
+              "text": "$100,412.35"
+            },
+            {
+              "label": "Last move",
+              "text": "+$412.35 (+0.41%)",
+              "tone": "good"
+            },
+            {
+              "label": "Cash",
+              "text": "$95,000.00"
+            },
+            {
+              "label": "Buying power",
+              "text": "$190,000.00"
+            },
+            {
+              "label": "Holdings",
+              "text": "2"
+            },
+            {
+              "label": "Market",
+              "text": "closed, opens Mon 14:30"
+            },
+            {
+              "label": "Status",
+              "text": "active, trading blocked"
+            }
+          ]
+        },
+        "markets": {
+          "quotes": []
+        },
+        "book": {
+          "title": "Paper book trial-book",
+          "holds": [],
+          "facts": [
+            {
+              "label": "Equity",
+              "text": "unknown (no quote)"
+            },
+            {
+              "label": "Cash",
+              "text": "-"
+            },
+            {
+              "label": "Holds",
+              "text": "nothing"
+            },
+            {
+              "label": "Strategies",
+              "text": "0"
+            }
+          ],
+          "state": "halted",
+          "state_tone": "bad"
+        },
+        "windows": {
+          "windows": [],
+          "safety": "waits for regular hours"
+        },
+        "posts": {
+          "following": "Following 1 account",
+          "latest": []
+        },
+        "movers": [],
+        "data": {
+          "feeds": [],
+          "lines": []
+        },
+        "services": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "overnight",
+      "now": "2026-12-14T03:00:00Z",
+      "overview": {
+        "at": "2026-12-14T03:00:00Z",
+        "attention": null,
+        "failed": [
+          {
+            "parts": [
+              "the investigations"
+            ],
+            "reason": "The investigations folder cannot be read."
+          }
+        ],
+        "account": {
+          "configured": true,
+          "status": {
+            "account_id": "",
+            "status": "ACTIVE",
+            "blocked": true,
+            "equity": "99000",
+            "last_equity": "99000",
+            "cash": "95000",
+            "buying_power": "190000",
+            "market_open": false,
+            "next_open": "2026-12-14T14:30:00Z",
+            "next_close": "2026-12-14T16:00:00Z",
+            "positions": [
+              {
+                "symbol": "SPY",
+                "qty": "",
+                "current_price": "",
+                "market_value": "",
+                "unrealized_pl": ""
+              },
+              {
+                "symbol": "QQQ",
+                "qty": "",
+                "current_price": "",
+                "market_value": "",
+                "unrealized_pl": ""
+              }
+            ],
+            "orders": null,
+            "read_at": "0001-01-01T00:00:00Z"
+          }
+        },
+        "book_id": "evidence25-book-2",
+        "books": [
+          "evidence25-book-2"
+        ],
+        "book": {
+          "view": {
+            "Config": {
+              "ID": "trial-book",
+              "BrokerAccountID": "",
+              "Type": "",
+              "OpenedAt": "0001-01-01T00:00:00Z",
+              "OpeningCash": "",
+              "DepositAmount": "",
+              "EveryWeeks": 0
+            },
+            "Version": 0,
+            "AsOf": "0001-01-01T00:00:00Z",
+            "Cash": "",
+            "SettledCash": "",
+            "Equity": "",
+            "EquityUnavailable": "no_quote",
+            "Positions": null,
+            "Halted": false,
+            "Risk": {
+              "At": "0001-01-01T00:00:00Z",
+              "Equity": "",
+              "Deposits": "",
+              "NAV": "",
+              "HighNAV": "",
+              "DayNAV": "",
+              "Day": "",
+              "Warn": false,
+              "Paused": false,
+              "Halted": false,
+              "Kill": false,
+              "ReduceOnly": false,
+              "PauseReason": "",
+              "Breakers": null
+            },
+            "Sleeves": null,
+            "Deposits": null
+          },
+          "state": "halted",
+          "tone": "bad"
+        },
+        "windows": null,
+        "safety": {
+          "current": true
+        },
+        "markets": {
+          "quotes": null,
+          "movers": null
+        },
+        "posts": {
+          "following": 1,
+          "latest": null
+        },
+        "data": {
+          "feeds": null,
+          "cash_rates": null
+        },
+        "investigations": null,
+        "services": null
+      },
+      "model": {
+        "headline": [
+          "$99,000.00 +0.00%",
+          "overnight trading"
+        ],
+        "account": {
+          "title": "Alpaca paper account",
+          "facts": [
+            {
+              "label": "Equity",
+              "text": "$99,000.00"
+            },
+            {
+              "label": "Last move",
+              "text": "+$0.00 (+0.00%)",
+              "tone": "dim"
+            },
+            {
+              "label": "Cash",
+              "text": "$95,000.00"
+            },
+            {
+              "label": "Buying power",
+              "text": "$190,000.00"
+            },
+            {
+              "label": "Holdings",
+              "text": "2"
+            },
+            {
+              "label": "Market",
+              "text": "overnight trading, opens Mon 14:30"
+            },
+            {
+              "label": "Status",
+              "text": "active, trading blocked"
+            }
+          ]
+        },
+        "markets": {
+          "quotes": []
+        },
+        "book": {
+          "title": "Paper book trial-book",
+          "holds": [],
+          "facts": [
+            {
+              "label": "Equity",
+              "text": "unknown (no quote)"
+            },
+            {
+              "label": "Cash",
+              "text": "-"
+            },
+            {
+              "label": "Holds",
+              "text": "nothing"
+            },
+            {
+              "label": "Strategies",
+              "text": "0"
+            }
+          ],
+          "state": "halted",
+          "state_tone": "bad"
+        },
+        "windows": {
+          "windows": [],
+          "safety": "checks pass",
+          "safety_tone": "good"
+        },
+        "posts": {
+          "following": "Following 1 account",
+          "latest": []
+        },
+        "movers": [],
+        "data": {
+          "feeds": [],
+          "lines": []
+        },
+        "services": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "unreadable",
+      "now": "2026-12-14T15:00:00Z",
+      "overview": {
+        "at": "2026-12-14T15:00:00Z",
+        "attention": [
+          {
+            "tone": "bad",
+            "text": "Cannot read the paper account. The Mantik service cannot be reached."
+          }
+        ],
+        "failed": [
+          {
+            "parts": [
+              "the paper account",
+              "the markets"
+            ],
+            "reason": "The Mantik service cannot be reached."
+          }
+        ],
+        "account": {
+          "configured": true,
+          "failure": "Alpaca refused the request.",
+          "status": {
+            "account_id": "",
+            "status": "",
+            "blocked": false,
+            "equity": "",
+            "last_equity": "",
+            "cash": "",
+            "buying_power": "",
+            "market_open": false,
+            "next_open": "0001-01-01T00:00:00Z",
+            "next_close": "0001-01-01T00:00:00Z",
+            "positions": null,
+            "orders": null,
+            "read_at": "0001-01-01T00:00:00Z"
+          }
+        },
+        "books": null,
+        "windows": null,
+        "safety": {
+          "current": false
+        },
+        "markets": {
+          "quotes": null,
+          "movers": null
+        },
+        "investigations": null,
+        "services": null
+      },
+      "model": {
+        "headline": [
+          "⚠ 1"
+        ],
+        "account": {
+          "title": "Alpaca paper account",
+          "note": "Alpaca refused the request.",
+          "note_tone": "bad",
+          "facts": []
+        },
+        "markets": {
+          "quotes": []
+        },
+        "windows": {
+          "windows": []
+        },
+        "movers": [],
+        "services": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "no account",
+      "now": "2026-12-14T15:00:00Z",
+      "overview": {
+        "at": "2026-12-14T15:00:00Z",
+        "attention": null,
+        "failed": null,
+        "account": {
+          "configured": false,
+          "status": {
+            "account_id": "",
+            "status": "",
+            "blocked": false,
+            "equity": "",
+            "last_equity": "",
+            "cash": "",
+            "buying_power": "",
+            "market_open": false,
+            "next_open": "0001-01-01T00:00:00Z",
+            "next_close": "0001-01-01T00:00:00Z",
+            "positions": null,
+            "orders": null,
+            "read_at": "0001-01-01T00:00:00Z"
+          }
+        },
+        "books": null,
+        "windows": null,
+        "safety": {
+          "current": false
+        },
+        "markets": {
+          "quotes": null,
+          "movers": null
+        },
+        "investigations": null,
+        "services": null
+      },
+      "model": {
+        "headline": [],
+        "account": {
+          "title": "Paper account",
+          "note": "The service was started without an Alpaca paper account.",
+          "note_tone": "dim",
+          "facts": []
+        },
+        "markets": {
+          "quotes": []
+        },
+        "windows": {
+          "windows": []
+        },
+        "movers": [],
+        "services": [],
+        "notes": []
+      }
+    }
+  ]
+}

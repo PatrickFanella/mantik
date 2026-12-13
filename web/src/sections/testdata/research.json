@@ -1,0 +1,513 @@
+{
+  "briefs": {
+    "cells": [
+      [
+        {
+          "text": "2026-12-12",
+          "tone": "none"
+        },
+        {
+          "text": "$100,234.57",
+          "tone": "none"
+        },
+        {
+          "text": "+1.23%",
+          "tone": "none"
+        },
+        {
+          "text": "evidence25-book-2",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "2026-12-11",
+          "tone": "none"
+        },
+        {
+          "text": "$1,000,000.00",
+          "tone": "none"
+        },
+        {
+          "text": "-0.01%",
+          "tone": "none"
+        },
+        {
+          "text": "evidence25-book-2",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "2026-12-10",
+          "tone": "none"
+        },
+        {
+          "text": "-$0.00",
+          "tone": "none"
+        },
+        {
+          "text": "+0.12%",
+          "tone": "none"
+        },
+        {
+          "text": "evidence25-book-2",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "2026-12-09",
+          "tone": "none"
+        },
+        {
+          "text": "$1,000,000.00",
+          "tone": "none"
+        },
+        {
+          "text": "+0.00%",
+          "tone": "none"
+        },
+        {
+          "text": "trial-book",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "2026-12-08",
+          "tone": "none"
+        },
+        {
+          "text": "$5.00",
+          "tone": "none"
+        },
+        {
+          "text": "+0.38%",
+          "tone": "none"
+        },
+        {
+          "text": "trial-book",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "2026-12-07",
+          "tone": "none"
+        },
+        {
+          "text": "$0.50",
+          "tone": "none"
+        },
+        {
+          "text": "-0.62%",
+          "tone": "none"
+        },
+        {
+          "text": "trial-book",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "2026-12-06",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "none"
+        },
+        {
+          "text": "trial-book",
+          "tone": "none"
+        }
+      ]
+    ],
+    "facts": {
+      "brief-2026-12-06.json": [
+        [
+          "Paper book",
+          "trial-book"
+        ],
+        [
+          "Equity",
+          "—"
+        ],
+        [
+          "Return",
+          "—"
+        ],
+        [
+          "Cash",
+          "—"
+        ],
+        [
+          "Deposits",
+          "—"
+        ],
+        [
+          "Strategies",
+          "0"
+        ],
+        [
+          "Written",
+          ""
+        ]
+      ],
+      "brief-2026-12-07.json": [
+        [
+          "Paper book",
+          "trial-book"
+        ],
+        [
+          "Equity",
+          "$0.50"
+        ],
+        [
+          "Return",
+          "-0.62%"
+        ],
+        [
+          "Cash",
+          "$1,234,567.50"
+        ],
+        [
+          "Deposits",
+          "$0.00"
+        ],
+        [
+          "Strategies",
+          "2"
+        ],
+        [
+          "Written",
+          ""
+        ]
+      ],
+      "brief-2026-12-08.json": [
+        [
+          "Paper book",
+          "trial-book"
+        ],
+        [
+          "Equity",
+          "$5.00"
+        ],
+        [
+          "Return",
+          "+0.38%"
+        ],
+        [
+          "Cash",
+          "$1,234,567.50"
+        ],
+        [
+          "Deposits",
+          "$0.00"
+        ],
+        [
+          "Strategies",
+          "2"
+        ],
+        [
+          "Written",
+          ""
+        ]
+      ],
+      "brief-2026-12-09.json": [
+        [
+          "Paper book",
+          "trial-book"
+        ],
+        [
+          "Equity",
+          "$1,000,000.00"
+        ],
+        [
+          "Return",
+          "+0.00%"
+        ],
+        [
+          "Cash",
+          "$1,234,567.50"
+        ],
+        [
+          "Deposits",
+          "$0.00"
+        ],
+        [
+          "Strategies",
+          "2"
+        ],
+        [
+          "Written",
+          ""
+        ]
+      ],
+      "brief-2026-12-10.json": [
+        [
+          "Paper book",
+          "evidence25-book-2"
+        ],
+        [
+          "Equity",
+          "-$0.00"
+        ],
+        [
+          "Return",
+          "+0.12%"
+        ],
+        [
+          "Cash",
+          "$1,234,567.50"
+        ],
+        [
+          "Deposits",
+          "$0.00"
+        ],
+        [
+          "Strategies",
+          "2"
+        ],
+        [
+          "Written",
+          ""
+        ]
+      ],
+      "brief-2026-12-11.json": [
+        [
+          "Paper book",
+          "evidence25-book-2"
+        ],
+        [
+          "Equity",
+          "$1,000,000.00"
+        ],
+        [
+          "Return",
+          "-0.01%"
+        ],
+        [
+          "Cash",
+          "$1,234,567.50"
+        ],
+        [
+          "Deposits",
+          "$0.00"
+        ],
+        [
+          "Strategies",
+          "2"
+        ],
+        [
+          "Written",
+          ""
+        ]
+      ],
+      "brief-2026-12-12.json": [
+        [
+          "Paper book",
+          "evidence25-book-2"
+        ],
+        [
+          "Equity",
+          "$100,234.57"
+        ],
+        [
+          "Return",
+          "+1.23%"
+        ],
+        [
+          "Cash",
+          "$1,234,567.50"
+        ],
+        [
+          "Deposits",
+          "$0.00"
+        ],
+        [
+          "Strategies",
+          "2"
+        ],
+        [
+          "Written",
+          ""
+        ]
+      ]
+    }
+  },
+  "investigations": {
+    "cells": [
+      [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797090240
+        },
+        {
+          "text": "NVDA",
+          "tone": "none"
+        },
+        {
+          "text": "5",
+          "tone": "none",
+          "num": 5
+        },
+        {
+          "text": "A weak week after a strong year.",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797084840
+        },
+        {
+          "text": "AMD",
+          "tone": "none"
+        },
+        {
+          "text": "1",
+          "tone": "none",
+          "num": 1
+        },
+        {
+          "text": "No write-up. the writer is not signed in",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797018240
+        },
+        {
+          "text": "BRK.B",
+          "tone": "none"
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        },
+        {
+          "text": "Quiet.",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1796931840
+        },
+        {
+          "text": "SPY",
+          "tone": "none"
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        },
+        {
+          "text": "Flat.",
+          "tone": "none"
+        }
+      ],
+      [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1796845440
+        },
+        {
+          "text": "QQQ",
+          "tone": "none"
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        },
+        {
+          "text": "No write-up.",
+          "tone": "none"
+        }
+      ]
+    ],
+    "lines": {
+      "20261209T200000Z-QQQ.json": [
+        "QQQ",
+        " · research note, not trading advice"
+      ],
+      "20261210T200000Z-SPY.json": [
+        "SPY",
+        " · research note, not trading advice",
+        "SUMMARY",
+        "Flat.",
+        "THEORIES",
+        "2 theories proposed and not yet recorded.",
+        "Written by claude."
+      ],
+      "20261211T200000Z-BRK.B.json": [
+        "BRK.B  Berkshire Hathaway",
+        " · research note, not trading advice",
+        "SUMMARY",
+        "Quiet.",
+        "THEORIES",
+        "1 theory proposed but not recorded: the service refused them",
+        "1 theory not in the requested form were left out.",
+        "Written by codex."
+      ],
+      "20261212T140000Z-AMD.json": [
+        "AMD",
+        " · research note, not trading advice",
+        "No write-up: the writer is not signed in",
+        "PRICES",
+        "  P1 Closed at 120."
+      ],
+      "20261212T154400Z-NVDA.json": [
+        "NVDA  NVIDIA Corp",
+        " · research note, not trading advice",
+        "You asked: Is the dip a buying chance?",
+        "SUMMARY",
+        "A weak week after a strong year.",
+        "WHAT STANDS OUT",
+        "  • Fell 4% on the week. [P1]",
+        "  • No evidence listed []",
+        "RISKS",
+        "  • News may already be priced in. [N2, N5]",
+        "FIND OUT NEXT",
+        "  • What did earnings say?",
+        "THEORIES",
+        "  • 1. Weak week, daily rule on NVDA: Buys after a weak week. [P1, N2]",
+        "  • 2. Momentum, weekly momentum recipe on NVDA, AMD: Follows momentum. [P1]",
+        "  • 3. Dropped, because its rule looks ahead. Reads tomorrow's price.",
+        "Written by claude (claude-sonnet-5-5); 2 statements without evidence were left out.",
+        "PRICES",
+        "  P1 Closed at 140.10, down 4% on the week.",
+        "NEWS",
+        "  N2 2026-12-11 Reuters: Chip demand stays strong.",
+        "  N5 AP: No date.",
+        "CORPORATE ACTIONS",
+        "  E3 2026-12-10 alpaca: Dividend of 0.01.",
+        "POSTS",
+        "  X4 2026-12-12T09:00:00Z bluesky:someone: Buying more.",
+        "THEORIES ALREADY TRIED ON NVDA",
+        "  • Buy the dip: failed its history check.",
+        "COULD NOT BE READ",
+        "  • events: timed out",
+        "  • post: the feed is down"
+      ]
+    }
+  }
+}

@@ -1,7 +1,9 @@
-// The URL keeps a section's view: /<tab>/<section>?q=<filter>&sort=<column>&desc=1&row=<key>.
+// The URL keeps a section's view: /<tab>/<section>?q=<filter>&sort=<column>&desc=1&row=<key>&book=<id>.
 // Search values are plain strings, not the router's default JSON.
 
 export interface TableView {
+  /** path is the service path Records › Opened shows. */
+  path?: string;
   /** q filters rows: every word must appear in the row. */
   q?: string;
   /** sort is a column id; without it rows keep the order the section gives them. */
@@ -10,6 +12,9 @@ export interface TableView {
   desc?: boolean;
   /** row is the opened row's key. */
   row?: string;
+  /** book is the paper book Portfolio's Paper book, Fills and Deposits show;
+   * without it they show the first book, as the terminal app does. */
+  book?: string;
 }
 
 const text = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined);
@@ -17,15 +22,19 @@ const text = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined)
 /** tableView reads a view from parsed search values, in a fixed key order. */
 export function tableView(raw: Record<string, unknown>): TableView {
   const view: TableView = {};
+  const path = text(raw.path);
   const q = text(raw.q);
   const sort = text(raw.sort);
   const row = text(raw.row);
+  const book = text(raw.book);
+  if (path) view.path = path;
   if (q) view.q = q;
   if (sort) {
     view.sort = sort;
     if (raw.desc === "1" || raw.desc === true) view.desc = true;
   }
   if (row) view.row = row;
+  if (book) view.book = book;
   return view;
 }
 
