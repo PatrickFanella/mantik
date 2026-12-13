@@ -190,7 +190,7 @@ outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 | `j`, `k`, Down, Up | Moves the row cursor one row. |
 | PgDn, PgUp, Ctrl+D, Ctrl+U, Space | Moves the row cursor a page: as many rows as the table shows. |
 | Home, End, `G` | Moves the row cursor to the first row, or the last. |
-| Enter | Opens the row under the cursor. |
+| Enter | Opens the row under the cursor, as pressing it does: a row that links elsewhere, such as a stock in System › Data or a catalogue in Records › All records, goes there. |
 | Esc, Backspace | Closes the opened row; with none open, clears the filter. Esc also closes a box or a menu. |
 | `J`, `K`, Shift+Down, Shift+Up | Scrolls the opened row three lines down or up. |
 | `/` | Puts the caret in the section's filter. In the filter, Enter leaves it and keeps the text; Esc clears the text and leaves. |

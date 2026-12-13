@@ -96,6 +96,16 @@ describe("System › Data", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/stocks/ACHR"));
   });
 
+  it("opens the stock page with Enter on the row under the cursor", async () => {
+    const router = renderData();
+    const row = (await screen.findByRole("link", { name: "ACHR" })).closest("tr")!;
+    row.focus(); // the focused row becomes the cursor, and Enter is the section's key
+    await waitFor(() => expect(row.dataset.cursor).toBeDefined());
+    fireEvent.keyDown(row, { key: "Enter" });
+    await waitFor(() => expect(router.state.location.pathname).toBe("/stocks/ACHR"));
+    expect(router.state.location.search).toEqual({});
+  });
+
   it("follows the link once when the link itself is pressed", async () => {
     const router = renderData();
     const navigate = vi.spyOn(router, "navigate");

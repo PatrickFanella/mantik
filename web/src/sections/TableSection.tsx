@@ -1,5 +1,6 @@
 // A section that reads one service path, refetches it on the section's
 // interval and shows it as a table whose rows open to their details.
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { ActionMenu } from "@/actions/ActionMenu";
 import { useActions } from "@/actions/ActionsProvider";
@@ -68,6 +69,9 @@ export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setVie
   // list is the scrolling table: the cursor scrolls rows into it, and new rows
   // arriving above keep the place of those in view.
   const list = useRef<HTMLDivElement>(null);
+  // Only a row with a link needs the router, so sections without one render
+  // outside it.
+  const router = useRouter({ warn: false });
   useKeepPlace(list, pane);
   const detail = useRef<HTMLElement>(null);
   // moveTo puts the cursor on row i of what is shown, focuses it and scrolls
@@ -130,8 +134,12 @@ export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setVie
       case "G":
         return moveTo(rows.length - 1);
       case "enter":
+        // As pressing the row does: follow its link, or the section's own
+        // way of opening it, else open its details.
         if (!cursorRow) return false;
-        if (cursorRow.key !== view.row) setView({ row: cursorRow.key }, true);
+        if (cursorRow.link) void router?.navigate(cursorRow.link);
+        else if (onOpen) onOpen(cursorRow.key);
+        else if (cursorRow.key !== view.row) setView({ row: cursorRow.key }, true);
         return true;
       case "s":
       case "S": {

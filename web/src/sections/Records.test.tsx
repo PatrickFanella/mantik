@@ -82,6 +82,16 @@ describe("Records", () => {
       expect(href(router)).toBe("/records/lists");
     });
 
+    it("opens a catalogue with Enter on the row under the cursor", async () => {
+      serve();
+      const router = renderAt("/records/lists");
+      const row = (await screen.findByText("Recorded problems")).closest("tr")!;
+      row.focus();
+      await waitFor(() => expect(row.dataset.cursor).toBeDefined());
+      fireEvent.keyDown(row, { key: "Enter" });
+      await waitFor(() => expect(href(router)).toBe("/records/list?path=%2Fv1%2Fexceptions%3Flimit%3D100"));
+    });
+
     it("filters by the title or the path", async () => {
       serve();
       renderAt("/records/lists?q=status");
