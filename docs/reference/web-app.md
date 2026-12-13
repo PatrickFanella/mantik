@@ -6,9 +6,9 @@ browser signs in to `mantik web`, and `mantik web` adds the token when it
 forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
-sections; so far the Portfolio and Social tabs, Trading › Windows, Tests, Ideas
-and Decisions, and System › Health, Problems, Data and Activity show data, and
-each stock has a page. The other sections say they are not in the web app yet.
+sections; so far the Portfolio and Social tabs, every Trading section but
+Collector, and System › Health, Problems, Data and Activity show data, and each
+stock has a page. The other sections say they are not in the web app yet.
 
 ## Running it
 
@@ -354,6 +354,29 @@ its assessment plan, if it has one, and its full record. The terminal app also
 asks the service whether a window may buy now when you open it; the web app
 does not yet.
 
+### Trading › Forward trials
+
+The same table as the terminal app's Trading › Forward trials, from `GET
+/v1/forward-trials` every 60 seconds: Trial, State, Stocks, Holds, Cycles and
+Opens, with the newest admission first. State is `waiting`, `running`,
+`closing`, `finished`, or `qualified` once the trial is promoted, and `unknown`
+(red) when the trial book could not be read. Holds and Opens are hidden on a
+phone. A row opens to the trial's theory and history score, its window (opens,
+ends, all sold by), its forward record (holdings, last target, cycles, orders,
+fills and budget), its assessment once concluded, and the records that
+declared it (gate, window, assessment plan and admission run). The terminal
+app's detail also shows a "Next cycle" part, which it reads from the trial's
+declaration; the web app does not show it yet. Read-only: trials are admitted
+and collected by timers.
+
+### Trading › Trial admissions
+
+The same table as the terminal app's Trading › Trial admissions, from the same
+route and interval: one row per admission run with its time, book, and the
+number admitted, skipped, still running and covered stocks. A row opens to the
+run's facts and each decision with its status, theory, stocks, score and
+reason. Both sections read the same route, each when it is opened.
+
 ### Trading › Tests
 
 The terminal app's Trading › Tests, from `GET /v1/trading-records`, read every
@@ -644,8 +667,7 @@ before the host firewall sees it, so the sign-in is what limits access.
 
 ## Not yet
 
-- Every section but the Portfolio and Social tabs, Trading › Windows, Tests,
-  Ideas and Decisions, and System › Health, Problems, Data and Activity, and
-  every action.
+- Every section but the Portfolio and Social tabs, every Trading section but
+  Collector, and System › Health, Problems, Data and Activity, and every action.
 - The command palette and the terminal app's key bindings.
 - Local routes for logs, private files and jobs.

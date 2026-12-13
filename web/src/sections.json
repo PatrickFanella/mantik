@@ -10,6 +10,8 @@
   { "tab": "social", "section": "insider", "everySeconds": 60, "actions": [] },
   { "tab": "social", "section": "limits", "everySeconds": 60, "actions": [] },
   { "tab": "trading", "section": "windows", "everySeconds": 60, "actions": [] },
+  { "tab": "trading", "section": "forward-trials", "everySeconds": 60, "actions": [] },
+  { "tab": "trading", "section": "trial-admissions", "everySeconds": 60, "actions": [] },
   { "tab": "trading", "section": "strategies", "everySeconds": 60, "actions": [] },
   { "tab": "trading", "section": "ideas", "everySeconds": 60, "actions": [] },
   { "tab": "trading", "section": "decisions", "everySeconds": 60, "actions": [] },
