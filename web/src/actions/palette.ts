@@ -1,7 +1,7 @@
 // What the palette (:) offers and how it matches what is typed, as newPalette
 // and matches in internal/cli/tui_overlay.go do.
 import { findSection, tabs, type SectionInfo, type TabInfo } from "@/layout/tabs";
-import { actionsFor } from "./registry";
+import { actionsFor, startActions } from "./registry";
 import type { Action } from "./types";
 
 interface Choice {
@@ -29,8 +29,9 @@ export function sectionTitle(t: TabInfo, s: SectionInfo): string {
 /** actionTitle is an action's label as a title: "Stop this run". */
 export const actionTitle = (a: Action) => a.label.charAt(0).toUpperCase() + a.label.slice(1);
 
-/** paletteChoices lists, in order: the open section's actions, every other
- * section's actions, every tab and section, built or not, and Go to a stock. */
+/** paletteChoices lists, in order: the open section's actions, the runs to
+ * start, every other section's actions, every tab and section, built or not,
+ * and Go to a stock. */
 export function paletteChoices(tab?: string, section?: string): PaletteChoice[] {
   const here: PaletteChoice[] = [];
   const elsewhere: PaletteChoice[] = [];
@@ -60,7 +61,10 @@ export function paletteChoices(tab?: string, section?: string): PaletteChoice[] 
     }
   }
   places.push({ kind: "stock", id: "ask stock", title: "Go to a stock", hint: "look up" });
-  return [...here, ...elsewhere, ...places];
+  // The terminal app's palette lists each run to start after this page's
+  // actions. They run where the app is, so they never leave the page.
+  const starts: PaletteChoice[] = startActions.map((a) => ({ kind: "action", id: `start ${a.label}`, title: actionTitle(a), hint: "start", tab: "runs", section: "start", action: a, here: true }));
+  return [...here, ...starts, ...elsewhere, ...places];
 }
 
 /** matchChoices keeps the choices that have every typed word in their title

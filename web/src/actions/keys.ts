@@ -47,12 +47,14 @@ export const appKeys: [keys: string, meaning: string][] = [
   ["s  S", "sort by the next column, reverse the order"],
   ["r", "read again now"],
   ["g", "go to a stock"],
+  ["i", "investigate a stock"],
+  ["b", "follow a Bluesky account"],
   [":  ctrl+k  ctrl+p", "do anything: go somewhere or run an action"],
   ["?", "show these keys"],
   ["tab  shift+tab", "move the focus, as in any web page"],
 ];
 
-const stockSymbol = /^[A-Z][A-Z0-9.]{0,15}$/; // hostinfo.StockSymbol
+export const stockSymbol = /^[A-Z][A-Z0-9.]{0,15}$/; // hostinfo.StockSymbol
 
 /** oneStock reads the symbol typed after g, as the terminal app's oneStock
  * does: capitals, an optional $, and exactly one symbol. */

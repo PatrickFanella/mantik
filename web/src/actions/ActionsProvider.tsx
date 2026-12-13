@@ -13,8 +13,10 @@ import type { TableView } from "@/layout/search";
 import { startJob, type StartOptions } from "@/jobs/start";
 import { AskDialog, ConfirmDialog, FormDialog, KeysDialog, StockDialog } from "./Dialogs";
 import { focusFilter, isControl, isTextField, keyName, layerOpen } from "./keys";
+import { askBluesky } from "./bluesky";
 import { Palette } from "./Palette";
 import type { PaletteChoice } from "./palette";
+import { askInvestigate } from "./investigate";
 import { actionsFor } from "./registry";
 import type { Action, ActionContext, Ask, Confirmation, Destination, Form } from "./types";
 
@@ -65,6 +67,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<{ text: string; tone: Tone }>();
   const close = useCallback(() => setLayer(undefined), []);
   const sectionKeys = useRef<SectionKeys>(undefined);
+  const performer = useRef<ActionsValue["perform"]>(undefined);
   const setKeys = useCallback((keys?: SectionKeys) => {
     sectionKeys.current = keys;
   }, []);
@@ -97,6 +100,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       // Every read the open page has is read again.
       reload: () => void queryClient.invalidateQueries(),
       startJob: (request: JobRequest, options: StartOptions = {}) => startJob(request, options, { say, confirm, open, queryClient }),
+      perform: (action: Action) => performer.current?.(action),
     };
   }, [navigate, queryClient, say]);
   const context = useCallback((row?: Row): ActionContext => ({ row, view, ...tools }), [tools, view]);
@@ -124,13 +128,18 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        setLayer({ kind: "confirm", confirmation: action.confirm(context(row)), onYes: () => run(action, row), onNo: () => {} });
+        const confirmation = action.confirm(context(row));
+        if (confirmation) setLayer({ kind: "confirm", confirmation, onYes: () => run(action, row), onNo: () => {} });
       } catch (e) {
         say(message(e), "bad");
       }
     },
     [context, run, say],
   );
+
+  useEffect(() => {
+    performer.current = perform;
+  }, [perform]);
 
   const pick = (c: PaletteChoice) => {
     setLayer(undefined);
@@ -185,6 +194,15 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       case "g":
         handled();
         setLayer({ kind: "stock" });
+        return;
+      case "i":
+        // Where a section has no `i` of its own, as in the terminal app.
+        handled();
+        askInvestigate(context());
+        return;
+      case "b":
+        handled();
+        askBluesky(context());
         return;
       case "right":
       case "l":

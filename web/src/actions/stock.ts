@@ -4,6 +4,7 @@
 // its action is built.
 import { toggleWatch } from "@/lib/watchlist";
 import type { Row } from "@/table/pane";
+import { askInvestigate } from "./investigate";
 import type { Action } from "./types";
 
 /** stockOf is the symbol a row stands for, or undefined. */
@@ -14,6 +15,13 @@ export function stockOf(row: Row | undefined): string | undefined {
 }
 
 export const stockActions: Action[] = [
+  {
+    key: "i",
+    label: "investigate",
+    needsRow: false,
+    // A market scan row brings the scan's question; any other row, its stock.
+    run: (ctx) => askInvestigate(ctx, stockOf(ctx.row) ?? "", ctx.row?.detail?.question ?? ""),
+  },
   {
     key: "w",
     label: "watch or unwatch",

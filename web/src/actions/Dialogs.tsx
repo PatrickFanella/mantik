@@ -173,10 +173,10 @@ function sentence(text: string): string {
 
 /** FormDialog shows a Form, as the terminal app's formOverlay does: Enter in
  * a field moves to the next one and, in the last, submits; Esc cancels. A field
- * with choices is a list to pick from. While submit runs the form waits; an
+ * with options is a list to pick from. While submit runs the form waits; an
  * error it throws is shown under the fields and the form stays open. */
 export function FormDialog({ form, onDone, onClose }: { form: Form; onDone: () => void; onClose: () => void }) {
-  const [values, setValues] = useState(() => form.fields.map((f) => f.value ?? f.choices?.[0] ?? ""));
+  const [values, setValues] = useState(() => form.fields.map((f) => f.value ?? f.options?.[0] ?? ""));
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const id = useId();
@@ -216,7 +216,7 @@ export function FormDialog({ form, onDone, onClose }: { form: Form; onDone: () =
               <label htmlFor={`${id}-${i}`} className="font-semibold text-tone-label">
                 {f.label}
               </label>
-              {f.choices ? (
+              {f.options ? (
                 <select
                   id={`${id}-${i}`}
                   ref={(el) => {
@@ -235,7 +235,7 @@ export function FormDialog({ form, onDone, onClose }: { form: Form; onDone: () =
                   }}
                   className="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2 py-1 font-mono text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
                 >
-                  {f.choices.map((c) => (
+                  {f.options.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>

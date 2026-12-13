@@ -8,10 +8,15 @@ import { stopJob } from "@/jobs/api";
 import { askCommand } from "@/jobs/command";
 import { findSection } from "@/layout/tabs";
 import { stockLink } from "@/lib/stock";
+import { collectorUnit, collectorWarning } from "@/sections/collector";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
 import { bookActions } from "./book";
+import { askInvestigate } from "./investigate";
+import { runs } from "./runs";
+import { postActions, watchActions } from "./bluesky";
 import { stockActions } from "./stock";
+import { problemActions, serviceActions } from "./system";
 import type { Action, Destination } from "./types";
 
 /** openRecords shows a service path under Records › Opened, as openRecords in
@@ -48,8 +53,11 @@ export const sectionActions: Record<string, Action[]> = {
   "portfolio/orders": stockActions,
   "portfolio/book": bookActions,
   "system/data": stockActions,
-  // noteActions: its "n" is not built yet.
+  "system/problems": problemActions,
+  "system/services": serviceActions,
+  // noteActions: internal/cli's noteActions.
   "research/notes": [
+    { key: "n", label: "new investigation", needsRow: false, run: (ctx) => askInvestigate(ctx) },
     {
       key: "o",
       label: "open the stock",
@@ -57,6 +65,38 @@ export const sectionActions: Record<string, Action[]> = {
       run: ({ row, go }) => {
         const symbol = row?.detail?.stock;
         if (symbol) go(stockLink(symbol).params);
+      },
+    },
+  ],
+  // runActions: "enter" starts the run under the cursor.
+  "runs/start": [
+    {
+      key: "enter",
+      label: "start",
+      needsRow: true,
+      run: (ctx) => runs.find((r) => r.title === ctx.row?.key)?.start(ctx, findAction),
+    },
+  ],
+  "social/accounts": watchActions,
+  "social/posts": postActions,
+  // collectorActions: the unit check is the server's. It refuses a unit that
+  // System › Services does not list, and its reason is shown.
+  "trading/collector": [
+    {
+      key: "a",
+      label: "run it now",
+      needsRow: false,
+      confirm: () => ({ title: `Start ${collectorUnit}?`, warning: collectorWarning }),
+      run: async (ctx) => {
+        await ctx.startJob({ kind: "systemctl", verb: "start", unit: collectorUnit, title: `Start ${collectorUnit}` }, { reload: [["/api/collector"], ["/api/home"]] });
+      },
+    },
+    {
+      key: "v",
+      label: "its log",
+      needsRow: false,
+      run: async (ctx) => {
+        await ctx.startJob({ kind: "journalctl", unit: collectorUnit, title: "Collector log" });
       },
     },
   ],
@@ -90,6 +130,21 @@ export const sectionActions: Record<string, Action[]> = {
   ],
   "records/list": [openAPath],
 };
+
+/** findAction is another section's action by "tab/section" and key, for a run
+ * that is that key. */
+function findAction(section: string, key: string): Action | undefined {
+  return sectionActions[section]?.find((a) => a.key === key);
+}
+
+/** startActions are the runs of Runs › Start a run as actions, which the
+ * palette lists as "start", wherever the app is, as the terminal app's does. */
+export const startActions: Action[] = runs.map((r) => ({
+  key: "",
+  label: r.title.charAt(0).toLowerCase() + r.title.slice(1),
+  needsRow: false,
+  run: (ctx) => r.start(ctx, findAction),
+}));
 
 const none: Action[] = [];
 

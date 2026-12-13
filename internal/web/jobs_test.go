@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -214,6 +215,26 @@ func TestWebJobsRunAMantikCommand(t *testing.T) {
 	}
 }
 
+// The Social keys start `mantik bluesky-watch` with the arguments the terminal
+// app builds (internal/cli watchActions), minus --api-url.
+func TestWebJobsRunBlueskyWatch(t *testing.T) {
+	h := newJobsHarness(t)
+	for i, c := range []struct{ arguments, want string }{
+		{"--account carl.bsky.social --any-stock --resume", "ran bluesky-watch --account carl.bsky.social --any-stock --resume"},
+		{"--account did:plc:abc --symbols AAPL,SPY", "ran bluesky-watch --account did:plc:abc --symbols AAPL,SPY"},
+		{"--account did:plc:abc --pause", "ran bluesky-watch --account did:plc:abc --pause"},
+	} {
+		body, _ := json.Marshal(map[string]string{"kind": "mantik", "command": "bluesky-watch", "arguments": c.arguments, "title": "Changing carl"})
+		started := h.start(string(body))
+		if started["title"] != "Changing carl" {
+			t.Errorf("%v", started)
+		}
+		if got := lines(h.wait(float64(i + 1))); !slices.Equal(got, []string{c.want}) {
+			t.Errorf("lines %q", got)
+		}
+	}
+}
+
 func TestWebJobsRefuseWhatIsNotAllowed(t *testing.T) {
 	h := newJobsHarness(t)
 	for _, body := range []string{
@@ -250,6 +271,20 @@ func TestWebJobsRefuseWhatIsNotAllowed(t *testing.T) {
 		`{"kind":"journalctl","unit":"sshd.service"}`,
 		`{"kind":"journalctl","verb":"start","unit":"mantik-qual-collect.service"}`,
 		`{"kind":"journalctl","unit":"mantik-qual-collect.service","settings":"/etc/passwd"}`,
+		`{"kind":"recheck","exception":""}`,
+		`{"kind":"recheck"}`,
+		`{"kind":"recheck","exception":"--operation"}`,
+		`{"kind":"recheck","exception":"-x"}`,
+		`{"kind":"recheck","exception":"exc-1 --api-url http://evil"}`,
+		`{"kind":"recheck","exception":"a/b"}`,
+		`{"kind":"recheck","exception":"../x"}`,
+		`{"kind":"recheck","exception":"exc-1","command":"recover"}`,
+		`{"kind":"recheck","exception":"exc-1","arguments":"--operation retry-protection"}`,
+		`{"kind":"recheck","exception":"exc-1","unit":"mantik-qual-collect.service"}`,
+		`{"kind":"recheck","exception":"exc-1","verb":"stop"}`,
+		`{"kind":"recheck","exception":"exc-1","settings":"/etc/passwd"}`,
+		`{"kind":"mantik","command":"version","exception":"exc-1"}`,
+		`{"kind":"systemctl","verb":"start","unit":"mantik-qual-collect.service","exception":"exc-1"}`,
 		`{"kind":"mantik","command":"version","argv":["/bin/sh","-c","id"]}`,
 		`{"kind":"mantik","command":"version"} {"kind":"mantik","command":"book"}`,
 		`not json`,
@@ -332,6 +367,28 @@ func TestWebJobsStartAndReadMantiksUnits(t *testing.T) {
 		if started["title"] != c.title || started["command"] != c.line || !slices.Equal(lines(out), []string{c.line}) {
 			t.Errorf("%s: %v %q", c.body, started, lines(out))
 		}
+	}
+}
+
+func TestWebJobsRecheckAProblem(t *testing.T) {
+	h := newJobsHarness(t)
+	started := h.start(`{"kind":"recheck","exception":"exc-0a1B.2:3_4","title":"Checking quote stale"}`)
+	out := h.wait(started["id"].(float64))
+	// The server names its own service and a request identity; the browser
+	// names neither.
+	want := regexp.MustCompile(`^ran recover --api-url ` + regexp.QuoteMeta(h.service.URL) + ` --exception exc-0a1B\.2:3_4 --operation recheck --request-id web-[0-9a-z]+$`)
+	got := lines(out)
+	if started["title"] != "Checking quote stale" || len(got) != 1 || !want.MatchString(got[0]) || out["state"] != "done" {
+		t.Errorf("%v %q", started, got)
+	}
+	// Each check is its own request, so the service does not take one for a repeat.
+	h.now = h.now.Add(time.Second)
+	again := h.start(`{"kind":"recheck","exception":"exc-0a1B.2:3_4"}`)
+	if again["title"] != "Checking a problem" {
+		t.Errorf("%v", again)
+	}
+	if next := lines(h.wait(again["id"].(float64))); len(next) != 1 || next[0] == got[0] {
+		t.Errorf("the request identity repeated: %q %q", got, next)
 	}
 }
 

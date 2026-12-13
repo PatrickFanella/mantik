@@ -30,6 +30,14 @@ export type JobRequest = (
        * owner_clear_halt or deposit. The server builds its terms. */
       action: string;
     } & BookChoice)
+  // The three runs of Runs › Start a run that the server builds itself, from
+  // its own service address and private directory (internal/web/runs.go).
+  | { kind: "investigate"; symbol: string; question?: string; writer?: "claude" | "codex" | "none" }
+  | { kind: "research" }
+  | { kind: "daily-brief" }
+  /** recheck is mantik recover --operation recheck of one recorded problem; the
+   * server names the service and the request identity. */
+  | { kind: "recheck"; exception: string }
 ) & {
   /** title names the run in Runs › Output; without one the server names it. */
   title?: string;

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -27,10 +28,18 @@ import (
 //   - the mantik binary with a command commands.List offers;
 //   - systemctl --user start, restart or stop of one of Mantik's units;
 //   - journalctl --user --no-pager --lines=200 --unit of one of Mantik's units;
+//   - mantik recover --operation recheck of one recorded problem, against this
+//     server's service;
+//   - mantik investigate, research and daily-brief, which the server builds
+//     from a stock, a question and a writer (runs.go);
 //   - mantik book with an owner action on a paper book, built by
 //     internal/bookaction from the book as the service has it (book.go).
 //
 // Everything else is refused with 400 before anything runs.
+
+// exceptionID is what a problem's id looks like. It cannot start with a dash,
+// so it is never read as an option, and it needs no escaping in a path.
+var exceptionID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
 
 // helpTimeout is how long a command's --help may take, as in the terminal app.
 const helpTimeout = 10 * time.Second
@@ -38,7 +47,8 @@ const helpTimeout = 10 * time.Second
 // JobRequest is what POST /api/jobs takes. Fields that do not belong to Kind
 // must be left out.
 type JobRequest struct {
-	// Kind is "mantik", "systemctl", "journalctl" or "book".
+	// Kind is "mantik", "systemctl", "journalctl", "recheck", "investigate",
+	// "research", "daily-brief" or "book".
 	Kind string `json:"kind"`
 	// Command is a mantik command from GET /api/commands.
 	Command string `json:"command,omitempty"`
@@ -57,8 +67,16 @@ type JobRequest struct {
 	Verb string `json:"verb,omitempty"`
 	// Unit is one of Mantik's systemd user units, for systemctl and journalctl.
 	Unit string `json:"unit,omitempty"`
+	// Exception is the recorded problem a "recheck" checks again.
+	Exception string `json:"exception,omitempty"`
 	// Title names the run in the list. Without one the server names it.
 	Title string `json:"title,omitempty"`
+	// Symbol, Question and Writer belong to "investigate": one stock, an
+	// optional question of at most 500 bytes, and who writes it up (claude,
+	// codex or none; claude when left out).
+	Symbol   string `json:"symbol,omitempty"`
+	Question string `json:"question,omitempty"`
+	Writer   string `json:"writer,omitempty"`
 }
 
 // JobView is one run, as GET /api/jobs lists it.
@@ -215,9 +233,15 @@ func (s *Server) jobArgv(ctx context.Context, req JobRequest) (title string, env
 	if len([]rune(title)) > 80 {
 		return "", nil, nil, refuse("bad_title", "the title is longer than 80 characters")
 	}
+	if req.Kind != "investigate" && (req.Symbol != "" || req.Question != "" || req.Writer != "") {
+		return "", nil, nil, refuse("not_allowed", req.Kind+" takes no stock, question or writer")
+	}
 	mantikOnly := req.Command != "" || req.Arguments != "" || req.Settings != "" || req.Confirmed
 	if req.Kind != "book" && req.BookRequest != (BookRequest{}) {
 		return "", nil, nil, refuse("not_allowed", "only a book action takes a book")
+	}
+	if req.Kind != "recheck" && req.Exception != "" {
+		return "", nil, nil, refuse("not_allowed", req.Kind+" takes no problem")
 	}
 	switch req.Kind {
 	case "book":
@@ -225,6 +249,22 @@ func (s *Server) jobArgv(ctx context.Context, req JobRequest) (title string, env
 			return "", nil, nil, refuse("not_allowed", "a book action takes a book, its version and the action's terms only")
 		}
 		return s.bookArgv(ctx, req)
+	case "investigate", "research", "daily-brief":
+		title, argv, err = s.runArgv(ctx, req)
+		return title, nil, argv, err
+	case "recheck":
+		// The terminal app's System › Problems › check again. The service is
+		// this server's own, so the browser never names an address.
+		if mantikOnly || req.Verb != "" || req.Unit != "" {
+			return "", nil, nil, refuse("not_allowed", "recheck takes a problem only")
+		}
+		if !exceptionID.MatchString(req.Exception) {
+			return "", nil, nil, refuse("not_allowed", "that is not a recorded problem's id")
+		}
+		if title == "" {
+			title = "Checking a problem"
+		}
+		return title, nil, []string{s.cfg.Binary, "recover", "--api-url", s.serviceArg(), "--exception", req.Exception, "--operation", "recheck", "--request-id", "web-" + strconv.FormatInt(s.cfg.Now().UnixNano(), 36)}, nil
 	case "mantik":
 		if req.Verb != "" || req.Unit != "" {
 			return "", nil, nil, refuse("not_allowed", "a mantik run takes a command, arguments and a settings file only")
@@ -271,7 +311,7 @@ func (s *Server) jobArgv(ctx context.Context, req JobRequest) (title string, env
 		}
 		return title, nil, []string{"systemctl", "--user", req.Verb, req.Unit}, nil
 	}
-	return "", nil, nil, refuse("not_allowed", "mantik web runs mantik, systemctl, journalctl or a book action only")
+	return "", nil, nil, refuse("not_allowed", "mantik web does not run that kind")
 }
 
 // mantikUnit accepts one of Mantik's own systemd user units that the services

@@ -50,19 +50,24 @@ export interface ActionContext {
    * id, or undefined when the owner said no to its warning. See
    * web/src/jobs/start.ts. */
   startJob: (request: JobRequest, options?: StartOptions) => Promise<number | undefined>;
+  /** perform runs another action as its key would, after its own
+   * confirmation. Runs › Start a run uses it for the runs that are another
+   * section's key. */
+  perform?: (action: Action) => void;
 }
 
 /** FormField is one field of a form: a text field, like the terminal app's
- * textField, or with choices a list to pick from, like its choiceField. */
+ * textField, or with options a list to pick from, like its choiceField. */
 export interface FormField {
   label: string;
   /** hint is said under the field. */
   hint?: string;
-  /** value is what the field starts with; a choice field starts with its
-   * first choice without one. */
+  /** value is what the field starts with; a field with options starts with
+   * the first without one. */
   value?: string;
-  /** choices make the field a list of these values. */
-  choices?: string[];
+  /** options turn the field into a choice among them, like the terminal
+   * app's choiceField; value is then one of them. */
+  options?: string[];
 }
 
 /** Form is what form shows: a title, an introduction and text fields. */
@@ -101,7 +106,9 @@ export interface Action {
   /** needsRow means it acts on a row and does nothing without one. */
   needsRow: boolean;
   /** confirm, when set, gives the dialog's text, and the action runs only
-   * after the owner says yes. It may throw to refuse; the error is shown. */
-  confirm?: (ctx: ActionContext) => Confirmation;
+   * after the owner says yes. It may throw to refuse; the error is shown. It
+   * may instead say why nothing happens, with ctx.say, and return nothing:
+   * then there is no dialog and the action does not run. */
+  confirm?: (ctx: ActionContext) => Confirmation | undefined;
   run: (ctx: ActionContext) => void | Promise<void>;
 }

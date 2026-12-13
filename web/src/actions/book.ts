@@ -84,7 +84,7 @@ async function bookAction(ctx: ActionContext, action: string) {
       ctx.form({
         title: offer.title ?? "",
         intro: offer.intro,
-        fields: [{ label: "Strategy", choices: offer.strategies ?? [] }],
+        fields: [{ label: "Strategy", options: offer.strategies ?? [] }],
         submit: ([strategy]) => send({ strategy }),
       });
   }

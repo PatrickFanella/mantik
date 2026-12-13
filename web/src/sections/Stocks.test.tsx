@@ -245,8 +245,9 @@ describe("Stocks › Stocks", () => {
     await screen.findByText("NVDA is on your watchlist.");
     press(":");
     const palette = await screen.findByRole("dialog", { name: "What do you want to do?" });
-    expect(within(palette).getAllByRole("option")[0].textContent).toContain("Watch or unwatch");
-    expect(within(palette).getAllByRole("option")[0].textContent).toContain("this page");
+    // The terminal app's order on a stock: investigate, watch or unwatch, theories tried.
+    expect(within(palette).getAllByRole("option")[1].textContent).toContain("Watch or unwatch");
+    expect(within(palette).getAllByRole("option")[1].textContent).toContain("this page");
   });
 
   it("w works in Holdings, Orders and System › Data, on the row under the cursor", async () => {

@@ -140,7 +140,7 @@ describe("Home", () => {
     vi.stubGlobal("fetch", vi.fn(async () => ok(overviewOf("no account"))));
     renderHome();
     expect(await screen.findByText("The service was started without an Alpaca paper account.")).toBeTruthy();
-    expect(card("Investigations").getByText("None yet.")).toBeTruthy();
+    expect(card("Investigations").getByText("None yet. Press i to investigate a stock.")).toBeTruthy();
   });
 
   it("keeps the last overview on screen when a later read fails, and says it failed", async () => {

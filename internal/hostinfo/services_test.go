@@ -228,3 +228,26 @@ func TestSafetyReadsTheSupervisorsLog(t *testing.T) {
 		}
 	}
 }
+
+// TestUnitWarning keeps the words both apps say before changing a unit.
+func TestUnitWarning(t *testing.T) {
+	supervisor := "The supervisor protects open paper positions. While it is down nothing sells them, and after a restart it first rechecks the book's whole history, which can take half an hour."
+	collector := "This can run the collector at once. It records a real run in the open trading window."
+	quotes := "The supervisor needs these prices to protect open paper positions."
+	for _, c := range []struct{ unit, verb, want string }{
+		{SupervisorUnit, "start", "Mantik supervisor"},
+		{SupervisorUnit, "restart", supervisor},
+		{SupervisorUnit, "stop", supervisor},
+		{"mantik-qual-collect.service", "start", collector},
+		{"mantik-qual-collect.service", "restart", "Mantik supervisor"},
+		{"mantik-qual-collect.service", "stop", "Mantik supervisor"},
+		{QuotesUnit, "start", "Mantik supervisor"},
+		{QuotesUnit, "restart", quotes},
+		{QuotesUnit, "stop", quotes},
+		{"mantik-research.service", "stop", "Mantik supervisor"},
+	} {
+		if got := (Unit{Unit: c.unit, Description: "Mantik supervisor"}).Warning(c.verb); got != c.want {
+			t.Errorf("%s %s: %q, want %q", c.verb, c.unit, got, c.want)
+		}
+	}
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "title": "Investigate a stock",
+    "about": "Collects prices, news, corporate actions and posts about one stock, and has a model write them up as a private note."
+  },
+  {
+    "title": "Research what is due",
+    "about": "Investigates up to two stocks that your followed accounts posted about, or that you hold, watch or follow."
+  },
+  {
+    "title": "Follow a Bluesky account",
+    "about": "Keeps its posts that name a stock, and starts research from them."
+  },
+  {
+    "title": "Run the collector now",
+    "about": "Takes one set of prices for the open trading window, as the timer does every weekday."
+  },
+  {
+    "title": "Write today's brief",
+    "about": "Writes the paper book's daily report and keeps it in Mantik's private files."
+  },
+  {
+    "title": "Test a registered strategy idea",
+    "about": "Runs the one allowed test of a registered research question. It needs a run input file."
+  },
+  {
+    "title": "Show the registered strategy ideas",
+    "about": "Lists every registered research question with its sources and rules."
+  },
+  {
+    "title": "Show a strategy test",
+    "about": "Prints one strategy test with all its checks."
+  },
+  {
+    "title": "Show the paper trading run",
+    "about": "Prints the paper book's strategies, positions and orders from the database."
+  },
+  {
+    "title": "Run the research desk",
+    "about": "Has several models argue about an idea in a declaration file you reviewed."
+  },
+  {
+    "title": "Run the model analyst",
+    "about": "Has a model propose advisory targets from an input file you reviewed."
+  },
+  {
+    "title": "Run any other command",
+    "about": "Every Mantik command, with its options beside it."
+  }
+]

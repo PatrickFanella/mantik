@@ -19,6 +19,7 @@ import (
 	"git.subcult.tv/subculture-collective/mantik/internal/bookaction"
 	"git.subcult.tv/subculture-collective/mantik/internal/commands"
 	"git.subcult.tv/subculture-collective/mantik/internal/domain"
+	"git.subcult.tv/subculture-collective/mantik/internal/hostinfo"
 	"git.subcult.tv/subculture-collective/mantik/internal/hostjob"
 	"git.subcult.tv/subculture-collective/mantik/internal/socialwatch"
 )
@@ -519,16 +520,7 @@ func unitActions() []tuiAction {
 				m.say(toneNone, "Containers are changed with scripts/install.sh or docker compose.")
 				return nil
 			}
-			warning := u.Description
-			switch {
-			case strings.Contains(u.Unit, "supervisor") && verb != "start":
-				warning = "The supervisor protects open paper positions. While it is down nothing sells them, and after a restart it first rechecks the book's whole history, which can take half an hour."
-			case strings.Contains(u.Unit, "qual-collect") && verb == "start":
-				warning = "This can run the collector at once. It records a real run in the open trading window."
-			case strings.Contains(u.Unit, "safety-quotes") && verb != "start":
-				warning = "The supervisor needs these prices to protect open paper positions."
-			}
-			return m.systemctl(verb, u.Unit, warning)
+			return m.systemctl(verb, u.Unit, hostinfo.Unit(u).Warning(verb))
 		}
 	}
 	return []tuiAction{{"a", "start", act("start")}, {"t", "restart", act("restart")}, {"x", "stop", act("stop")}}

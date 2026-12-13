@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/url"
 	"regexp"
 	"slices"
 	"strings"
@@ -216,6 +215,5 @@ func (s *Server) bookArgv(ctx context.Context, req JobRequest) (title string, en
 	if s.cfg.Token != "" {
 		env = []string{"MANTIK_API_TOKEN=" + s.cfg.Token}
 	}
-	origin := (&url.URL{Scheme: s.cfg.Service.Scheme, Host: s.cfg.Service.Host}).String()
-	return t.Title, env, append([]string{s.cfg.Binary}, t.Args(origin)...), nil
+	return t.Title, env, append([]string{s.cfg.Binary}, t.Args(s.serviceArg())...), nil
 }
