@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldView } from "./FieldView";
+import { LogLines } from "./LogLines";
 import type { Detail } from "./pane";
 
 /** RowDetail shows an opened row: its title, then each record under its heading. */
@@ -11,12 +12,23 @@ export function RowDetail({ detail, onClose }: { detail: Detail; onClose: () => 
         <h2 className="flex-1 font-semibold text-tone-title [overflow-wrap:anywhere]">{detail.title}</h2>
         <CloseButton onClose={onClose} />
       </div>
+      {detail.facts && (
+        <div className="text-sm">
+          {detail.facts.map(([label, text]) => (
+            <div key={label} className="grid grid-cols-[7rem_1fr] sm:grid-cols-[minmax(6rem,11rem)_1fr] gap-x-3 py-px">
+              <span className="text-tone-dim">{label}</span>
+              <span className="[overflow-wrap:anywhere]">{text}</span>
+            </div>
+          ))}
+        </div>
+      )}
       {detail.parts.map((part, i) => (
         <div key={i} className={i > 0 ? "mt-3" : undefined}>
           {part.heading && <h3 className="mb-1 font-semibold text-tone-title">{part.heading}</h3>}
           <FieldView value={part.value} />
         </div>
       ))}
+      {detail.log && <LogLines key={detail.log.path} heading={detail.log.heading} path={detail.log.path} />}
     </section>
   );
 }

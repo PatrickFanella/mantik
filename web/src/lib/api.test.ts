@@ -42,6 +42,13 @@ describe("readService", () => {
     await expect(readService("/v1/x")).rejects.toThrow("The Mantik service failed with HTTP status 500.");
   });
 
+  it("gives a local route's own words when this machine cannot be read", async () => {
+    answer(502, { error: "systemctl does not answer", code: "host_unreadable" });
+    await expect(readService("/api/services")).rejects.toThrow(new ServiceError("systemctl does not answer"));
+    answer(404, { error: "that is not one of Mantik's services", code: "unknown_unit" });
+    await expect(readService("/api/services/log?unit=x")).rejects.toThrow("That is not one of Mantik's services.");
+  });
+
   it("says when mantik web cannot be reached", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     await expect(readService("/v1/x")).rejects.toThrow("mantik web cannot be reached.");

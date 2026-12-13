@@ -24,11 +24,16 @@ export interface Column {
   optional?: boolean;
 }
 
-/** Detail is what an opened row shows: a title, then records, each under an
- * optional heading, drawn by the generic field viewer. */
+/** Detail is what an opened row shows: a title, then labelled facts, then
+ * records, each under an optional heading, drawn by the generic field viewer,
+ * then, when the row has one, text lines read from a local route. */
 export interface Detail {
   title: string;
+  /** facts are label and text pairs, written as given. */
+  facts?: [label: string, text: string][];
   parts: { heading?: string; value: unknown }[];
+  /** log is read when the row is opened: path answers {"lines": string[]}. */
+  log?: { heading: string; path: string };
 }
 
 export interface Row {

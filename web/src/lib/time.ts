@@ -43,3 +43,15 @@ export function ago(ms: number): string {
 export function unixSeconds(iso: string): number {
   return Math.floor(Date.parse(iso) / 1000);
 }
+
+const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** weekdayClock writes Mon 15:04, as the terminal app's localClock does. */
+export function weekdayClock(t: Date): string {
+  return `${days[t.getDay()]} ${two(t.getHours())}:${two(t.getMinutes())}`;
+}
+
+/** weekdayTime writes Mon 2 Jan 2006 15:04, as a service's next run is shown. */
+export function weekdayTime(t: Date): string {
+  return `${days[t.getDay()]} ${t.getDate()} ${months[t.getMonth()]} ${t.getFullYear()} ${two(t.getHours())}:${two(t.getMinutes())}`;
+}

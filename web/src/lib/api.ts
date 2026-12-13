@@ -17,6 +17,9 @@ type Failure = { error?: string; code?: string } | undefined;
 // readable words a failed answer like the terminal app's readable() does.
 function readable(status: number, body: Failure): string {
   if (body?.code === "service_unreachable") return "The Mantik service cannot be reached.";
+  // A local route that could not read this machine says why in its own words.
+  if (body?.code === "host_unreadable" && body.error) return body.error;
+  if (body?.code === "unknown_unit") return "That is not one of Mantik's services.";
   if (status === 401 || status === 403) return "The Mantik service refused mantik web. Check the service token mantik web reads.";
   if (status === 404 && !body?.error) return "The running Mantik service does not offer this. It may be an older version.";
   if (body?.error) return `The Mantik service said: ${body.error}`;
