@@ -7,12 +7,12 @@ import { tabs } from "@/layout/tabs";
 import { toneClass } from "@/table/DataTable";
 import type { Row, Tone } from "@/table/pane";
 import { cn } from "@/lib/utils";
-import { ConfirmDialog, KeysDialog, StockDialog } from "./Dialogs";
+import { AskDialog, ConfirmDialog, KeysDialog, StockDialog } from "./Dialogs";
 import { focusFilter, isControl, isTextField, keyName, layerOpen } from "./keys";
 import { Palette } from "./Palette";
 import type { PaletteChoice } from "./palette";
 import { actionsFor } from "./registry";
-import type { Action, Confirmation } from "./types";
+import type { Action, ActionContext, Ask, Confirmation, Destination } from "./types";
 
 interface ActionsValue {
   /** actions are the open section's, from the registry. */
@@ -40,7 +40,7 @@ export function useActions() {
   return useContext(ActionsContext);
 }
 
-type Layer = { kind: "palette" } | { kind: "keys" } | { kind: "stock" } | { kind: "confirm"; action: Action; row?: Row; confirmation: Confirmation };
+type Layer = { kind: "palette" } | { kind: "keys" } | { kind: "stock" } | { kind: "ask"; form: Ask } | { kind: "confirm"; action: Action; row?: Row; confirmation: Confirmation };
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -65,16 +65,20 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [notice]);
 
+  const openPage = useCallback((to: Destination) => void navigate({ to: "/$tab/$section", params: { tab: to.tab, section: to.section }, search: to.search }), [navigate]);
+  const ask = useCallback((form: Ask) => setLayer({ kind: "ask", form }), []);
+  const context = useCallback((row?: Row): ActionContext => ({ row, say, go: openPage, ask }), [say, openPage, ask]);
+
   const run = useCallback(
     (action: Action, row?: Row) => {
       try {
-        const done = action.run({ row, say });
+        const done = action.run(context(row));
         if (done instanceof Promise) done.catch((e: unknown) => say(message(e), "bad"));
       } catch (e) {
         say(message(e), "bad");
       }
     },
-    [say],
+    [say, context],
   );
 
   const perform = useCallback(
@@ -88,12 +92,12 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        setLayer({ kind: "confirm", action, row, confirmation: action.confirm({ row, say }) });
+        setLayer({ kind: "confirm", action, row, confirmation: action.confirm(context(row)) });
       } catch (e) {
         say(message(e), "bad");
       }
     },
-    [run, say],
+    [run, say, context],
   );
 
   const pick = (c: PaletteChoice) => {
@@ -196,6 +200,9 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
           }}
           onClose={close}
         />
+      )}
+      {layer?.kind === "ask" && (
+        <AskDialog form={layer.form} onClose={close} />
       )}
       {layer?.kind === "confirm" && (
         <ConfirmDialog

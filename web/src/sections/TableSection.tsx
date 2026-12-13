@@ -166,6 +166,8 @@ export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setVie
     return () => setKeys(undefined);
   }, [setKeys]);
   const rowMenu = (r: Row) => <ActionMenu actions={actions} row={r} label={`Actions for ${r.cells[0]?.text || r.key}`} />;
+  // A row's menu is for actions on the row; a section with only page actions has none.
+  const hasRowMenu = actions.some((a) => a.needsRow);
 
   let body;
   if (!pane) {
@@ -191,7 +193,7 @@ export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setVie
           onOpen={onOpen ?? ((key) => setView({ row: key }, true))}
           cursor={cursorRow?.key}
           onCursor={setCursor}
-          rowMenu={actions.length > 0 ? rowMenu : undefined}
+          rowMenu={hasRowMenu ? rowMenu : undefined}
         />
         {rows.length === 0 && (
           <div className="flex items-center gap-2 p-3 text-tone-dim">
@@ -251,7 +253,7 @@ export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setVie
         {view.row !== undefined && (
           <aside ref={detail} aria-label="Opened row" className="min-h-0 w-full overflow-auto p-3 lg:w-[32rem] lg:flex-none lg:border-l">
             {opened?.detail ? (
-              <RowDetail detail={opened.detail} onClose={close} menu={rowMenu(opened)} />
+              <RowDetail detail={opened.detail} onClose={close} menu={hasRowMenu ? rowMenu(opened) : undefined} />
             ) : (
               <div className="flex items-start gap-2">
                 <p className="flex-1 text-tone-dim">{pane ? `This section has no row “${view.row}” now.` : "Reading…"}</p>
