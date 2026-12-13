@@ -6,10 +6,10 @@ browser signs in to `mantik web`, and `mantik web` adds the token when it
 forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
-sections; so far Home, the Portfolio, Social and Records tabs, every Trading
-section but Collector, Research › Investigations and Daily briefs, and System ›
-Health, Problems, Data and Activity show data, and each stock has a page. The
-other sections say they are not in the web app yet.
+sections; so far Home, the Portfolio, Social, System and Records tabs, every
+Trading section but Collector, and Research › Investigations and Daily briefs
+show data, and each stock has a page. The other sections say they are not in
+the web app yet.
 
 ## Running it
 
@@ -498,6 +498,23 @@ more than 100 problems, a grey line above the table says the rest are in
 Records. A row opens to the whole record. Recheck (`x`) is not in the web app
 yet.
 
+### System › Services
+
+The same table as the terminal app's System › Services, from `GET
+/api/services`, read every 10 seconds: Service, State, Next run and What it
+does, for Mantik's systemd user units and the containers of its compose
+project. State reads as it does there: "running", "next run Mon 14:45" for a
+timer, "waits for its next run" for the service a timer starts, a container's
+own status in lower case, and red `failed (failed)` or `inactive (dead)` for a
+unit that is down (the supervisor, its safety quotes and every timer must be
+active; a container must be running and healthy). Next run and What it does are
+hidden below 768 px.
+
+A row opens to what the unit does, its state and, for a timer, its next and
+last run, and below them its log: the newest 200 lines, newest first, read
+once when the row opens (**Reload** reads them again). The page only reads. It
+does not start, restart or stop a unit.
+
 ### System › Data
 
 The same table as the terminal app's System › Data, from `GET
@@ -596,7 +613,10 @@ Three files keep the web app in step with the terminal app:
   drift from the Go one. `TestWebHealthFixture` writes an operations snapshot
   and the rows `healthPane` makes of it, in and outside regular hours, to
   `web/src/sections/testdata/`, and `TestWebHomeFixture` the overviews of Home
-  and the cards `homeModelOf` makes of them; `TestWebPhaseFixture` in
+  and the cards `homeModelOf` makes of them; `TestWebServicesFixture` writes
+  the units `GET /api/services` can send and the rows `unitsPane` makes of them
+  (the times and the timer's clock are left out, because the browser writes
+  them in its own zone); `TestWebPhaseFixture` in
   `internal/exchangecalendar` writes `PhaseAt` for 276 instants around
   holidays, closures, weekends and clock changes to
   `web/src/lib/testdata/market-phases.json`; `TestWebPortfolioFixture` writes a
@@ -663,6 +683,38 @@ What the terminal app's Home page shows, as data. Both apps get it from
 A part that could not be read is empty (or left out) and named in `failed`; the
 answer is still `200`. A list with nothing in it is `[]`, not `null`. The route
 shows the first paper book; picking another is not yet possible.
+
+### `GET /api/services`
+
+Mantik's background services on this machine, the list the terminal app's
+System › Services shows: `hostinfo.Services.List` in `internal/hostinfo`. It is
+a JSON array, `[]` when there are none, of units sorted by name, systemd units
+first and then containers:
+
+| Field | Meaning |
+|---|---|
+| `unit` | The unit's name, or the container's. |
+| `load`, `active`, `sub` | systemd's states. For a container `active` is `active` when it runs (else Docker's state) and `sub` is Docker's status text, such as `Up 2 hours (healthy)`. |
+| `description` | What it does. |
+| `next`, `last` | A timer's next and last run, and those of the service it starts. Left out when unknown. |
+| `docker`, `timed` | Whether it is a container, and whether a timer starts it. |
+
+Only `mantik-*` units that systemd lists for the user, and containers of
+Mantik's compose project (`COMPOSE_PROJECT_NAME`, else `mantik-dev`), are
+read. When systemd does not answer the status is `502` and the code
+`host_unreadable`, with the reason as `error`.
+
+### `GET /api/services/log?unit=<name>`
+
+The newest 200 log lines of one unit, newest first:
+`{"unit": "<name>", "lines": ["…"]}`. It reads `journalctl --user` for a systemd
+unit and `docker logs` for a container. The name must be one of the units
+`GET /api/services` lists right now. Any other name answers
+`404 {"code":"unknown_unit"}` and no log is read; a name that could not be a
+Mantik unit or a container name (an option such as `-f`, a path, a space)
+runs no command at all. A log that cannot be read is `502 host_unreadable`.
+Neither service route runs a command that changes a unit; starting,
+restarting and stopping are not available in the web app yet.
 
 ### `GET /api/ideas`
 
@@ -850,9 +902,9 @@ before the host firewall sees it, so the sign-in is what limits access.
 
 ## Not yet
 
-- Every section but Home, the Portfolio, Social and Records tabs, every Trading
-  section but Collector, Research › Investigations and Daily briefs, and
-  System › Health, Problems, Data and Activity, and every action.
+- Every section but Home, the Portfolio, Social, System and Records tabs, every
+  Trading section but Collector, and Research › Investigations and Daily
+  briefs, and every action.
 - The command palette and the terminal app's key bindings.
-- Local routes for logs and jobs, and for private files other than
-  investigations and daily briefs.
+- Local routes for jobs, and for private files other than investigations and
+  daily briefs.

@@ -988,11 +988,18 @@ func problemsPane(page domain.ExceptionPage) tuiPane {
 }
 
 func loadUnits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
-	pane := tuiPane{columns: []tuiColumn{{title: "Service", width: 30}, {title: "State", width: 24}, {title: "Next run", width: 13, optional: true}, {title: "What it does", optional: true}}, empty: "Mantik has no background services on this machine."}
 	units, err := e.units(ctx)
 	if err != nil {
-		return pane, err
+		return unitsPane(nil, nil), err
 	}
+	return unitsPane(units, func(u tuiUnit) ([]string, error) { return e.log(e.ctx, u) }), nil
+}
+
+// unitsPane lists Mantik's background services; a row opens to the unit's
+// log, read by log. The web app's System › Services (web/src/sections/services.ts)
+// copies it; TestWebServicesFixture keeps the two the same.
+func unitsPane(units []tuiUnit, log func(tuiUnit) ([]string, error)) tuiPane {
+	pane := tuiPane{columns: []tuiColumn{{title: "Service", width: 30}, {title: "State", width: 24}, {title: "Next run", width: 13, optional: true}, {title: "What it does", optional: true}}, empty: "Mantik has no background services on this machine."}
 	for _, u := range units {
 		state, t := u.state()
 		next := tuiCell{}
@@ -1007,7 +1014,7 @@ func loadUnits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			return append([]string{titleLine(u.Unit)}, factLines(facts, width)...)
 		}
 		pane.rows = append(pane.rows, tuiRow{key: u.Unit, value: u, detail: head, cells: []tuiCell{textCell(u.Unit), toneCell(state, t), next, textCell(u.Description)}, load: func() (func(int) []string, error) {
-			lines, err := e.log(e.ctx, u)
+			lines, err := log(u)
 			if err != nil {
 				return nil, err
 			}
@@ -1020,7 +1027,7 @@ func loadUnits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			}, nil
 		}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadData(ctx context.Context, e *tuiEnv) (tuiPane, error) {

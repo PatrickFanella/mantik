@@ -1,0 +1,277 @@
+[
+  {
+    "key": "mantik-supervisor.service",
+    "cells": [
+      {
+        "text": "mantik-supervisor.service",
+        "tone": "none"
+      },
+      {
+        "text": "running",
+        "tone": "good"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Mantik supervisor",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-safety-quotes.service",
+    "cells": [
+      {
+        "text": "mantik-safety-quotes.service",
+        "tone": "none"
+      },
+      {
+        "text": "inactive (dead)",
+        "tone": "bad"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Mantik safety quotes",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-qual-collect.timer",
+    "cells": [
+      {
+        "text": "mantik-qual-collect.timer",
+        "tone": "none"
+      },
+      {
+        "text": "next run",
+        "tone": "good"
+      },
+      {
+        "text": "",
+        "tone": "dim",
+        "num": 1797259500
+      },
+      {
+        "text": "Collector timer every weekday",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-qual-collect.service",
+    "cells": [
+      {
+        "text": "mantik-qual-collect.service",
+        "tone": "none"
+      },
+      {
+        "text": "waits for its next run",
+        "tone": "dim"
+      },
+      {
+        "text": "",
+        "tone": "dim",
+        "num": 1797259500
+      },
+      {
+        "text": "Collector",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-research.service",
+    "cells": [
+      {
+        "text": "mantik-research.service",
+        "tone": "none"
+      },
+      {
+        "text": "running",
+        "tone": "good"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Research",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-trial-collect.timer",
+    "cells": [
+      {
+        "text": "mantik-trial-collect.timer",
+        "tone": "none"
+      },
+      {
+        "text": "active (waiting)",
+        "tone": "dim"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "A timer with no next run",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-trial-admit.timer",
+    "cells": [
+      {
+        "text": "mantik-trial-admit.timer",
+        "tone": "none"
+      },
+      {
+        "text": "inactive (dead)",
+        "tone": "bad"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Trial admission timer",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-trial-safety.path",
+    "cells": [
+      {
+        "text": "mantik-trial-safety.path",
+        "tone": "none"
+      },
+      {
+        "text": "running",
+        "tone": "good"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Trial safety path",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-feed-collector.service",
+    "cells": [
+      {
+        "text": "mantik-feed-collector.service",
+        "tone": "none"
+      },
+      {
+        "text": "failed (failed)",
+        "tone": "bad"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Feed collector",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-follow-quotes.service",
+    "cells": [
+      {
+        "text": "mantik-follow-quotes.service",
+        "tone": "none"
+      },
+      {
+        "text": "activating (start)",
+        "tone": "dim"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Follow quotes",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-dev-mantik-1",
+    "cells": [
+      {
+        "text": "mantik-dev-mantik-1",
+        "tone": "none"
+      },
+      {
+        "text": "up 2 hours (healthy)",
+        "tone": "good"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Docker container",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-dev-postgres-1",
+    "cells": [
+      {
+        "text": "mantik-dev-postgres-1",
+        "tone": "none"
+      },
+      {
+        "text": "active (Up 2 hours (unhealthy))",
+        "tone": "bad"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Docker container",
+        "tone": "none"
+      }
+    ]
+  },
+  {
+    "key": "mantik-dev-migrate-1",
+    "cells": [
+      {
+        "text": "mantik-dev-migrate-1",
+        "tone": "none"
+      },
+      {
+        "text": "exited (Exited (0) 2 hours ago)",
+        "tone": "bad"
+      },
+      {
+        "text": "",
+        "tone": "none"
+      },
+      {
+        "text": "Docker container",
+        "tone": "none"
+      }
+    ]
+  }
+]

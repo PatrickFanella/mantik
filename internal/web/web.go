@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"git.subcult.tv/subculture-collective/mantik/internal/hostinfo"
 	"git.subcult.tv/subculture-collective/mantik/internal/overview"
 )
 
@@ -34,6 +35,14 @@ var signInSource string
 
 var signInPage = template.Must(template.New("sign-in").Parse(signInSource))
 
+// HostReader is what the routes under /api/ read on this machine: what the
+// overview reads, and a service's log.
+type HostReader interface {
+	overview.HostReader
+	// Log reads the newest 200 log lines of one service, newest first.
+	Log(ctx context.Context, u hostinfo.Unit) ([]string, error)
+}
+
 // Config is what the server needs. Token is the service's bearer token; it is
 // sent only to Service and never to the browser.
 type Config struct {
@@ -41,7 +50,7 @@ type Config struct {
 	Token   string
 	Secret  []byte
 	// Host reads this machine for the routes under /api/.
-	Host overview.HostReader
+	Host HostReader
 	// StateDir is Mantik's private state directory, which holds the saved
 	// investigations and daily briefs that /api/investigations and
 	// /api/briefs read. Without it those routes answer 503.
@@ -93,6 +102,8 @@ func New(cfg Config) (*Server, error) {
 	mux.Handle("/v1/", s.signedIn(s.forward()))
 	// Local routes are JSON under /api/.
 	mux.Handle("/api/home", s.signedIn(s.home()))
+	mux.Handle("/api/services", s.signedIn(s.services()))
+	mux.Handle("/api/services/log", s.signedIn(s.serviceLog()))
 	s.files(mux)
 	mux.Handle("/api/ideas", s.signedIn(s.ideas()))
 	mux.Handle("/api/record-lists", s.signedIn(s.recordLists()))

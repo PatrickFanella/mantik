@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { readService } from "@/lib/api";
 import { stockLink } from "@/lib/stock";
 import { FieldView } from "./FieldView";
+import { LogLines } from "./LogLines";
 import { NoteView } from "./NoteView";
 import type { Detail, Part } from "./pane";
 import { StockLinks } from "./StockLinks";
@@ -35,6 +36,7 @@ export function RowDetail({ detail, onClose }: { detail: Detail; onClose: () => 
       )}
       <Parts parts={detail.parts} />
       {detail.read && <ReadParts read={detail.read} first={detail.parts.length === 0} />}
+      {detail.log && <LogLines key={detail.log.path} heading={detail.log.heading} path={detail.log.path} />}
     </section>
   );
 }

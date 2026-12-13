@@ -1,0 +1,120 @@
+[
+  {
+    "unit": "mantik-supervisor.service",
+    "load": "loaded",
+    "active": "active",
+    "sub": "running",
+    "description": "Mantik supervisor",
+    "docker": false,
+    "timed": false
+  },
+  {
+    "unit": "mantik-safety-quotes.service",
+    "load": "loaded",
+    "active": "inactive",
+    "sub": "dead",
+    "description": "Mantik safety quotes",
+    "docker": false,
+    "timed": false
+  },
+  {
+    "unit": "mantik-qual-collect.timer",
+    "load": "loaded",
+    "active": "active",
+    "sub": "waiting",
+    "description": "Collector\ttimer\n  every   weekday​",
+    "next": "2026-12-14T14:45:00Z",
+    "last": "2026-12-12T14:45:00Z",
+    "docker": false,
+    "timed": true
+  },
+  {
+    "unit": "mantik-qual-collect.service",
+    "load": "loaded",
+    "active": "inactive",
+    "sub": "dead",
+    "description": "Collector",
+    "next": "2026-12-14T14:45:00Z",
+    "last": "2026-12-12T14:45:00Z",
+    "docker": false,
+    "timed": true
+  },
+  {
+    "unit": "mantik-research.service",
+    "load": "loaded",
+    "active": "activating",
+    "sub": "start",
+    "description": "Research",
+    "docker": false,
+    "timed": true
+  },
+  {
+    "unit": "mantik-trial-collect.timer",
+    "load": "loaded",
+    "active": "active",
+    "sub": "waiting",
+    "description": "A timer with no next run",
+    "docker": false,
+    "timed": true
+  },
+  {
+    "unit": "mantik-trial-admit.timer",
+    "load": "loaded",
+    "active": "inactive",
+    "sub": "dead",
+    "description": "Trial admission timer",
+    "docker": false,
+    "timed": true
+  },
+  {
+    "unit": "mantik-trial-safety.path",
+    "load": "loaded",
+    "active": "active",
+    "sub": "waiting",
+    "description": "Trial safety path",
+    "docker": false,
+    "timed": false
+  },
+  {
+    "unit": "mantik-feed-collector.service",
+    "load": "loaded",
+    "active": "failed",
+    "sub": "failed",
+    "description": "Feed collector",
+    "docker": false,
+    "timed": false
+  },
+  {
+    "unit": "mantik-follow-quotes.service",
+    "load": "loaded",
+    "active": "activating",
+    "sub": "start",
+    "description": "Follow quotes",
+    "docker": false,
+    "timed": false
+  },
+  {
+    "unit": "mantik-dev-mantik-1",
+    "active": "active",
+    "sub": "Up 2 hours (healthy)",
+    "description": "Docker container",
+    "docker": true,
+    "timed": false
+  },
+  {
+    "unit": "mantik-dev-postgres-1",
+    "active": "active",
+    "sub": "Up 2 hours (unhealthy)",
+    "description": "Docker container",
+    "docker": true,
+    "timed": false
+  },
+  {
+    "unit": "mantik-dev-migrate-1",
+    "active": "exited",
+    "sub": "Exited (0) 2 hours ago",
+    "description": "Docker container",
+    "docker": true,
+    "timed": false
+  }
+]

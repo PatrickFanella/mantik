@@ -56,6 +56,16 @@ export function unixSeconds(iso: string): number {
   return Math.floor(Date.parse(iso) / 1000);
 }
 
+/** weekdayClock writes Mon 15:04, as the terminal app's localClock does. */
+export function weekdayClock(t: Date): string {
+  return `${days[t.getDay()]} ${two(t.getHours())}:${two(t.getMinutes())}`;
+}
+
+/** weekdayTime writes Mon 2 Jan 2006 15:04, as a service's next run is shown. */
+export function weekdayTime(t: Date): string {
+  return `${days[t.getDay()]} ${t.getDate()} ${months[t.getMonth()]} ${t.getFullYear()} ${two(t.getHours())}:${two(t.getMinutes())}`;
+}
+
 /** compareTimes orders two RFC 3339 times as Go's Time.Compare does, down to
  * the nanosecond that a Date cannot hold. */
 export function compareTimes(a: string, b: string): number {

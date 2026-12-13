@@ -24,6 +24,11 @@ type Host struct {
 // Units lists Mantik's background services.
 func (h Host) Units(ctx context.Context) ([]hostinfo.Unit, error) { return h.Services.List(ctx) }
 
+// Log reads the newest 200 log lines of one service, newest first.
+func (h Host) Log(ctx context.Context, u hostinfo.Unit) ([]string, error) {
+	return h.Services.Log(ctx, u)
+}
+
 // Safety reads the supervisor's newest safety result.
 func (h Host) Safety(ctx context.Context, supervisor hostinfo.Unit) Safety {
 	return SafetyWords(h.Services.Safety(ctx, supervisor))

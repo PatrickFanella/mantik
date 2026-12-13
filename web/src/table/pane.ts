@@ -46,7 +46,8 @@ export type Part =
   | { heading?: string; lines: NoteLine[]; value?: never };
 
 /** Detail is what an opened row shows: a title, then parts, each under an
- * optional heading. */
+ * optional heading, then, when the row has one, text lines read from a local
+ * route. */
 export interface Detail {
   title: string;
   /** stocks are linked to their pages above the parts. */
@@ -57,6 +58,8 @@ export interface Detail {
   /** read is a record the row's own route answers. It is read once when the
    * row opens, and what toParts makes of it follows the parts. */
   read?: { path: string; toParts: (data: unknown) => Part[] };
+  /** log is read when the row is opened: path answers {"lines": string[]}. */
+  log?: { heading: string; path: string };
 }
 
 /** lazy describes a record to read when its row opens. */

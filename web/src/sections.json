@@ -20,6 +20,7 @@
   { "tab": "research", "section": "briefs", "everySeconds": 60, "actions": [] },
   { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] },
   { "tab": "system", "section": "problems", "everySeconds": 15, "actions": [] },
+  { "tab": "system", "section": "services", "everySeconds": 10, "actions": [] },
   { "tab": "system", "section": "data", "everySeconds": 60, "actions": [] },
   { "tab": "system", "section": "activity", "everySeconds": 5, "actions": [] },
   { "tab": "records", "section": "lists", "everySeconds": 3600, "actions": [] },
