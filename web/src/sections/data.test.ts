@@ -35,9 +35,9 @@ describe("dataPane", () => {
     expect(pane.columns[1].right).toBe(true);
   });
 
-  it("links every stock row to the stock page", () => {
+  it("links every stock row to the stock page and carries its symbol for the stock actions", () => {
     const pane = dataPane(all);
     expect(pane.rows.map((r) => r.link)).toEqual(all.daily_bars?.map((b) => stockLink(b.symbol)));
-    expect(pane.rows.every((r) => r.detail === undefined)).toBe(true);
+    expect(pane.rows.map((r) => r.detail?.stock)).toEqual(all.daily_bars?.map((b) => b.symbol));
   });
 });

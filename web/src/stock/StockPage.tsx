@@ -1,10 +1,13 @@
 // /stocks/<SYMBOL>: one stock as the terminal app's stock page shows it
 // (loadStock in internal/cli/tui_stocks.go), from GET /v1/market/stocks/{symbol}.
-import { lazy, Suspense, useMemo, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { service } from "@/api/types.gen";
+import { ActionMenu } from "@/actions/ActionMenu";
+import { useActions } from "@/actions/ActionsProvider";
 import { Button } from "@/components/ui/button";
 import { useServiceRead } from "@/lib/api";
+import { lookUp } from "@/lib/lookups";
 import { cn } from "@/lib/utils";
 import { SectionBar } from "@/layout/SectionBar";
 import { findSection } from "@/layout/tabs";
@@ -20,14 +23,28 @@ const toneClass = { none: "", dim: "text-tone-dim", good: "text-tone-good", bad:
 /** StockPage is the page for one symbol, inside the Stocks tab. */
 export function StockPage({ symbol }: { symbol: string }) {
   const stocks = findSection("stocks", "stocks")!.tab;
+  const { actions, select } = useActions();
+  // The page is a row of its own for the stock actions, and the stock is
+  // listed in Stocks › Stocks for this session, as the terminal app's
+  // openStock does.
+  const row = useMemo(() => ({ key: symbol, cells: [], detail: { title: symbol, parts: [], stock: symbol } }), [symbol]);
+  useEffect(() => {
+    if (!isSymbol(symbol)) return;
+    lookUp(symbol);
+    select(row);
+    return () => select(undefined);
+  }, [symbol, row, select]);
   return (
     <>
       <SectionBar tab={stocks} />
       <div className="min-h-0 flex-1 overflow-auto p-3">
         <div className="mx-auto max-w-3xl">
-          <Link to="/$tab/$section" params={{ tab: "stocks", section: "stocks" }} className="text-xs text-tone-dim hover:text-foreground">
-            ← Stocks
-          </Link>
+          <div className="flex items-center justify-between gap-2">
+            <Link to="/$tab/$section" params={{ tab: "stocks", section: "stocks" }} className="text-xs text-tone-dim hover:text-foreground">
+              ← Stocks
+            </Link>
+            {isSymbol(symbol) && <ActionMenu actions={actions} row={row} label={`Actions for ${symbol}`} text="Actions" />}
+          </div>
           {isSymbol(symbol) ? <ReadStock symbol={symbol} /> : <Problem text={malformedSymbol(symbol)} />}
         </div>
       </div>
@@ -101,6 +118,11 @@ function StockBody({ view }: { view: StockView }) {
           <Dated lines={view.events} />
         </Block>
       )}
+      <p className="mt-4">
+        <Link to="/$tab/$section" params={{ tab: "records", section: "list" }} search={{ path: `/v1/theory-records/stocks/${view.symbol}` }} className="underline underline-offset-2">
+          Theories tried on {view.symbol}
+        </Link>
+      </p>
       {view.unavailable.map((text) => (
         <p key={text} role="status" className="mt-3 text-tone-warn">
           {text}

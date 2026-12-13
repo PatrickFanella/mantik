@@ -30,7 +30,8 @@ function renderAt(url: string, client = new QueryClient()) {
 
 const press = (key: string) => fireEvent.keyDown(document.activeElement ?? document.body, { key });
 const drawn = () => Array.from(document.querySelectorAll<HTMLElement>("tbody tr[data-key]"));
-const cells = (tr: Element) => Array.from(tr.querySelectorAll("td")).map((td) => td.textContent);
+// A row's cells, without the last: each row's menu, for the keys w and t.
+const cells = (tr: Element) => Array.from(tr.querySelectorAll("td")).slice(0, -1).map((td) => td.textContent);
 const settle = () => act(async () => {});
 
 /** manyCloses is n stocks with ids id-0 … and symbols S00000 … */
@@ -73,7 +74,7 @@ describe("Stocks › Market scan", () => {
     renderAt("/stocks/scan");
     expect(await screen.findAllByText("ACHR")).toHaveLength(2); // a pick and a 52-week high
     expect(fetch).toHaveBeenCalledWith("/v1/market/scan", expect.anything());
-    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Stock", "List", "Move", "Gap", "Volume", "Close", "Why"]);
+    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Stock", "List", "Move", "Gap", "Volume", "Close", "Why", "Actions"]); // the last is each row's menu, for the keys w and t
     expect(screen.getByText(/^Session 2026-12-11, scanned 12 Dec 2025: 13243 listed stocks/)).toBeTruthy();
     expect(screen.getByText("6 rows")).toBeTruthy();
     expect(cells(drawn()[0])).toEqual(["ACHR", "pick", "+18.80%", "+8.00%", "3.5×", "8.91", "Up 18.80% on 3.5× its usual volume"]);
@@ -113,7 +114,7 @@ describe("Stocks › All stocks", () => {
     renderAt("/stocks/all");
     expect(await screen.findByText("SPY")).toBeTruthy();
     expect(fetch).toHaveBeenCalledWith("/v1/market/closes", expect.anything());
-    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Stock", "Close", "Move", "Volume", "Session"]);
+    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Stock", "Close", "Move", "Volume", "Session", "Actions"]);
     expect(screen.getByText(/Closes are as traded, not adjusted for splits, so a split shows as a move\./)).toBeTruthy();
     expect(screen.getByText("6 rows")).toBeTruthy();
     const old = drawn().find((r) => r.dataset.key === "s-2");

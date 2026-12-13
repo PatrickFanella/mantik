@@ -4,12 +4,78 @@
 // TestWebSectionsManifest in internal/cli compares those with the terminal
 // app's. An action is added here and its key in sections.json, and its
 // "tab/section key" entry comes off webPending.
-import type { Action } from "./types";
+import { findSection } from "@/layout/tabs";
+import { stockLink } from "@/lib/stock";
+import { servicePath } from "@/sections/records";
+import { stockActions } from "./stock";
+import type { Action, Destination } from "./types";
 
-export const sectionActions: Record<string, Action[]> = {};
+/** openRecords shows a service path under Records › Opened, as openRecords in
+ * internal/cli does. It returns what is wrong with a path outside /v1/ before
+ * anything is read. */
+function openRecords(path: string, go: (to: Destination) => void): string | undefined {
+  const checked = servicePath(path);
+  if ("error" in checked) return checked.error;
+  go({ tab: "records", section: "list", search: { path: checked.path } });
+  return undefined;
+}
+
+// recordActions: internal/cli's recordListActions and recordActions.
+const openAPath: Action = {
+  key: "o",
+  label: "open a path",
+  needsRow: false,
+  run: ({ ask, go }) =>
+    ask({
+      title: "Open a service path",
+      intro: "Any read-only path of the Mantik service, for example /v1/cases or /v1/paper-decisions/ID.",
+      label: "Path",
+      placeholder: "/v1/cases",
+      // The terminal app adds the leading slash, then wants /v1/.
+      submit: (text) => openRecords(text.trim().startsWith("/") ? text : `/${text.trim()}`, go),
+    }),
+};
+
+export const sectionActions: Record<string, Action[]> = {
+  "stocks/stocks": stockActions,
+  "stocks/scan": stockActions,
+  "stocks/all": stockActions,
+  "portfolio/account": stockActions,
+  "portfolio/orders": stockActions,
+  "system/data": stockActions,
+  // noteActions: its "n" is not built yet.
+  "research/notes": [
+    {
+      key: "o",
+      label: "open the stock",
+      needsRow: true,
+      run: ({ row, go }) => {
+        const symbol = row?.detail?.stock;
+        if (symbol) go(stockLink(symbol).params);
+      },
+    },
+  ],
+  "records/lists": [
+    {
+      key: "enter",
+      label: "open the list",
+      needsRow: true,
+      // A list's row is keyed by its service path.
+      run: ({ row, go, say }) => {
+        const problem = row && openRecords(row.key, go);
+        if (problem) say(problem, "bad");
+      },
+    },
+    openAPath,
+  ],
+  "records/list": [openAPath],
+};
 
 const none: Action[] = [];
 
+/** actionsFor lists the open page's actions. A stock's page, /stocks/<SYMBOL>,
+ * is no section, but has the stock actions. */
 export function actionsFor(tab: string | undefined, section: string | undefined): Action[] {
+  if (tab === "stocks" && section && !findSection(tab, section)) return stockActions;
   return sectionActions[`${tab}/${section}`] ?? none;
 }

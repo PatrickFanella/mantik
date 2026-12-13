@@ -62,13 +62,11 @@ func tuiTabs() []tuiTab {
 			{id: "theories", title: "Theories", every: slow, load: loadTheories},
 			{id: "theory-outcomes", title: "Theory outcomes", every: slow, load: loadTheoryOutcomes},
 			{id: "briefs", title: "Daily briefs", every: slow, load: loadBriefs},
-			{id: "cases", title: "Cases", every: slow, load: recordsOf("/v1/cases", "routing", true, "No research case is open.", []recordColumn{
-				{tuiColumn{title: "Case"}, "id"}, {tuiColumn{title: "Started by", width: 22, optional: true}, "owner"}, {tuiColumn{title: "Status", width: 10}, "status"}, {tuiColumn{title: "Matches", width: 8, right: true, optional: true}, "match_count"}, {tuiColumn{title: "Updated", width: 13}, "updated_at"}})},
-			{id: "news", title: "News cases", every: slow, load: recordsOf("/v1/news-cases", "cases", true, "No news case is retained.", nil)},
-			{id: "questions", title: "Questions", every: slow, load: recordsOf("/v1/hypotheses", "questions", true, "No research question is retained.", nil)},
+			{id: "cases", title: "Cases", every: slow, load: researchCases.load()},
+			{id: "news", title: "News cases", every: slow, load: researchNewsCases.load()},
+			{id: "questions", title: "Questions", every: slow, load: researchQuestions.load()},
 			{id: "trials", title: "Trials", every: slow, load: loadTrials},
-			{id: "methods", title: "Methods", every: slow, load: recordsOf("/v1/library", "methods", false, "The service has no methods.", []recordColumn{
-				{tuiColumn{title: "Method"}, "id"}, {tuiColumn{title: "Kind", width: 12}, "definition.entry.kind"}, {tuiColumn{title: "Evidence", width: 24, optional: true}, "definition.entry.evidenceclass"}})},
+			{id: "methods", title: "Methods", every: slow, load: researchMethods.load()},
 		}},
 		{"system", "System", []*tuiSection{
 			{id: "health", title: "Health", every: quick, load: loadHealth},
@@ -88,6 +86,30 @@ func tuiTabs() []tuiTab {
 		}},
 	}
 }
+
+// recordList is a catalogue of the service that Research lists with recordsOf.
+// The web app (web/src/sections/research-records.ts) copies each one;
+// TestWebResearchRecordsFixture keeps the two the same.
+type recordList struct {
+	path        string
+	list        string // the field of the answer that holds the records
+	newestFirst bool
+	empty       string
+	columns     []recordColumn // nil: guessed from the first record
+}
+
+func (l recordList) load() func(context.Context, *tuiEnv) (tuiPane, error) {
+	return recordsOf(l.path, l.list, l.newestFirst, l.empty, l.columns)
+}
+
+var (
+	researchCases = recordList{"/v1/cases", "routing", true, "No research case is open.", []recordColumn{
+		{tuiColumn{title: "Case"}, "id"}, {tuiColumn{title: "Started by", width: 22, optional: true}, "owner"}, {tuiColumn{title: "Status", width: 10}, "status"}, {tuiColumn{title: "Matches", width: 8, right: true, optional: true}, "match_count"}, {tuiColumn{title: "Updated", width: 13}, "updated_at"}}}
+	researchNewsCases = recordList{"/v1/news-cases", "cases", true, "No news case is retained.", nil}
+	researchQuestions = recordList{"/v1/hypotheses", "questions", true, "No research question is retained.", nil}
+	researchMethods   = recordList{"/v1/library", "methods", false, "The service has no methods.", []recordColumn{
+		{tuiColumn{title: "Method"}, "id"}, {tuiColumn{title: "Kind", width: 12}, "definition.entry.kind"}, {tuiColumn{title: "Evidence", width: 24, optional: true}, "definition.entry.evidenceclass"}}}
+)
 
 // recordsOf lists one catalogue of the service.
 func recordsOf(path, list string, newestFirst bool, empty string, columns []recordColumn) func(context.Context, *tuiEnv) (tuiPane, error) {
@@ -754,13 +776,20 @@ func loadTrials(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return trialsPane(r.Trials), nil
+}
+
+// trialsPane lists each strategy family's registered trials in the service's
+// order. The web app's Research › Trials (web/src/sections/trials.ts) copies
+// it; TestWebResearchRecordsFixture keeps the two the same.
+func trialsPane(trials []storage.TrialListing) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Strategy family"}, {title: "Trials", width: 8, right: true}, {title: "Latest", width: 13}}, empty: "No strategy trial is registered."}
-	for _, t := range r.Trials {
+	for _, t := range trials {
 		pane.rows = append(pane.rows, tuiRow{key: t.Family, detail: func(width int) []string {
 			return append([]string{titleLine(plainText(t.Family))}, append(structLines(t, width), append([]string{""}, paragraph(toneDim, "Every trial counts against the family: more tries need stronger evidence to pass.", width)...)...)...)
 		}, cells: []tuiCell{textCell(t.Family), numCell(fmt.Sprint(t.Starts), float64(t.Starts)), timeCell(t.Last)}})
 	}
-	return pane, nil
+	return pane
 }
 
 // decisionParts are the three lists Decisions joins, with the paths that may

@@ -26,15 +26,6 @@ describe("/stocks/<SYMBOL> and the Stocks tab's sections", () => {
     vi.restoreAllMocks();
   });
 
-  it.each([["stocks", "Stocks › Stocks"]])("keeps /stocks/%s a section", async (id, title) => {
-    const router = renderAt(`/stocks/${id}`);
-    expect(await screen.findByText(`${title} is not in the web app yet.`)).toBeTruthy();
-    expect(router.state.location.href).toBe(`/stocks/${id}`);
-    expect(fetch).not.toHaveBeenCalled();
-    const bar = screen.getByRole("navigation", { name: "Stocks sections" });
-    expect(within(bar).getByRole("link", { name: title.split(" › ")[1] }).getAttribute("aria-current")).toBe("page");
-  });
-
   it.each([
     ["scan", "Market scan", "/v1/market/scan"],
     ["all", "All stocks", "/v1/market/closes"],
@@ -74,9 +65,9 @@ describe("/stocks/<SYMBOL> and the Stocks tab's sections", () => {
 
   it("is what stockLink opens", async () => {
     // Start on a section that reads nothing, so the stub answers only the stock.
-    const router = makeRouter(createMemoryHistory({ initialEntries: ["/stocks/stocks"] }));
+    const router = makeRouter(createMemoryHistory({ initialEntries: ["/trading/collector"] }));
     render(<App router={router} queryClient={new QueryClient()} />);
-    await screen.findByText("Stocks › Stocks is not in the web app yet.");
+    await screen.findByText("Trading › Collector is not in the web app yet.");
     await router.navigate(stockLink("nvda"));
     expect(await screen.findByRole("article", { name: "NVDA" })).toBeTruthy();
     expect(router.state.location.href).toBe("/stocks/NVDA");

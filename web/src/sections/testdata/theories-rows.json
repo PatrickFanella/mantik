@@ -1,0 +1,2317 @@
+{
+  "checkNote": "A lead passed a filter on history and nothing more. The check is not evidence and cannot place an order, size a position or start a trial.",
+  "details": {
+    "20261209T150000Z-LEO 1": {
+      "title": "Theory 1 from LEO: trial_failed",
+      "reason": "Falls after insider buying have reversed trial_failed.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEO"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "daily"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-trial_failed"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "failed"
+          ],
+          [
+            "Why",
+            "its forward trial failed"
+          ],
+          [
+            "Rule",
+            "rule-failed"
+          ],
+          [
+            "Forward trial",
+            "ftr-1/1 on trial-book, window 2026-12-15 to 2027-06-20, outcome by 2027-07-04"
+          ],
+          [
+            "Outcome",
+            "failed on 2027-07-04: forward t below the level"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261209T150000Z-LEO 2": {
+      "title": "Theory 2 from LEO: trial_aborted",
+      "reason": "Falls after insider buying have reversed trial_aborted.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEO"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "daily"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-trial_aborted"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "aborted"
+          ],
+          [
+            "Why",
+            "an outage ended its trial"
+          ],
+          [
+            "Rule",
+            "rule-aborted"
+          ],
+          [
+            "Forward trial",
+            "ftr-1/1 on trial-book, window 2026-12-15 to 2027-06-20, outcome by 2027-07-04"
+          ],
+          [
+            "Outcome",
+            "aborted operational on 2026-12-22: the service was down"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261209T150000Z-LEO 3": {
+      "title": "Theory 3 from LEO: not_kept_record",
+      "reason": "Falls after insider buying have reversed not_kept_record.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEO"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "daily"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-not_kept_record"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "not kept"
+          ],
+          [
+            "Why",
+            "it was dropped when proposed"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261209T150000Z-LEO 4": {
+      "title": "Theory 4 from LEO: odd_stage",
+      "reason": "Falls after insider buying have reversed odd_stage.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEO"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "daily"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-odd_stage"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "something new"
+          ],
+          [
+            "Why",
+            "a stage from a later release"
+          ],
+          [
+            "Rule",
+            "rule-something_new"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261210T150000Z-LEE 1": {
+      "title": "Theory 1 from LEE: repeat_rule",
+      "reason": "Falls after insider buying have reversed repeat_rule.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEE"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-repeat_rule"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "repeat"
+          ],
+          [
+            "Why",
+            "it repeats theory 20261209T150000Z-LEO/1"
+          ],
+          [
+            "Repeats",
+            "theory 20261209T150000Z-LEO/1, the same rule on the same stocks"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261210T150000Z-LEE 2": {
+      "title": "Theory 2 from LEE: repeat_unnamed",
+      "reason": "Falls after insider buying have reversed repeat_unnamed.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEE"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-repeat_unnamed"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "repeat"
+          ],
+          [
+            "Why",
+            "it repeats an earlier theory"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261210T150000Z-LEE 3": {
+      "title": "Theory 3 from LEE: no_verdict",
+      "reason": "Falls after insider buying have reversed no_verdict.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEE"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-no_verdict"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "unchecked"
+          ],
+          [
+            "Why",
+            "every check failed"
+          ],
+          [
+            "Rule",
+            "rule-unchecked"
+          ],
+          [
+            "Checks",
+            "3 of 3 attempts"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261210T150000Z-LEE 4": {
+      "title": "Theory 4 from LEE: data_drop",
+      "reason": "Falls after insider buying have reversed data_drop.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEE"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-data_drop"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "unchecked"
+          ],
+          [
+            "Why",
+            "the check dropped it for its data"
+          ],
+          [
+            "Rule",
+            "rule-unchecked"
+          ],
+          [
+            "Checks",
+            "1 of 3 attempts"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261210T150000Z-LEE 5": {
+      "title": "Theory 5 from LEE: in_trial",
+      "reason": "Falls after insider buying have reversed in_trial.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEE"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-in_trial"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "trial"
+          ],
+          [
+            "Why",
+            "its forward trial is running"
+          ],
+          [
+            "Rule",
+            "rule-trial"
+          ],
+          [
+            "Checks",
+            "1 of 3 attempts"
+          ],
+          [
+            "Forward trial",
+            "ftr-1/1 on trial-book, window 2026-12-15 to 2027-06-20, outcome by 2027-07-04"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261210T150000Z-LEE 6": {
+      "title": "Theory 6 from LEE: trial_passed",
+      "reason": "Falls after insider buying have reversed trial_passed.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEE"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-trial_passed"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1",
+        "N2"
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "passed"
+          ],
+          [
+            "Why",
+            "its forward trial passed"
+          ],
+          [
+            "Rule",
+            "rule-passed"
+          ],
+          [
+            "Checks",
+            "1 of 3 attempts"
+          ],
+          [
+            "Forward trial",
+            "ftr-1/1 on trial-book, window 2026-12-15 to 2027-06-20, outcome by 2027-07-04"
+          ],
+          [
+            "Outcome",
+            "passed on 2027-07-04: forward t above the level"
+          ]
+        ],
+        "note": "A pass is forward evidence on paper, not proof that the rule makes money. A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261211T150000Z-JOF 1": {
+      "title": "Theory 1 from JOF: dropped_rule",
+      "reason": "Falls after insider buying have reversed dropped_rule.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "JOF"
+        ],
+        [
+          "Proposed by",
+          "codex"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-dropped_rule"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1  2026-12-11  alpaca: LEE closed down 4%.",
+        "N2    benzinga: Insiders bought $200,000 of LEE."
+      ],
+      "check": {
+        "facts": [
+          [
+            "Outcome",
+            "dropped"
+          ],
+          [
+            "Why",
+            "it never traded"
+          ],
+          [
+            "Attempt",
+            "1 of 3"
+          ],
+          [
+            "Checked",
+            "2026-12-12 04:14 UTC"
+          ],
+          [
+            "Budget",
+            "$1000, cash account, buys limited to settled cash"
+          ],
+          [
+            "Cutoff",
+            "no cutoff published"
+          ]
+        ],
+        "results": false
+      },
+      "record": null
+    },
+    "20261211T150000Z-JOF 2": {
+      "title": "Theory 2 from JOF: failed_once",
+      "reason": "Falls after insider buying have reversed failed_once.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "JOF"
+        ],
+        [
+          "Proposed by",
+          "codex"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-failed_once"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1  2026-12-11  alpaca: LEE closed down 4%.",
+        "N2    benzinga: Insiders bought $200,000 of LEE."
+      ],
+      "check": {
+        "facts": [
+          [
+            "Outcome",
+            "failed"
+          ],
+          [
+            "Why",
+            "Alpaca timed out"
+          ],
+          [
+            "Attempt",
+            "1 of 3"
+          ],
+          [
+            "Checked",
+            "2026-12-12 04:14 UTC"
+          ],
+          [
+            "Budget",
+            "$1000, cash account, buys limited to settled cash"
+          ],
+          [
+            "Cutoff",
+            "no cutoff published"
+          ]
+        ],
+        "results": false
+      },
+      "record": null
+    },
+    "20261211T150000Z-JOF 3": {
+      "title": "Theory 3 from JOF: two_attempts",
+      "reason": "Falls after insider buying have reversed two_attempts.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "JOF"
+        ],
+        [
+          "Proposed by",
+          "codex"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "daily"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-two_attempts"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1  2026-12-11  alpaca: LEE closed down 4%.",
+        "N2    benzinga: Insiders bought $200,000 of LEE."
+      ],
+      "check": {
+        "facts": [
+          [
+            "Outcome",
+            "failed"
+          ],
+          [
+            "Why",
+            "Alpaca timed out again"
+          ],
+          [
+            "Attempt",
+            "2 of 3"
+          ],
+          [
+            "Checked",
+            "2026-12-12 04:14 UTC"
+          ],
+          [
+            "Budget",
+            "$1000, cash account, buys limited to settled cash"
+          ],
+          [
+            "Cutoff",
+            "no cutoff published"
+          ]
+        ],
+        "results": false
+      },
+      "record": null
+    },
+    "20261211T150000Z-JOF 4": {
+      "title": "Theory 4 from JOF",
+      "reason": "Same as before.",
+      "facts": [
+        [
+          "Status",
+          "dropped"
+        ],
+        [
+          "Trades",
+          "JOF"
+        ],
+        [
+          "Proposed by",
+          "codex"
+        ],
+        [
+          "Dropped because",
+          "it repeats theory 20261210T150000Z-LEE/1, the same rule on the same stocks"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1  2026-12-11  alpaca: LEE closed down 4%."
+      ],
+      "check": {
+        "note": "Not checked: the theory was dropped before the check.",
+        "results": false
+      },
+      "record": null
+    },
+    "20261212T041445Z-LEE 1": {
+      "title": "Theory 1 from LEE: waiting_rule",
+      "reason": "Falls after insider buying have reversed waiting_rule.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEE"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "weekly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-waiting_rule"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1  2026-12-11  alpaca: LEE closed down 4%.",
+        "N2    benzinga: Insiders bought $200,000 of LEE."
+      ],
+      "check": {
+        "note": "Waiting. The service checks one kept theory at a time when it runs with --theory-check.",
+        "results": false
+      },
+      "record": null
+    },
+    "20261212T041445Z-LEE 2": {
+      "title": "Theory 2 from LEE: lead_rule",
+      "reason": "Falls after insider buying have reversed lead_rule.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEE, JOF"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "daily"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-lead_rule"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1  2026-12-11  alpaca: LEE closed down 4%.",
+        "N2    benzinga: Insiders bought $200,000 of LEE."
+      ],
+      "check": {
+        "facts": [
+          [
+            "Outcome",
+            "lead, score 0.971"
+          ],
+          [
+            "Why",
+            "it passed the filter"
+          ],
+          [
+            "Attempt",
+            "1 of 3"
+          ],
+          [
+            "Checked",
+            "2026-12-12 04:14 UTC"
+          ],
+          [
+            "Window",
+            "2021-12-13 to 2026-12-11, 1255 sessions after a 5-session warm-up"
+          ],
+          [
+            "Budget",
+            "$1000, cash account, buys limited to settled cash"
+          ],
+          [
+            "Cutoff",
+            "no cutoff published"
+          ],
+          [
+            "Bars",
+            "adjusted bars, known at the close"
+          ],
+          [
+            "Actions",
+            "1 splits and 20 dividends; known on the ex date"
+          ],
+          [
+            "Data",
+            "0123abcd"
+          ],
+          [
+            "Trials",
+            "trial-1"
+          ]
+        ],
+        "results": true,
+        "runs": [
+          "base: +12.34% net over 1255 sessions, Sharpe 0.062, 40 fills, 300 of them in cash, worst drawdown 20.00%, 5 bps slippage",
+          "stress: -1.00% net over 1255 sessions, no Sharpe, 40 fills, 0 of them in cash, 10 bps slippage",
+          "neighbour (windows halved): skipped, the rule has no window"
+        ],
+        "years": [
+          "2025  +5.00% over 250 sessions",
+          "2026  -0.10% over 1 session"
+        ],
+        "scores": [
+          "Whole window, 2021-12-13 to 2026-12-11: +12.34% net over 1255 sessions, Sharpe 0.062",
+          "Before the cutoff: no sessions",
+          "After the cutoff, 2025-01-02 to 2026-12-11: +1.00% net over 3 sessions, no Sharpe (too few sessions)",
+          "Deflated Sharpe 0.970, from 1 theory checked and a spread of 0.500"
+        ]
+      },
+      "record": {
+        "facts": [
+          [
+            "Stage",
+            "lead"
+          ],
+          [
+            "Why",
+            "it passed the history check"
+          ],
+          [
+            "Rule",
+            "rule-lead"
+          ]
+        ],
+        "note": "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+      }
+    },
+    "20261212T041445Z-LEE 3": {
+      "title": "Theory 3 from LEE: lead_no_score",
+      "reason": "Falls after insider buying have reversed lead_no_score.",
+      "facts": [
+        [
+          "Status",
+          "kept"
+        ],
+        [
+          "Trades",
+          "LEO"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Kind",
+          "rule"
+        ],
+        [
+          "Cadence",
+          "monthly"
+        ],
+        [
+          "Warm-up",
+          "5 sessions"
+        ],
+        [
+          "Strategy",
+          "strat-lead_no_score"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1  2026-12-11  alpaca: LEE closed down 4%.",
+        "N2    benzinga: Insiders bought $200,000 of LEE."
+      ],
+      "check": {
+        "facts": [
+          [
+            "Outcome",
+            "lead"
+          ],
+          [
+            "Why",
+            "it passed the filter"
+          ],
+          [
+            "Attempt",
+            "1 of 3"
+          ],
+          [
+            "Checked",
+            "2026-12-12 04:14 UTC"
+          ],
+          [
+            "Budget",
+            "$1000, cash account, buys limited to settled cash"
+          ],
+          [
+            "Cutoff",
+            "no cutoff published"
+          ]
+        ],
+        "results": false
+      },
+      "record": null
+    },
+    "20261212T041445Z-LEE 4": {
+      "title": "Theory 4 from LEE",
+      "reason": "A guess.",
+      "facts": [
+        [
+          "Status",
+          "dropped"
+        ],
+        [
+          "Trades",
+          "LEE"
+        ],
+        [
+          "Proposed by",
+          "claude (claude-sonnet-5-5)"
+        ],
+        [
+          "Dropped because",
+          "it gives no one-sentence reason"
+        ]
+      ],
+      "spec": "{\n  \"name\": \"lee_fall\",\n  \"score\": {\n    \"op\": \"sub\",\n    \"args\": [\n      {\n        \"op\": \"const\",\n        \"value\": 0\n      },\n      {\n        \"op\": \"return\",\n        \"window\": 5\n      }\n    ]\n  },\n  \"gross\": 0.5,\n  \"long_only\": true,\n  \"cadence\": \"weekly\"\n}",
+      "evidence": [
+        "P1  2026-12-11  alpaca: LEE closed down 4%."
+      ],
+      "check": {
+        "note": "Not checked: the theory was dropped before the check.",
+        "results": false
+      },
+      "record": null
+    }
+  },
+  "emptyOutcomes": {
+    "head": "From the latest 1 investigation: 1 theory proposed, 0 kept, 1 not kept when proposed and 0 dropped as repeats. A signal is what a rule's score reads; one rule can count under several. Passed and failed are forward paper trials: a pass is forward evidence on paper, not proof that a rule makes money. `mantik theory-outcomes` prints these counts for a research desk declaration.",
+    "rows": []
+  },
+  "outcomeDetails": {
+    "all/kept": {
+      "title": "all: kept",
+      "facts": [
+        [
+          "Tried",
+          "14"
+        ],
+        [
+          "Waiting",
+          "4"
+        ],
+        [
+          "No verdict",
+          "2"
+        ],
+        [
+          "Check dropped",
+          "1"
+        ],
+        [
+          "Leads",
+          "2"
+        ],
+        [
+          "In trial",
+          "1"
+        ],
+        [
+          "Trial passed",
+          "2"
+        ],
+        [
+          "Trial failed",
+          "1"
+        ],
+        [
+          "Trial aborted",
+          "1"
+        ]
+      ],
+      "note": "Waiting: for or in the history check. No verdict: all three check attempts failed. Check dropped: the history check dropped it. Trial aborted: an outage ended its forward trial."
+    },
+    "cadence/daily": {
+      "title": "cadence: daily",
+      "facts": [
+        [
+          "Tried",
+          "5"
+        ],
+        [
+          "Waiting",
+          "0"
+        ],
+        [
+          "No verdict",
+          "0"
+        ],
+        [
+          "Check dropped",
+          "0"
+        ],
+        [
+          "Leads",
+          "0"
+        ],
+        [
+          "In trial",
+          "0"
+        ],
+        [
+          "Trial passed",
+          "0"
+        ],
+        [
+          "Trial failed",
+          "1"
+        ],
+        [
+          "Trial aborted",
+          "0"
+        ]
+      ],
+      "note": "Waiting: for or in the history check. No verdict: all three check attempts failed. Check dropped: the history check dropped it. Trial aborted: an outage ended its forward trial."
+    },
+    "cadence/weekly": {
+      "title": "cadence: weekly",
+      "facts": [
+        [
+          "Tried",
+          "9"
+        ],
+        [
+          "Waiting",
+          "0"
+        ],
+        [
+          "No verdict",
+          "2"
+        ],
+        [
+          "Check dropped",
+          "0"
+        ],
+        [
+          "Leads",
+          "0"
+        ],
+        [
+          "In trial",
+          "0"
+        ],
+        [
+          "Trial passed",
+          "0"
+        ],
+        [
+          "Trial failed",
+          "0"
+        ],
+        [
+          "Trial aborted",
+          "0"
+        ]
+      ],
+      "note": "Waiting: for or in the history check. No verdict: all three check attempts failed. Check dropped: the history check dropped it. Trial aborted: an outage ended its forward trial."
+    },
+    "kind/expression": {
+      "title": "kind: expression",
+      "facts": [
+        [
+          "Tried",
+          "12"
+        ],
+        [
+          "Waiting",
+          "4"
+        ],
+        [
+          "No verdict",
+          "0"
+        ],
+        [
+          "Check dropped",
+          "0"
+        ],
+        [
+          "Leads",
+          "2"
+        ],
+        [
+          "In trial",
+          "0"
+        ],
+        [
+          "Trial passed",
+          "0"
+        ],
+        [
+          "Trial failed",
+          "0"
+        ],
+        [
+          "Trial aborted",
+          "0"
+        ]
+      ],
+      "note": "Waiting: for or in the history check. No verdict: all three check attempts failed. Check dropped: the history check dropped it. Trial aborted: an outage ended its forward trial."
+    },
+    "kind/trend": {
+      "title": "kind: trend",
+      "facts": [
+        [
+          "Tried",
+          "2"
+        ],
+        [
+          "Waiting",
+          "0"
+        ],
+        [
+          "No verdict",
+          "0"
+        ],
+        [
+          "Check dropped",
+          "0"
+        ],
+        [
+          "Leads",
+          "0"
+        ],
+        [
+          "In trial",
+          "0"
+        ],
+        [
+          "Trial passed",
+          "2"
+        ],
+        [
+          "Trial failed",
+          "0"
+        ],
+        [
+          "Trial aborted",
+          "0"
+        ]
+      ],
+      "note": "Waiting: for or in the history check. No verdict: all three check attempts failed. Check dropped: the history check dropped it. Trial aborted: an outage ended its forward trial."
+    },
+    "signal/return": {
+      "title": "signal: return",
+      "facts": [
+        [
+          "Tried",
+          "9"
+        ],
+        [
+          "Waiting",
+          "3"
+        ],
+        [
+          "No verdict",
+          "0"
+        ],
+        [
+          "Check dropped",
+          "0"
+        ],
+        [
+          "Leads",
+          "0"
+        ],
+        [
+          "In trial",
+          "1"
+        ],
+        [
+          "Trial passed",
+          "0"
+        ],
+        [
+          "Trial failed",
+          "0"
+        ],
+        [
+          "Trial aborted",
+          "0"
+        ]
+      ],
+      "note": "Waiting: for or in the history check. No verdict: all three check attempts failed. Check dropped: the history check dropped it. Trial aborted: an outage ended its forward trial."
+    }
+  },
+  "outcomes": {
+    "head": "From the latest 4 investigations: 18 theories proposed, 14 kept, 2 not kept when proposed and 2 dropped as repeats. Older investigations are left out. A signal is what a rule's score reads; one rule can count under several. Passed and failed are forward paper trials: a pass is forward evidence on paper, not proof that a rule makes money. `mantik theory-outcomes` prints these counts for a research desk declaration.",
+    "rows": [
+      {
+        "key": "all/kept",
+        "cells": [
+          {
+            "text": "all",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "none"
+          },
+          {
+            "text": "14",
+            "tone": "none"
+          },
+          {
+            "text": "4",
+            "tone": "none"
+          },
+          {
+            "text": "2",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none"
+          },
+          {
+            "text": "2",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none"
+          },
+          {
+            "text": "2",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "kind/expression",
+        "cells": [
+          {
+            "text": "kind",
+            "tone": "none"
+          },
+          {
+            "text": "expression",
+            "tone": "none"
+          },
+          {
+            "text": "12",
+            "tone": "none"
+          },
+          {
+            "text": "4",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "2",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "kind/trend",
+        "cells": [
+          {
+            "text": "kind",
+            "tone": "none"
+          },
+          {
+            "text": "trend",
+            "tone": "none"
+          },
+          {
+            "text": "2",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "2",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "signal/return",
+        "cells": [
+          {
+            "text": "signal",
+            "tone": "none"
+          },
+          {
+            "text": "return",
+            "tone": "none"
+          },
+          {
+            "text": "9",
+            "tone": "none"
+          },
+          {
+            "text": "3",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "cadence/daily",
+        "cells": [
+          {
+            "text": "cadence",
+            "tone": "none"
+          },
+          {
+            "text": "daily",
+            "tone": "none"
+          },
+          {
+            "text": "5",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "cadence/weekly",
+        "cells": [
+          {
+            "text": "cadence",
+            "tone": "none"
+          },
+          {
+            "text": "weekly",
+            "tone": "none"
+          },
+          {
+            "text": "9",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "2",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "theories": {
+    "head": "16 theories kept from 4 investigations. A kept theory compiled and reads only prices and volume; the history check then tests it on five years of daily bars and keeps it as a lead or drops it, and the best leads go to forward paper trials. A lead passed a filter and nothing more. A theory that repeats one already tried on the same stocks is dropped. None of these can place an order.",
+    "rows": [
+      {
+        "key": "20261212T041445Z-LEE 1",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797048885
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "waiting",
+            "tone": "dim"
+          },
+          {
+            "text": "waiting_rule (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed waiting_rule.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261212T041445Z-LEE 2",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797048885
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "lead 0.97",
+            "tone": "good"
+          },
+          {
+            "text": "lead_rule (daily)",
+            "tone": "none"
+          },
+          {
+            "text": "LEE JOF",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed lead_rule.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261212T041445Z-LEE 3",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797048885
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "lead",
+            "tone": "good"
+          },
+          {
+            "text": "lead_no_score (monthly)",
+            "tone": "none"
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed lead_no_score.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261212T041445Z-LEE 4",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797048885
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "dropped",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "it gives no one-sentence reason",
+            "tone": "none"
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "A guess.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261211T150000Z-JOF 1",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796962485
+          },
+          {
+            "text": "JOF",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "dropped: it never traded",
+            "tone": "dim"
+          },
+          {
+            "text": "dropped_rule (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "JOF",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed dropped_rule.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261211T150000Z-JOF 2",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796962485
+          },
+          {
+            "text": "JOF",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "failed (1 of 3)",
+            "tone": "bad"
+          },
+          {
+            "text": "failed_once (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "JOF",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed failed_once.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261211T150000Z-JOF 3",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796962485
+          },
+          {
+            "text": "JOF",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "failed (2 of 3)",
+            "tone": "bad"
+          },
+          {
+            "text": "two_attempts (daily)",
+            "tone": "none"
+          },
+          {
+            "text": "JOF",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed two_attempts.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261211T150000Z-JOF 4",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796962485
+          },
+          {
+            "text": "JOF",
+            "tone": "none"
+          },
+          {
+            "text": "dropped",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "it repeats theory 20261210T150000Z-LEE/1, the same rule on the same stocks",
+            "tone": "none"
+          },
+          {
+            "text": "JOF",
+            "tone": "none"
+          },
+          {
+            "text": "Same as before.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261210T150000Z-LEE 1",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796876085
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "repeat of 20261209T150000Z-LEO/1",
+            "tone": "dim"
+          },
+          {
+            "text": "repeat_rule (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed repeat_rule.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261210T150000Z-LEE 2",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796876085
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "repeat",
+            "tone": "dim"
+          },
+          {
+            "text": "repeat_unnamed (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed repeat_unnamed.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261210T150000Z-LEE 3",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796876085
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "no verdict: every check failed",
+            "tone": "bad"
+          },
+          {
+            "text": "no_verdict (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed no_verdict.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261210T150000Z-LEE 4",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796876085
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "no verdict: its data",
+            "tone": "bad"
+          },
+          {
+            "text": "data_drop (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed data_drop.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261210T150000Z-LEE 5",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796876085
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "in forward trial",
+            "tone": "good"
+          },
+          {
+            "text": "in_trial (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed in_trial.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261210T150000Z-LEE 6",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796876085
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "trial passed",
+            "tone": "good"
+          },
+          {
+            "text": "trial_passed (weekly)",
+            "tone": "none"
+          },
+          {
+            "text": "LEE",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed trial_passed.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261209T150000Z-LEO 1",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796789685
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "trial failed",
+            "tone": "bad"
+          },
+          {
+            "text": "trial_failed (daily)",
+            "tone": "none"
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed trial_failed.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261209T150000Z-LEO 2",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796789685
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "trial ended by an outage",
+            "tone": "warn"
+          },
+          {
+            "text": "trial_aborted (daily)",
+            "tone": "none"
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed trial_aborted.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261209T150000Z-LEO 3",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796789685
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "waiting",
+            "tone": "dim"
+          },
+          {
+            "text": "not_kept_record (daily)",
+            "tone": "none"
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed not_kept_record.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "20261209T150000Z-LEO 4",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796789685
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "kept",
+            "tone": "good"
+          },
+          {
+            "text": "waiting",
+            "tone": "dim"
+          },
+          {
+            "text": "odd_stage (daily)",
+            "tone": "none"
+          },
+          {
+            "text": "LEO",
+            "tone": "none"
+          },
+          {
+            "text": "Falls after insider buying have reversed odd_stage.",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -58,6 +58,9 @@ export interface Detail {
   /** read is a record the row's own route answers. It is read once when the
    * row opens, and what toParts makes of it follows the parts. */
   read?: { path: string; toParts: (data: unknown) => Part[] };
+  /** after follows what read gives, so a row can put parts it already has
+   * after parts that are read when it opens. */
+  after?: Part[];
   /** log is read when the row is opened: path answers {"lines": string[]}. */
   log?: { heading: string; path: string };
 }
