@@ -3,6 +3,8 @@
 `NotionalBook.PlaceWeatherMaker` reads retained public inputs and places a
 post-only simulated limit intent in the separate [Kalshi book](kalshi-simulation.md).
 It has no venue order client and remains excluded from equity/SPY results.
+The same policy is the recipe `kalshi-weather-maker-v1`; see
+[Kalshi recipes](kalshi-recipes.md) for recipe identity and safety conditions.
 
 The exact admitted prediction must be known before close and fresh at decision
 time. The recipe validates its payload, evidence hashes and clocks. It also
