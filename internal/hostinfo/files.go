@@ -150,9 +150,16 @@ func SaveInvestigation(dir string, v Investigation) (string, error) {
 	return path, errors.Join(err, f.Close())
 }
 
-// LoadInvestigations reads the newest saved investigations in dir, newest
-// first, at most limit of them. A missing directory holds none.
-func LoadInvestigations(dir string, limit int) ([]Investigation, error) {
+// NamedInvestigation is a saved investigation and the name of its file.
+type NamedInvestigation struct {
+	Name string
+	Investigation
+}
+
+// ListInvestigations reads the newest saved investigations in dir with their
+// file names, newest first, at most limit of them. A missing directory holds
+// none.
+func ListInvestigations(dir string, limit int) ([]NamedInvestigation, error) {
 	entries, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -160,7 +167,7 @@ func LoadInvestigations(dir string, limit int) ([]Investigation, error) {
 	if err != nil {
 		return nil, errors.New("cannot read the investigations directory")
 	}
-	out := []Investigation{}
+	out := []NamedInvestigation{}
 	for _, e := range slices.Backward(entries) {
 		if len(out) == limit {
 			break
@@ -171,10 +178,74 @@ func LoadInvestigations(dir string, limit int) ([]Investigation, error) {
 		raw, err := os.ReadFile(filepath.Join(dir, e.Name()))
 		var v Investigation
 		if err == nil && json.Unmarshal(raw, &v) == nil && v.Schema == InvestigationSchema {
-			out = append(out, v)
+			out = append(out, NamedInvestigation{e.Name(), v})
 		}
 	}
 	return out, nil
+}
+
+// LoadInvestigations reads the newest saved investigations in dir, newest
+// first, at most limit of them. A missing directory holds none.
+func LoadInvestigations(dir string, limit int) ([]Investigation, error) {
+	named, err := ListInvestigations(dir, limit)
+	out := make([]Investigation, len(named))
+	for i, n := range named {
+		out[i] = n.Investigation
+	}
+	return out, err
+}
+
+// ErrBadName means a file name that is not the plain name of a file in its
+// directory; ErrNotFound means there is no such file there, or it is not an
+// ordinary file or not of the right kind.
+var (
+	ErrBadName  = errors.New("not the name of a file in this directory")
+	ErrNotFound = errors.New("there is no such file")
+)
+
+// ReadInvestigation reads one saved investigation by its file name, such as
+// 20261212T154400Z-NVDA.json, as ListInvestigations names it.
+func ReadInvestigation(dir, name string) (Investigation, error) {
+	var v Investigation
+	if !investigationFile.MatchString(name) {
+		return v, ErrBadName
+	}
+	raw, err := readFileIn(dir, name)
+	if err != nil {
+		return v, err
+	}
+	if json.Unmarshal(raw, &v) != nil || v.Schema != InvestigationSchema {
+		return Investigation{}, ErrNotFound
+	}
+	return v, nil
+}
+
+// readFileIn reads the ordinary file name in dir. A name that is not one
+// plain file name (empty, ".", "..", with a separator) is ErrBadName. The read
+// cannot leave dir: a symbolic link out of it is ErrNotFound, as is anything
+// that is not an ordinary file.
+func readFileIn(dir, name string) ([]byte, error) {
+	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\\\x00") || !filepath.IsLocal(name) {
+		return nil, ErrBadName
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	defer func() { _ = root.Close() }()
+	if info, err := root.Lstat(name); err != nil || !info.Mode().IsRegular() {
+		return nil, ErrNotFound
+	}
+	f, err := root.Open(name)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	defer func() { _ = f.Close() }()
+	raw, err := io.ReadAll(io.LimitReader(f, 32<<20))
+	if err != nil {
+		return nil, errors.New("cannot read the file")
+	}
+	return raw, nil
 }
 
 // --- daily briefs ------------------------------------------------------------
@@ -195,9 +266,16 @@ type BriefReceipt struct {
 	SHA256  string
 }
 
-// LoadBriefs reads the daily briefs saved in dir, newest day first. Files that
-// are not briefs are skipped. A missing directory holds none.
-func LoadBriefs(dir string) ([]BriefReceipt, error) {
+// NamedBrief is a saved daily brief and the name of its file.
+type NamedBrief struct {
+	Name string
+	BriefReceipt
+}
+
+// ListBriefs reads the daily briefs saved in dir with their file names,
+// newest day first. Files that are not briefs, and anything that is not an
+// ordinary file, are skipped. A missing directory holds none.
+func ListBriefs(dir string) ([]NamedBrief, error) {
 	files, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -205,16 +283,48 @@ func LoadBriefs(dir string) ([]BriefReceipt, error) {
 	if err != nil {
 		return nil, errors.New("cannot read the daily briefs")
 	}
-	var receipts []BriefReceipt
+	var receipts []NamedBrief
 	for _, f := range files {
+		if !f.Type().IsRegular() {
+			continue
+		}
 		raw, err := os.ReadFile(filepath.Join(dir, f.Name()))
-		var r BriefReceipt
-		if err == nil && json.Unmarshal(raw, &r) == nil && r.Request.Date != "" && r.Brief.BookID != "" {
-			receipts = append(receipts, r)
+		if r, ok := decodeBrief(raw); err == nil && ok {
+			receipts = append(receipts, NamedBrief{f.Name(), r})
 		}
 	}
-	slices.SortStableFunc(receipts, func(a, b BriefReceipt) int { return strings.Compare(b.Request.Date, a.Request.Date) })
+	slices.SortStableFunc(receipts, func(a, b NamedBrief) int { return strings.Compare(b.Request.Date, a.Request.Date) })
 	return receipts, nil
+}
+
+// LoadBriefs reads the daily briefs saved in dir, newest day first. Files that
+// are not briefs are skipped. A missing directory holds none.
+func LoadBriefs(dir string) ([]BriefReceipt, error) {
+	named, err := ListBriefs(dir)
+	var receipts []BriefReceipt
+	for _, n := range named {
+		receipts = append(receipts, n.BriefReceipt)
+	}
+	return receipts, err
+}
+
+// ReadBrief reads one saved daily brief by its file name, as ListBriefs names
+// it.
+func ReadBrief(dir, name string) (BriefReceipt, error) {
+	raw, err := readFileIn(dir, name)
+	if err != nil {
+		return BriefReceipt{}, err
+	}
+	r, ok := decodeBrief(raw)
+	if !ok {
+		return BriefReceipt{}, ErrNotFound
+	}
+	return r, nil
+}
+
+func decodeBrief(raw []byte) (BriefReceipt, bool) {
+	var r BriefReceipt
+	return r, json.Unmarshal(raw, &r) == nil && r.Request.Date != "" && r.Brief.BookID != ""
 }
 
 // --- collector ---------------------------------------------------------------

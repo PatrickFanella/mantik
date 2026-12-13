@@ -7,8 +7,9 @@ forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
 sections; so far Home, the Portfolio and Social tabs, every Trading section but
-Collector, and System › Health, Problems, Data and Activity show data, and each
-stock has a page. The other sections say they are not in the web app yet.
+Collector, Research › Investigations and Daily briefs, and System › Health,
+Problems, Data and Activity show data, and each stock has a page. The other
+sections say they are not in the web app yet.
 
 ## Running it
 
@@ -448,6 +449,33 @@ or attribution), ID, Action (hidden on a phone) and When. A list the service
 does not offer (404) is left out; any other failure shows as an error. A row
 opens to the whole record.
 
+### Research › Investigations
+
+The terminal app's Research › Investigations, from `GET /api/investigations`
+and refreshed every 10 seconds: When, Stock, Facts (the number of numbered
+facts; hidden below 768 px) and What it found (the write-up's summary, or "No
+write-up." and why), newest first, at most 200. The stock page's link is in the
+opened row.
+
+A row opens to its note, as the terminal app lays it out: the title, the date
+with "research note, not trading advice", the question, then the summary, what
+stands out, risks, what to find out next, the theories and who wrote it, and
+the numbered facts (prices, news, corporate actions, posts), the theories
+already tried and what could not be read. The browser wraps the lines. The
+note is read from `GET /api/investigations/{name}` when the row opens, not with
+the list, so a list of 200 stays small. A link above the note opens the stock's
+page (`stockLink`). A note is advisory research; the page does not present it
+as evidence.
+
+### Research › Daily briefs
+
+The terminal app's Research › Daily briefs, from `GET /api/briefs`, refreshed
+every 60 seconds: Day, Equity, Return (the book's time-weighted return as a
+percent) and Paper book, newest day first. A row opens to the brief: its paper
+book, equity, return, cash, deposits, strategies and when it was written, then
+"Full record", every field of the brief. The brief is read from
+`GET /api/briefs/{name}` when the row opens.
+
 ### System › Health
 
 The same table as the terminal app's System › Health, from `GET
@@ -533,12 +561,21 @@ Three files keep the web app in step with the terminal app:
   `TestWebTradingFixture` does the same for Trading's Windows, Tests, Ideas and
   Decisions (`trading-input.json` and `trading.json`). Rewrite them all with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
+  `TestWebNotesFixture` writes what the server answers for a few notes and
+  briefs (`notes.json`, `briefs.json`) and what the terminal app shows of the
+  same (`research.json`): table cells, a note's lines laid out without
+  wrapping, and a brief's facts. The web tests expect the same text, so
+  `web/src/sections/note.ts` cannot drift from `stockNoteLines`. Rewrite them
+  with `UPDATE_WEB_FIXTURES=1 go test -run TestWebNotesFixture ./internal/cli`.
 
 A table section is a `TableSection` (`web/src/sections/TableSection.tsx`) with
-a service path and a function that turns the answer into a `Pane`
+a service path (or a local `/api/` route) and a function that turns the answer into a `Pane`
 (`web/src/table/pane.ts`): columns, rows of cells with a tone and an optional
 number to sort by, and each row's details. It mirrors the terminal app's
-`tuiPane`, so a section is ported by rewriting its Go loader in TypeScript.
+`tuiPane`, so a section is ported by rewriting its Go loader in TypeScript. A
+row's details are parts (a record, labelled facts or lines of text). A row can
+also name a route to read when it opens (`Detail.read`), for a record too big
+to send with every refresh; Investigations and Daily briefs do.
 
 ## Local routes
 
@@ -587,6 +624,41 @@ service has recorded for them. Trading › Ideas reads it.
 
 When the service cannot be read the answer is 404 with no message (an older
 service), or 502 with `service_unreachable` or `service_failed`.
+
+### `GET /api/investigations`, `GET /api/investigations/{name}`
+
+The private investigation notes in `investigations/` of the state directory
+(`~/.local/state/mantik`), read with `hostinfo.ListInvestigations` and
+`ReadInvestigation`, which the terminal app's loaders share.
+
+The list is `{"investigations": [...]}`, newest first, at most 200 (`[]` when
+there are none). Each entry (`web.InvestigationRow`) has `name` (the file name,
+such as `20261212T154400Z-NVDA.json`), `at`, `symbol`, `stock` (the company's
+name, left out when the note has none), `facts` and `found`. The second route
+returns the whole note as `hostinfo.Investigation` writes it.
+
+### `GET /api/briefs`, `GET /api/briefs/{name}`
+
+The saved daily briefs in `briefs/` of the state directory. The list is
+`{"briefs": [...]}`, newest day first. Each entry (`web.BriefRow`) has `name`,
+`date`, `book_id`, and `equity` and `return` as the brief holds them (decimal
+strings, `return` a fraction; empty when the brief has no number). The second
+route returns `{"date", "brief"}` (`web.Brief`): the brief with the Go field
+names `service.DailyBrief` has. The request and source saved beside it are not
+sent.
+
+For both pairs:
+
+- `{name}` is a file name in that directory. A name that is empty, `.` or `..`,
+  or holds a slash, a backslash or a NUL byte, answers `400
+  {"code":"bad_name"}`, as does a name an investigation's file cannot have. The
+  read goes through `os.Root`, so it cannot leave the directory. A symbolic
+  link, a directory and a file that is not a note or brief answer `404
+  {"code":"not_found"}`, and links are left out of the lists.
+- A missing directory is an empty list. A directory that cannot be read answers
+  `500 {"code":"unreadable"}`.
+- Without `Config.StateDir` they answer `503 {"code":"no_state_directory"}`.
+  `mantik web` sets it to the same state directory as the terminal app.
 
 ## The app and its build
 
@@ -714,7 +786,8 @@ before the host firewall sees it, so the sign-in is what limits access.
 ## Not yet
 
 - Every section but Home, the Portfolio and Social tabs, every Trading section
-  but Collector, and System › Health, Problems, Data and Activity, and every
-  action.
+  but Collector, Research › Investigations and Daily briefs, and System ›
+  Health, Problems, Data and Activity, and every action.
 - The command palette and the terminal app's key bindings.
-- Local routes for logs, private files and jobs.
+- Local routes for logs and jobs, and for private files other than
+  investigations and daily briefs.

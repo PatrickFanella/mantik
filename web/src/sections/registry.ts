@@ -3,10 +3,12 @@
 // sections.json with the terminal app.
 import type { ComponentType } from "react";
 import { ActivitySection } from "./Activity";
+import { BriefsSection } from "./Briefs";
 import { DataSection } from "./Data";
 import { ForwardTrialsSection, TrialAdmissionsSection } from "./ForwardTrials";
 import { HealthSection } from "./Health";
 import { HomeSection } from "./Home";
+import { InvestigationsSection } from "./Investigations";
 import { LimitsSection } from "./Limits";
 import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSection } from "./Portfolio";
 import { ProblemsSection } from "./Problems";
@@ -32,6 +34,8 @@ export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "trading/strategies": GatesSection,
   "trading/ideas": IdeasSection,
   "trading/decisions": DecisionsSection,
+  "research/notes": InvestigationsSection,
+  "research/briefs": BriefsSection,
   "system/health": HealthSection,
   "system/problems": ProblemsSection,
   "system/data": DataSection,

@@ -33,6 +33,13 @@ export function longTime(t: Date): string {
   return `${t.getDate()} ${months[t.getMonth()]} ${t.getFullYear()} ${clock(t)}`;
 }
 
+const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** longDay writes Mon 2 Jan 2006, 15:04, as a note's date is shown. */
+export function longDay(t: Date): string {
+  return `${days[t.getDay()]} ${t.getDate()} ${months[t.getMonth()]} ${t.getFullYear()}, ${two(t.getHours())}:${two(t.getMinutes())}`;
+}
+
 /** ago says how long ago something happened, like Go's ago. */
 export function ago(ms: number): string {
   const s = Math.floor(ms / 1000);

@@ -813,6 +813,13 @@ func loadNotes(_ context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return notesPane(notes), nil
+}
+
+// notesPane lists saved investigations, newest first as given. The web app's
+// Research › Investigations (web/src/sections/investigations.ts) copies it;
+// TestWebNotesFixture keeps the two the same.
+func notesPane(notes []stockNote) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "When", width: 13}, {title: "Stock", width: 8}, {title: "Facts", width: 6, right: true, optional: true}, {title: "What it found"}}, empty: "No investigations yet. Press n to start one."}
 	for _, n := range notes {
 		text := "No write-up. " + n.WriteUpFailure
@@ -821,34 +828,48 @@ func loadNotes(_ context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 		pane.rows = append(pane.rows, tuiRow{key: n.At.Format(time.RFC3339) + n.Symbol, value: n.Symbol, detail: func(width int) []string { return colourNote(stockNoteLines(n, min(width, 110))) }, cells: []tuiCell{timeCell(n.At), textCell(n.Symbol), numCell(fmt.Sprint(len(n.Evidence)), float64(len(n.Evidence))), textCell(text)}})
 	}
-	return pane, nil
+	return pane
 }
 
 // loadBriefs lists the paper book's saved daily reports, newest first.
 func loadBriefs(_ context.Context, e *tuiEnv) (tuiPane, error) {
-	pane := tuiPane{columns: []tuiColumn{{title: "Day", width: 12}, {title: "Equity", width: 12, right: true}, {title: "Return", width: 10, right: true}, {title: "Paper book"}}, empty: "No daily brief is saved yet. Start one in Runs."}
 	receipts, err := hostinfo.LoadBriefs(filepath.Join(e.dir, "briefs"))
-	if err != nil {
-		return pane, err
-	}
+	return briefsPane(receipts), err
+}
+
+// briefsPane lists saved daily briefs as given. The web app's Research › Daily
+// briefs (web/src/sections/briefs.ts) copies it; TestWebNotesFixture keeps the
+// two the same.
+func briefsPane(receipts []hostinfo.BriefReceipt) tuiPane {
+	pane := tuiPane{columns: []tuiColumn{{title: "Day", width: 12}, {title: "Equity", width: 12, right: true}, {title: "Return", width: 10, right: true}, {title: "Paper book"}}, empty: "No daily brief is saved yet. Start one in Runs."}
 	for _, r := range receipts {
 		b := r.Brief
-		value := func(v service.BriefValue) string {
-			if v.Value == "" {
-				return "—"
-			}
-			return usd(v.Value)
-		}
-		change := "—"
-		if v := decimal(b.BookTWR.Value); known(v) {
-			change = percent(v * 100)
-		}
-		pane.rows = append(pane.rows, tuiRow{key: b.BookID + r.Request.Date, cells: []tuiCell{textCell(r.Request.Date), textCell(value(b.Equity)), textCell(change), textCell(b.BookID)}, detail: func(width int) []string {
-			out := append([]string{titleLine("Daily brief, " + r.Request.Date)}, factLines([][2]string{{"Paper book", plainText(b.BookID)}, {"Equity", value(b.Equity)}, {"Return", change}, {"Cash", value(b.Cash)}, {"Deposits", value(b.Deposits)}, {"Strategies", fmt.Sprint(len(b.Strategies))}, {"Written", shortTime(b.AsOf)}}, width)...)
+		pane.rows = append(pane.rows, tuiRow{key: b.BookID + r.Request.Date, cells: []tuiCell{textCell(r.Request.Date), textCell(briefValue(b.Equity)), textCell(briefReturn(b)), textCell(b.BookID)}, detail: func(width int) []string {
+			out := append([]string{titleLine("Daily brief, " + r.Request.Date)}, factLines(briefFacts(b), width)...)
 			return append(out, headed("Full record", structLines(b, width))...)
 		}})
 	}
-	return pane, nil
+	return pane
+}
+
+func briefValue(v service.BriefValue) string {
+	if v.Value == "" {
+		return "—"
+	}
+	return usd(v.Value)
+}
+
+func briefReturn(b service.DailyBrief) string {
+	if v := decimal(b.BookTWR.Value); known(v) {
+		return percent(v * 100)
+	}
+	return "—"
+}
+
+// briefFacts are the lines an opened brief starts with. The web app's
+// briefParts copies them.
+func briefFacts(b service.DailyBrief) [][2]string {
+	return [][2]string{{"Paper book", plainText(b.BookID)}, {"Equity", briefValue(b.Equity)}, {"Return", briefReturn(b)}, {"Cash", briefValue(b.Cash)}, {"Deposits", briefValue(b.Deposits)}, {"Strategies", fmt.Sprint(len(b.Strategies))}, {"Written", shortTime(b.AsOf)}}
 }
 
 // bookWorkerState is how a paper book's safety worker row reads. Its cycle

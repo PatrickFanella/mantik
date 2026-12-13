@@ -41,7 +41,11 @@ type Config struct {
 	Token   string
 	Secret  []byte
 	// Host reads this machine for the routes under /api/.
-	Host      overview.HostReader
+	Host overview.HostReader
+	// StateDir is Mantik's private state directory, which holds the saved
+	// investigations and daily briefs that /api/investigations and
+	// /api/briefs read. Without it those routes answer 503.
+	StateDir  string
 	Log       *slog.Logger
 	Now       func() time.Time
 	Transport http.RoundTripper
@@ -89,6 +93,7 @@ func New(cfg Config) (*Server, error) {
 	mux.Handle("/v1/", s.signedIn(s.forward()))
 	// Local routes are JSON under /api/.
 	mux.Handle("/api/home", s.signedIn(s.home()))
+	s.files(mux)
 	mux.Handle("/api/ideas", s.signedIn(s.ideas()))
 	mux.Handle("/api/", s.signedIn(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, "there is no such route", "not_found")

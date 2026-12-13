@@ -30,15 +30,38 @@ export interface Column {
   optional?: boolean;
 }
 
-/** Detail is what an opened row shows: a title, then records, each under an
- * optional heading, drawn by the generic field viewer. */
+/** NoteLine is one line of a note's plain text, laid out as the terminal app's
+ * stockNoteLines does, without the wrapping the browser does itself. */
+export type NoteLine = {
+  kind: "text" | "meta" | "heading" | "bullet" | "item";
+  text: string;
+};
+
+/** Part is one block of an opened row: a record drawn by the generic field
+ * viewer, labelled facts, or lines of text. Only a record has a value, so a
+ * part's value can be read without asking which kind it is. */
+export type Part =
+  | { heading?: string; value: unknown }
+  | { heading?: string; facts: [label: string, text: string][]; value?: never }
+  | { heading?: string; lines: NoteLine[]; value?: never };
+
+/** Detail is what an opened row shows: a title, then parts, each under an
+ * optional heading. */
 export interface Detail {
   title: string;
   /** stocks are linked to their pages above the parts. */
   stocks?: string[];
-  parts: { heading?: string; value: unknown }[];
+  parts: Part[];
   /** stock is a symbol whose page (/stocks/<symbol>) the row opens to. */
   stock?: string;
+  /** read is a record the row's own route answers. It is read once when the
+   * row opens, and what toParts makes of it follows the parts. */
+  read?: { path: string; toParts: (data: unknown) => Part[] };
+}
+
+/** lazy describes a record to read when its row opens. */
+export function lazy<T>(path: string, toParts: (data: T) => Part[]): NonNullable<Detail["read"]> {
+  return { path, toParts: toParts as (data: unknown) => Part[] };
 }
 
 /** Fact is one labelled line above a table or on a page, as the terminal
