@@ -8,7 +8,7 @@ import { App } from "@/App";
 import { makeRouter } from "@/router";
 import operations from "@/sections/testdata/operations.json";
 import { tabs } from "@/layout/tabs";
-import { sectionActions } from "./registry";
+import { sectionActions, startActions } from "./registry";
 import type { Action, ActionContext } from "./types";
 
 const ran = vi.fn<(key: string, ctx: ActionContext) => void>();
@@ -35,8 +35,8 @@ const rowOf = (n: number) => ran.mock.calls[n][1].row?.key;
 const notice = () => screen.getByRole("status").textContent;
 const sectionCount = tabs.flatMap((t) => t.sections).length;
 // The palette lists every section, every action of every section (the test
-// actions and the real ones), and Go to a stock.
-const choices = () => sectionCount + Object.values(sectionActions).reduce((n, a) => n + a.length, 0) + 1;
+// actions and the real ones), every run to start, and Go to a stock.
+const choices = () => sectionCount + Object.values(sectionActions).reduce((n, a) => n + a.length, 0) + startActions.length + 1;
 
 describe("keys, the palette and actions", () => {
   const scrollIntoView = Element.prototype.scrollIntoView;
@@ -259,5 +259,26 @@ describe("keys, the palette and actions", () => {
     });
     await waitFor(() => expect(notice()).toBe("The service refused it."));
     expect(screen.getByRole("status").className).toContain("text-tone-bad");
+  });
+
+  it("opens no dialog and runs nothing when an action's confirm says why and returns nothing", async () => {
+    sectionActions["system/health"] = [
+      {
+        key: "c",
+        label: "change it",
+        needsRow: true,
+        confirm: ({ say }) => {
+          say("It is changed somewhere else.");
+          return undefined;
+        },
+        run: (ctx) => ran("c", ctx),
+      },
+    ];
+    renderAt("/system/health?row=market_scan");
+    await screen.findByRole("heading", { name: "Market scan" });
+    press("c");
+    await waitFor(() => expect(notice()).toBe("It is changed somewhere else."));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(ran).not.toHaveBeenCalled();
   });
 });

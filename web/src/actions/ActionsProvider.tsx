@@ -8,12 +8,16 @@ import { tabs } from "@/layout/tabs";
 import { toneClass } from "@/table/DataTable";
 import type { Row, Tone } from "@/table/pane";
 import { cn } from "@/lib/utils";
-import { AskDialog, ConfirmDialog, KeysDialog, StockDialog } from "./Dialogs";
+import type { JobRequest } from "@/jobs/api";
+import { startJob, type StartOptions } from "@/jobs/start";
+import { AskDialog, ConfirmDialog, FormDialog, KeysDialog, StockDialog } from "./Dialogs";
 import { focusFilter, isControl, isTextField, keyName, layerOpen } from "./keys";
+import { askBluesky } from "./bluesky";
 import { Palette } from "./Palette";
 import type { PaletteChoice } from "./palette";
+import { askInvestigate } from "./investigate";
 import { actionsFor } from "./registry";
-import type { Action, ActionContext, Ask, Confirmation, Destination } from "./types";
+import type { Action, ActionContext, Ask, Confirmation, Destination, Form } from "./types";
 
 interface ActionsValue {
   /** actions are the open section's, from the registry. */
@@ -41,7 +45,13 @@ export function useActions() {
   return useContext(ActionsContext);
 }
 
-type Layer = { kind: "palette" } | { kind: "keys" } | { kind: "stock" } | { kind: "ask"; form: Ask } | { kind: "confirm"; action: Action; row?: Row; confirmation: Confirmation };
+type Layer =
+  | { kind: "palette" }
+  | { kind: "keys" }
+  | { kind: "stock" }
+  | { kind: "ask"; form: Ask }
+  | { kind: "confirm"; confirmation: Confirmation; onYes: () => void; onNo: () => void }
+  | { kind: "form"; form: Form };
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -55,6 +65,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<{ text: string; tone: Tone }>();
   const close = useCallback(() => setLayer(undefined), []);
   const sectionKeys = useRef<SectionKeys>(undefined);
+  const performer = useRef<ActionsValue["perform"]>(undefined);
   const setKeys = useCallback((keys?: SectionKeys) => {
     sectionKeys.current = keys;
   }, []);
@@ -67,13 +78,30 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [notice]);
 
-  // Every read the open page has is read again.
-  const reload = useCallback(() => void queryClient.invalidateQueries(), [queryClient]);
-  const openPage = useCallback((to: Destination) => void navigate({ to: "/$tab/$section", params: { tab: to.tab, section: to.section }, search: to.search }), [navigate]);
-  const ask = useCallback((form: Ask) => setLayer({ kind: "ask", form }), []);
-  // The path is in the URL, so Back returns to the section that opened it.
-  const openRecords = useCallback((path: string) => openPage({ tab: "records", section: "list", search: { path } }), [openPage]);
-  const context = useCallback((row?: Row): ActionContext => ({ row, say, go: openPage, ask, openRecords, reload }), [say, openPage, ask, openRecords, reload]);
+  // What every action gets besides its row: the foot line, pages, boxes,
+  // forms, runs and a reload.
+  const tools = useMemo(() => {
+    const openPage = (to: Destination) => void navigate({ to: "/$tab/$section", params: { tab: to.tab, section: to.section }, search: to.search });
+    const ask = (form: Ask) => setLayer({ kind: "ask", form });
+    const form = (form: Form) => setLayer({ kind: "form", form });
+    const confirm = (confirmation: Confirmation) =>
+      new Promise<boolean>((resolve) => setLayer({ kind: "confirm", confirmation, onYes: () => resolve(true), onNo: () => resolve(false) }));
+    const open = (id: number) => openPage({ tab: "runs", section: "jobs", search: { row: String(id) } });
+    // The path is in the URL, so Back returns to the section that opened it.
+    const openRecords = (path: string) => openPage({ tab: "records", section: "list", search: { path } });
+    return {
+      say,
+      go: openPage,
+      ask,
+      form,
+      openRecords,
+      // Every read the open page has is read again.
+      reload: () => void queryClient.invalidateQueries(),
+      startJob: (request: JobRequest, options: StartOptions = {}) => startJob(request, options, { say, confirm, open, queryClient }),
+      perform: (action: Action) => performer.current?.(action),
+    };
+  }, [navigate, queryClient, say]);
+  const context = useCallback((row?: Row): ActionContext => ({ row, ...tools }), [tools]);
 
   const run = useCallback(
     (action: Action, row?: Row) => {
@@ -84,7 +112,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         say(message(e), "bad");
       }
     },
-    [say, context],
+    [context, say],
   );
 
   const perform = useCallback(
@@ -98,13 +126,18 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        setLayer({ kind: "confirm", action, row, confirmation: action.confirm(context(row)) });
+        const confirmation = action.confirm(context(row));
+        if (confirmation) setLayer({ kind: "confirm", confirmation, onYes: () => run(action, row), onNo: () => {} });
       } catch (e) {
         say(message(e), "bad");
       }
     },
-    [run, say, context],
+    [context, run, say],
   );
+
+  useEffect(() => {
+    performer.current = perform;
+  }, [perform]);
 
   const pick = (c: PaletteChoice) => {
     setLayer(undefined);
@@ -159,6 +192,15 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       case "g":
         handled();
         setLayer({ kind: "stock" });
+        return;
+      case "i":
+        // Where a section has no `i` of its own, as in the terminal app.
+        handled();
+        askInvestigate(context());
+        return;
+      case "b":
+        handled();
+        askBluesky(context());
         return;
       case "right":
       case "l":
@@ -219,12 +261,23 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
           confirmation={layer.confirmation}
           onYes={() => {
             close();
-            run(layer.action, layer.row);
+            layer.onYes();
           }}
           onNo={() => {
             close();
             say("Cancelled. Nothing was changed.");
+            layer.onNo();
           }}
+        />
+      )}
+      {layer?.kind === "form" && (
+        <FormDialog
+          key={layer.form.title}
+          form={layer.form}
+          // A submit may open the next layer, such as a confirmation; closing
+          // the form then leaves that one open.
+          onDone={() => setLayer((l) => (l?.kind === "form" && l.form === layer.form ? undefined : l))}
+          onClose={() => setLayer((l) => (l?.kind === "form" && l.form === layer.form ? undefined : l))}
         />
       )}
     </ActionsContext>

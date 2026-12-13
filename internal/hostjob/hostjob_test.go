@@ -95,6 +95,9 @@ func TestExitStatus(t *testing.T) {
 	if ended.IsZero() || err == nil || !strings.Contains(err.Error(), "exit status 3") || !slices.Equal(lines, []string{"failing"}) {
 		t.Error("failure:", lines, ended, err)
 	}
+	if e, err2 := bad.Result(); !e.Equal(ended) || err2 != err {
+		t.Error("Result differs from State:", e, err2)
+	}
 	missing, err := r.Start("Missing", nil, filepath.Join(t.TempDir(), "absent"))
 	if err != nil {
 		t.Fatal(err)
@@ -113,6 +116,9 @@ func TestStop(t *testing.T) {
 	}
 	if !j.Running() || r.Running() != 1 {
 		t.Fatal("the job is not running")
+	}
+	if ended, err := j.Result(); !ended.IsZero() || err != nil {
+		t.Error("a running job has a result:", ended, err)
 	}
 	j.Stop()
 	wait(t, j)
@@ -247,5 +253,21 @@ func TestReadEnvFileInTheHomeDirectory(t *testing.T) {
 	}
 	if got, err := ReadEnvFile("~/settings.env"); err != nil || !slices.Equal(got, []string{"HOME_SETTING=1"}) {
 		t.Fatal(got, err)
+	}
+}
+
+func TestCommandLine(t *testing.T) {
+	for _, c := range []struct {
+		argv []string
+		want string
+	}{
+		{nil, ""},
+		{[]string{"/usr/local/bin/mantik", "version", "--format", "two words", "", "a;b", "$HOME"}, `mantik version --format "two words" "" "a;b" "$HOME"`},
+		{[]string{"systemctl", "--user", "start", "mantik-qual-collect.service"}, "systemctl --user start mantik-qual-collect.service"},
+		{[]string{"mantik", "x\x1b[31m\ny"}, "mantik x[31m y"}, // control characters are dropped, a line break is a space
+	} {
+		if got := CommandLine(c.argv); got != c.want {
+			t.Errorf("%q: %q, want %q", c.argv, got, c.want)
+		}
 	}
 }

@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"git.subcult.tv/subculture-collective/mantik/internal/hostinfo"
+	"git.subcult.tv/subculture-collective/mantik/internal/hostjob"
 	"git.subcult.tv/subculture-collective/mantik/internal/overview"
 )
 
@@ -54,7 +55,14 @@ type Config struct {
 	// StateDir is Mantik's private state directory, which holds the saved
 	// investigations and daily briefs that /api/investigations and
 	// /api/briefs read. Without it those routes answer 503.
-	StateDir  string
+	StateDir string
+	// Jobs runs what /api/jobs starts. mantik web makes it with the context
+	// of the command, so its runs end when mantik web stops. Without it the
+	// job routes answer 503.
+	Jobs *hostjob.Runner
+	// Binary is the mantik program those runs and GET /api/commands/{name}/help
+	// start: the running executable. Empty means "mantik" on the PATH.
+	Binary    string
 	Log       *slog.Logger
 	Now       func() time.Time
 	Transport http.RoundTripper
@@ -89,6 +97,9 @@ func New(cfg Config) (*Server, error) {
 	if cfg.Now == nil {
 		cfg.Now = time.Now
 	}
+	if cfg.Binary == "" {
+		cfg.Binary = "mantik"
+	}
 	if cfg.Transport == nil {
 		t := http.DefaultTransport.(*http.Transport).Clone()
 		t.ResponseHeaderTimeout = 2 * time.Minute
@@ -104,10 +115,17 @@ func New(cfg Config) (*Server, error) {
 	mux.Handle("/api/home", s.signedIn(s.home()))
 	mux.Handle("/api/services", s.signedIn(s.services()))
 	mux.Handle("/api/services/log", s.signedIn(s.serviceLog()))
+	mux.Handle("/api/collector", s.signedIn(s.collector()))
 	s.files(mux)
 	mux.Handle("/api/ideas", s.signedIn(s.ideas()))
 	mux.Handle("/api/watchlist", s.signedIn(s.watchlist()))
 	mux.Handle("/api/record-lists", s.signedIn(s.recordLists()))
+	mux.Handle("/api/jobs", s.signedIn(s.jobs()))
+	mux.Handle("/api/jobs/{id}", s.signedIn(s.job()))
+	mux.Handle("/api/jobs/{id}/events", s.signedIn(s.jobEvents()))
+	mux.Handle("/api/jobs/{id}/stop", s.signedIn(s.stopJob()))
+	mux.Handle("/api/commands", s.signedIn(s.commandList()))
+	mux.Handle("/api/commands/{name}/help", s.signedIn(s.commandHelp()))
 	mux.Handle("/api/", s.signedIn(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, "there is no such route", "not_found")
 	})))

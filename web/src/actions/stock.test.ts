@@ -6,7 +6,7 @@ import type { ActionContext } from "./types";
 
 const w = stockActions.find((a) => a.key === "w")!;
 // ctx is a whole ActionContext whose other parts do nothing.
-const ctx = (parts: Partial<ActionContext>): ActionContext => ({ say: vi.fn(), go: vi.fn(), ask: vi.fn(), openRecords: vi.fn(), ...parts });
+const ctx = (parts: Partial<ActionContext>): ActionContext => ({ say: vi.fn(), go: vi.fn(), ask: vi.fn(), form: vi.fn(), openRecords: vi.fn(), startJob: vi.fn(), ...parts });
 const withStock = (symbol: string): Row => ({ key: "k", cells: [], detail: { title: "t", parts: [], stock: symbol } });
 
 describe("stockOf", () => {
@@ -57,5 +57,30 @@ describe("the w action", () => {
     const reload = vi.fn();
     await expect(w.run(ctx({ row: withStock("SPY"), say: vi.fn(), reload }))).rejects.toThrow("cannot write the watchlist file");
     expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+describe("the i action", () => {
+  const i = stockActions.find((a) => a.key === "i")!;
+  const formOf = (c: ActionContext) => vi.mocked(c.form).mock.calls[0][0];
+
+  it("is the terminal app's key and label, and works without a row", () => {
+    expect([i.key, i.label, i.needsRow, i.confirm]).toEqual(["i", "investigate", false, undefined]);
+    const c = ctx({});
+    void i.run(c);
+    expect(formOf(c).fields.map((f) => f.value)).toEqual(["", "", "claude"]);
+  });
+
+  it("asks about the row's stock", () => {
+    const c = ctx({ row: withStock("SPY") });
+    void i.run(c);
+    expect(formOf(c).fields.map((f) => f.value)).toEqual(["SPY", "", "claude"]);
+  });
+
+  it("asks a market scan row's question", () => {
+    const row: Row = { key: "pick ACHR", cells: [], detail: { title: "t", parts: [], stock: "ACHR", question: "Up 18.80%. What explains that?" } };
+    const c = ctx({ row });
+    void i.run(c);
+    expect(formOf(c).fields.map((f) => f.value)).toEqual(["ACHR", "Up 18.80%. What explains that?", "claude"]);
   });
 });

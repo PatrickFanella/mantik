@@ -1,0 +1,120 @@
+{
+  "now": "2026-12-12T20:44:00Z",
+  "rows": [
+    {
+      "key": "5",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797108164
+        },
+        {
+          "text": "mantik version",
+          "tone": "none"
+        },
+        {
+          "text": "running",
+          "tone": "warn"
+        },
+        {
+          "text": "1m15s",
+          "tone": "none",
+          "num": 75.25
+        }
+      ]
+    },
+    {
+      "key": "4",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797107640
+        },
+        {
+          "text": "Stop mantik-supervisor.service",
+          "tone": "none"
+        },
+        {
+          "text": "failed",
+          "tone": "bad"
+        },
+        {
+          "text": "5m0s",
+          "tone": "none",
+          "num": 300
+        }
+      ]
+    },
+    {
+      "key": "3",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797101040
+        },
+        {
+          "text": "mantik incubation",
+          "tone": "none"
+        },
+        {
+          "text": "failed",
+          "tone": "bad"
+        },
+        {
+          "text": "0s",
+          "tone": "none",
+          "num": 0.4
+        }
+      ]
+    },
+    {
+      "key": "2",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797014640
+        },
+        {
+          "text": "Collector log",
+          "tone": "none"
+        },
+        {
+          "text": "done",
+          "tone": "good"
+        },
+        {
+          "text": "1h2m3s",
+          "tone": "none",
+          "num": 3723.6
+        }
+      ]
+    },
+    {
+      "key": "1",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1796935440
+        },
+        {
+          "text": "mantik book",
+          "tone": "none"
+        },
+        {
+          "text": "done",
+          "tone": "good"
+        },
+        {
+          "text": "0s",
+          "tone": "none",
+          "num": 0
+        }
+      ]
+    }
+  ]
+}

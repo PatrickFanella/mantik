@@ -95,6 +95,7 @@ export function scanPane(scan: marketscan.Scan | null, now: Date): Pane {
         detail: {
           title: `${r.symbol} in the market scan`,
           stock: r.symbol,
+          question: `${r.reason} What explains that?`, // marketscan.Row.Question
           parts: [{ lines: [{ kind: "text", text: plainText(r.reason) }] }, { facts: scanFacts(scan.session_date, r) }],
         },
       });

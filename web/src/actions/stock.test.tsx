@@ -43,8 +43,9 @@ describe("the stock key t", () => {
   });
 
   it("is the terminal app's key and label on the stock sections the web app has", () => {
-    for (const id of ["stocks/stocks", "portfolio/account", "portfolio/orders", "system/data"]) {
+    for (const id of ["stocks/stocks", "stocks/scan", "stocks/all", "portfolio/account", "portfolio/orders", "system/data"]) {
       expect(sectionActions[id].map((a) => [a.key, a.label])).toEqual([
+        ["i", "investigate"],
         ["w", "watch or unwatch"],
         ["t", "theories tried"],
       ]);

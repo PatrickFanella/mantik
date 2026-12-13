@@ -22,6 +22,7 @@ import (
 	"git.subcult.tv/subculture-collective/mantik/internal/account"
 	"git.subcult.tv/subculture-collective/mantik/internal/allocation"
 	"git.subcult.tv/subculture-collective/mantik/internal/alpaca"
+	"git.subcult.tv/subculture-collective/mantik/internal/commands"
 	"git.subcult.tv/subculture-collective/mantik/internal/domain"
 	"git.subcult.tv/subculture-collective/mantik/internal/exchangecalendar"
 	"git.subcult.tv/subculture-collective/mantik/internal/forward"
@@ -60,8 +61,8 @@ func TestHelpListsEveryCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	listed := map[string]bool{"help": true, "--help": true}
-	for _, m := range helpCommand.FindAllStringSubmatch(commandHelp, -1) {
-		listed[m[1]] = true
+	for _, name := range commands.HelpNames() {
+		listed[name] = true
 	}
 	for _, m := range regexp.MustCompile(`args\[0\] == "([^"]+)"`).FindAllSubmatch(source, -1) {
 		if name := string(m[1]); !listed[name] {
@@ -767,17 +768,6 @@ func TestTUIMouse(t *testing.T) {
 	}
 	if key := m.state(m.section()).key; key != "SPY" || key == first {
 		t.Error("clicking a row selected", key)
-	}
-}
-
-func TestSplitArguments(t *testing.T) {
-	for in, want := range map[string][]string{"": nil, "  --a  b ": {"--a", "b"}, `--q 'two words' "x"y ""`: {"--q", "two words", "xy", ""}} {
-		if got, err := splitArguments(in); err != nil || !slices.Equal(got, want) {
-			t.Errorf("%q: %q %v", in, got, err)
-		}
-	}
-	if _, err := splitArguments(`--q "open`); err == nil {
-		t.Error("an open quote is accepted")
 	}
 }
 

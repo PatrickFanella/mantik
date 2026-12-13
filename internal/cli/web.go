@@ -12,11 +12,17 @@ import (
 	"os"
 	"time"
 
+	"git.subcult.tv/subculture-collective/mantik/internal/commands"
+	"git.subcult.tv/subculture-collective/mantik/internal/hostjob"
 	"git.subcult.tv/subculture-collective/mantik/internal/overview"
 	"git.subcult.tv/subculture-collective/mantik/internal/web"
 )
 
 const defaultWebURL = "http://127.0.0.1:40881"
+
+// mantikBinary is the program mantik web starts runs with. Tests replace it,
+// because the running executable is then the test binary.
+var mantikBinary = commands.Binary
 
 // runWeb serves the browser app (`mantik web`) or prints a sign-in link for it
 // (`mantik web link`).
@@ -54,11 +60,22 @@ func runWeb(ctx context.Context, args []string, out, errOut io.Writer) error {
 		return err
 	}
 	log := slog.New(slog.NewTextHandler(errOut, nil))
-	token := serviceToken(*base)
+	// Runs started from the browser get the service token as the terminal
+	// app's runs do: adoptInstallToken puts it in this process's environment,
+	// which every run inherits. Commands such as bluesky-watch, investigate and
+	// recover are refused by the service without it.
+	if err := adoptInstallToken(*base); err != nil {
+		return err
+	}
+	token := os.Getenv("MANTIK_API_TOKEN")
 	if token == "" {
 		log.Warn("no service token found; forwarding without one", "api_url", *base)
 	}
-	server, err := web.New(web.Config{Service: service, Token: token, Secret: secret, Log: log, StateDir: dir, Host: overview.Host{Services: hostServices(), StateDir: dir, CollectorSettings: collectorEnvFile()}})
+	// Runs started from the browser end when mantik web stops, as the terminal
+	// app's end when it quits: the context stops them, and StopAll waits.
+	jobs := hostjob.NewRunner(ctx)
+	defer jobs.StopAll()
+	server, err := web.New(web.Config{Service: service, Token: token, Secret: secret, Log: log, StateDir: dir, Jobs: jobs, Binary: mantikBinary(), Host: overview.Host{Services: hostServices(), StateDir: dir, CollectorSettings: collectorEnvFile()}})
 	if err != nil {
 		return err
 	}

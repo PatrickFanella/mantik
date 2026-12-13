@@ -12,13 +12,17 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
+
+	"git.subcult.tv/subculture-collective/mantik/internal/words"
 )
 
 const (
@@ -63,6 +67,8 @@ type Job struct {
 
 	mu     sync.Mutex
 	output []byte
+	total  int64         // bytes ever written; output holds the newest of them
+	change chan struct{} // closed, then dropped, by the next write or the end
 	ended  time.Time
 	err    error
 }
@@ -96,6 +102,7 @@ func (r *Runner) Start(title string, env []string, argv ...string) (*Job, error)
 		}
 		j.mu.Lock()
 		j.ended, j.err = time.Now(), err
+		j.wake()
 		j.mu.Unlock()
 		close(j.done)
 	}()
@@ -150,10 +157,20 @@ func (j *Job) Write(p []byte) (int, error) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	j.output = append(j.output, p...)
+	j.total += int64(len(p))
 	if over := len(j.output) - MaxOutput; over > 0 {
 		j.output = j.output[over:]
 	}
+	j.wake()
 	return len(p), nil
+}
+
+// wake tells everyone waiting on the change channel. The caller holds j.mu.
+func (j *Job) wake() {
+	if j.change != nil {
+		close(j.change)
+		j.change = nil
+	}
 }
 
 // Running reports whether the job has not ended.
@@ -170,6 +187,14 @@ func (j *Job) Stop() { j.cancel() }
 // Done is closed when the job has ended and its output is complete.
 func (j *Job) Done() <-chan struct{} { return j.done }
 
+// Result returns when the job ended (the zero time while it runs) and why it
+// failed, as State does, without reading its output.
+func (j *Job) Result() (ended time.Time, err error) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.ended, j.err
+}
+
 // State returns the job's output as plain lines, when it ended (the zero time
 // while it runs) and why it failed. A job that was stopped fails with
 // ErrStopped. A carriage return rewinds a line, so a progress bar shows only
@@ -178,12 +203,35 @@ func (j *Job) State() (lines []string, ended time.Time, err error) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	for line := range strings.SplitSeq(strings.TrimRight(string(j.output), "\n"), "\n") {
-		if i := strings.LastIndexByte(strings.TrimRight(line, "\r"), '\r'); i >= 0 {
-			line = line[i+1:]
-		}
-		lines = append(lines, PlainLine(line))
+		lines = append(lines, outputLine(line))
 	}
 	return lines, j.ended, j.err
+}
+
+// outputLine is one line of a job's output as State shows it: after the last
+// carriage return, without colours or control characters.
+func outputLine(line string) string {
+	if i := strings.LastIndexByte(strings.TrimRight(line, "\r"), '\r'); i >= 0 {
+		line = line[i+1:]
+	}
+	return PlainLine(line)
+}
+
+// CommandLine writes a command as a reader would type it: the program's base
+// name, then its arguments, quoting any that holds a space or a character a
+// shell would read.
+func CommandLine(argv []string) string {
+	if len(argv) == 0 {
+		return ""
+	}
+	parts := slices.Clone(argv)
+	parts[0] = filepath.Base(parts[0])
+	for i, p := range parts {
+		if p == "" || strings.ContainsAny(p, " \t'\"\\$&|;<>()*?") {
+			parts[i] = strconv.Quote(p)
+		}
+	}
+	return words.Plain(strings.Join(parts, " "))
 }
 
 // PlainLine removes colors and control characters from one line and turns each

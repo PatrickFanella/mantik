@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"git.subcult.tv/subculture-collective/mantik/internal/commands"
 	"git.subcult.tv/subculture-collective/mantik/internal/domain"
 	"git.subcult.tv/subculture-collective/mantik/internal/replay"
 	"git.subcult.tv/subculture-collective/mantik/internal/service"
@@ -387,7 +388,7 @@ func Run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		return runExperiment(ctx, args[1:], out, errOut)
 	}
 	if args[0] == "help" || args[0] == "--help" {
-		_, err := fmt.Fprintln(out, commandHelp)
+		_, err := fmt.Fprintln(out, commands.Help)
 		return err
 	}
 	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)

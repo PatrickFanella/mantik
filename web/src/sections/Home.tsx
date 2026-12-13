@@ -209,7 +209,7 @@ function Cards({ model: m }: { model: HomeModel }) {
       )}
       <Card title="Investigations">
         {m.notes.length === 0 ? (
-          <Dim>None yet.</Dim>
+          <Dim>None yet. Press i to investigate a stock.</Dim>
         ) : (
           <ul>
             {m.notes.map((n, i) => (

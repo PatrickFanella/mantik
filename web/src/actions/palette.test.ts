@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { tabs } from "@/layout/tabs";
 import { matchChoices, paletteChoices } from "./palette";
 import { sectionActions } from "./registry";
+import { runs } from "./runs";
 import type { Action } from "./types";
 
 const action = (key: string, label: string): Action => ({ key, label, needsRow: false, run: () => {} });
@@ -18,16 +19,24 @@ describe("paletteChoices", () => {
     expect(places.map((c) => c.title)).toContain("System › Problems");
   });
 
-  it("puts this page's actions first, then other sections' actions, then the places", () => {
+  it("puts this page's actions first, then the runs to start, then other sections' actions, then the places", () => {
     sectionActions["system/health"] = [action("x", "stop this part")];
     sectionActions["runs/jobs"] = [action("x", "stop this run")];
     const choices = paletteChoices("system", "health");
-    expect(choices.slice(0, 3).map((c) => [c.title, c.hint])).toEqual([
+    const starts = choices.filter((c) => c.hint === "start");
+    expect(starts.map((c) => c.title)).toEqual(runs.map((r) => r.title));
+    expect(choices.slice(0, 1 + starts.length + 2).map((c) => [c.title, c.hint])).toEqual([
       ["Stop this part", "this page"],
+      ...starts.map((c): [string, string] => [c.title, "start"]),
       ["Stop this run", "Runs › Output"],
       ["Home", "go to"],
     ]);
     expect(new Set(choices.map((c) => c.id)).size).toBe(choices.length);
+  });
+
+  it("lists the runs as actions that run where the app is", () => {
+    const start = paletteChoices("system", "health").find((c) => c.title === "Investigate a stock");
+    expect(start).toMatchObject({ kind: "action", hint: "start", here: true });
   });
 });
 

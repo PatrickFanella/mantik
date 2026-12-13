@@ -24,6 +24,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
 
+	"git.subcult.tv/subculture-collective/mantik/internal/commands"
 	"git.subcult.tv/subculture-collective/mantik/internal/hostjob"
 	"git.subcult.tv/subculture-collective/mantik/internal/storage"
 )
@@ -187,12 +188,8 @@ type tuiModel struct {
 }
 
 func newTUIModel(ctx context.Context, base, dir, book string, limit int) *tuiModel {
-	binary, err := os.Executable()
-	if err != nil {
-		binary = "mantik"
-	}
 	m := &tuiModel{
-		env: &tuiEnv{ctx: ctx, runner: hostjob.NewRunner(ctx), base: base, dir: dir, binary: binary, book: book, limit: limit, units: serviceUnits, log: unitLog, safety: supervisorSafety}, tabs: tuiTabs(),
+		env: &tuiEnv{ctx: ctx, runner: hostjob.NewRunner(ctx), base: base, dir: dir, binary: commands.Binary(), book: book, limit: limit, units: serviceUnits, log: unitLog, safety: supervisorSafety}, tabs: tuiTabs(),
 		states: map[*tuiSection]*sectionState{}, filter: tuiInput(""), now: time.Now, rest: 200 * time.Millisecond,
 	}
 	m.current = make([]int, len(m.tabs))

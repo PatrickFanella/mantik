@@ -7,7 +7,7 @@ forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
 sections; so far Home, the Portfolio, Social, System and Records tabs, every
-Trading section but Collector, and Research › Investigations and Daily briefs
+Trading section, and Research › Investigations and Daily briefs
 show data, and each stock has a page. The other sections say they are not in
 the web app yet.
 
@@ -202,6 +202,8 @@ outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 | `s`, `S` | `s` sorts by the next column, and after the last column returns to the section's order; `S` reverses the order. The line at the foot of the page says which, as in the terminal app, and the URL keeps the sort. |
 | `r` | Reads the section again now. |
 | `g` | Asks for a stock and opens its page, `/stocks/<SYMBOL>`. It takes one symbol, in any case and with or without `$`, as the terminal app does. It works on every page, and the stock is then listed in Stocks › Stocks (see there). |
+| `i` | Asks for a stock, an optional question and who writes it up, then investigates the stock (see [Starting an investigation](#starting-an-investigation)). Where the section has an `i` of its own, such as a stock list, that one runs, as in the terminal app. |
+| `b` | Asks for a Bluesky account to follow, as Social › Accounts `b` does (see there). It works on every page. |
 | `:`, Ctrl+K, Ctrl+P | Opens the palette. |
 | `?` | Lists these keys, then the section's actions under "On this page". |
 | A section's key | Runs that action. |
@@ -209,7 +211,7 @@ outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 Tab and Shift+Tab are the one difference from the terminal app, where they step
 through the tabs. Here they keep their browser meaning and move the focus, so
 the app still works with a keyboard alone and with assistive technology; the
-numbers change tabs. The terminal app's `i` and `b` are not in the web app yet,
+numbers change tabs,
 and `q` has no counterpart: close the browser tab.
 
 **The row cursor** is the row with a bar at its left edge. It follows the
@@ -236,8 +238,8 @@ those that match only with the hint beside them ("go to", "this page", or the
 section an action belongs to). Up and Down (or Ctrl+N and Ctrl+P) move, Enter
 or a tap runs the choice, and Esc closes it. Picking another section's action
 opens that section first. The **Do anything** button beside the theme button
-opens the palette on a touch screen. **Go to a stock** is the last choice; it
-asks for a symbol as `g` does. Unlike the terminal app's palette, it does not
+opens the palette on a touch screen. **Go to a stock** and **Follow a Bluesky
+account** are the last choices; they ask as `g` and `b` do. Unlike the terminal app's palette, it does not
 list runs, commands, the listed stocks or record paths yet, and Enter does
 nothing when no choice matches.
 
@@ -262,6 +264,21 @@ paper book and the change it expects. **No** has the focus, so Enter, `n`, Esc
 and a tap outside the dialog all cancel, and the page says "Cancelled. Nothing
 was changed." **Yes** or `y` runs the action. In the terminal app, too, `y`
 says yes and any other key says no.
+
+**Forms.** An action that needs several values opens a form, as the terminal
+app's does: a title, a line about what it does, and text fields, each with a hint
+under it. The caret starts in the field the terminal app starts in. Enter in a
+field moves to the next one, and in the last one sends the form; Esc or
+**Cancel** closes it. When the server refuses what was typed, the form stays
+open and says why under the fields.
+
+**Runs.** An action that runs something on the host starts a run through
+[`POST /api/jobs`](#get-apijobs-post-apijobs) with `ctx.startJob`
+(`web/src/jobs/start.ts`). The page says "<title>… Its output is in Runs.",
+and when the run ends it says how, in the terminal app's words: the run's last
+line when it failed or printed only one line, else "<title> is done.". Then it
+reads the page again. A run the server will only start after a yes shows the
+server's question in the confirmation dialog first.
 
 What an action reports, and its errors, show in a line at the foot of the page
 for 12 seconds, like the terminal app's status line.
@@ -289,10 +306,9 @@ Under it, in the terminal app's order:
   nothing to say is left out, as in the terminal app. A stock named on a card
   links to its page, `/stocks/<SYMBOL>`.
 
-The terminal app has two differences on the web. An empty Investigations card
-says "None yet." and leaves out "Press i to investigate a stock", because the
-web app has no actions yet. Times are written in the browser's time zone, not
-the host's.
+Times are written in the browser's time zone, not the host's, and an empty
+Investigations card says "None yet. Press i to investigate a stock.", as in the
+terminal app.
 
 A part the overview could not read is left out of the cards, and its reason is
 an item in red under Needs your attention ("Cannot read the paper account. ...");
@@ -352,7 +368,9 @@ seconds, or at once with `r`.
 `web/src/sections/testdata/stocks-input.json` and `stocks-rows.json`, and
 `stocks.test.ts` expects the same. Rewrite them with
 `UPDATE_WEB_FIXTURES=1 go test -run TestWebStocksFixture ./internal/cli`.
-Not yet: `i` (investigate) and `t` (theories tried).
+`i` (investigate) and `t` (theories tried) are described under
+[Starting an investigation](#starting-an-investigation) and
+[The stock key `t`](#the-stock-key-t).
 
 ### A stock's page
 
@@ -427,7 +445,8 @@ the scan's figures and the live view; here the page is the live view, and the
 scan's figures (session, close, previous close, open, move, gap, volume, usual
 volume, 52-week range, splits and distributions) are the row's details, which
 `?row=<list> <symbol>` shows. `w` and `t` work on its rows (see Stocks › Stocks
-and [The stock key `t`](#the-stock-key-t)); `i` is not in the web app yet.
+and [The stock key `t`](#the-stock-key-t)); `i` investigates the stock and asks the
+scan's own question (see [Starting an investigation](#starting-an-investigation)).
 
 `scanPane` in `web/src/sections/market.ts` copies the terminal app's
 `scanPane`. `TestWebMarketFixture` writes a scan and Go's rows and head line for
@@ -490,16 +509,16 @@ section says "The service was started without an Alpaca paper account." If
 Alpaca refuses the read, the section says "Mantik HTTP 502: ..." with Alpaca's
 reason and offers **Try again**. `w` watches or unwatches the row's stock (see
 Stocks › Stocks) and `t` opens the theories tried on it
-([The stock key `t`](#the-stock-key-t)); Investigate (`i`) is not in the web app
-yet.
+([The stock key `t`](#the-stock-key-t)); `i` investigates it (see [Starting an
+investigation](#starting-an-investigation)).
 
 ### Portfolio › Orders
 
 The account's recent orders, newest first: Sent, Order, Stock, Shares, Filled,
 At and Status. A status is green when filled, red when rejected and uncoloured
 for the rest (for example `canceled`). An order with no single stock reads
-"several". Without a paper account it says so, as Holdings does. The key `t`
-works on an order that has one stock.
+"several". Without a paper account it says so, as Holdings does. The stock
+keys `i`, `w` and `t` work on an order that has one stock.
 
 ### Portfolio › Paper book
 
@@ -532,8 +551,24 @@ its stocks or "any stock". State is green for reading, amber for waiting (never
 read), red for failing (the connector reported an error), grey for paused, and
 the provider's name for one that is not Bluesky. A row opens to the watch's
 facts, the connector's problem when it has one, and its newest 60 posts.
-Following, editing, pausing and adding accounts (`b`, `e`, `a`, `p`) are not in
-the web app yet, so an empty list says only "You follow no accounts."
+
+Keys, each as the terminal app's, running `mantik bluesky-watch` through
+[`POST /api/jobs`](#get-apijobs-post-apijobs) and reading the section again
+when the run ends:
+
+| Key | What it does |
+|---|---|
+| `b` | "Follow a Bluesky account": a form with Account (a handle, an @handle, a profile address or a DID; a bare name gets `.bsky.social`) and Stocks. It runs `--account <account> <stocks> --resume`. `b` also works on every page and from the palette. |
+| `e` | "Stocks to look for in posts by <account>": one Stocks field that starts with the account's stocks. It runs `--account <account id> <stocks>`. |
+| `a` | Asks "Look for any stock in posts by <account>?", then runs `--account <account id> --any-stock`. An account that already looks for any stock says so and asks nothing. |
+| `p` | Asks "Pause <account>?" or "Resume <account>?" ("Posts already kept stay."), then runs `--account <account id> --pause` or `--resume`. |
+
+`<stocks>` is `--symbols A,B` for the listed stocks (at most 16, any case, with
+or without `$`, sorted and without repeats), or `--any-stock` when the field is
+empty. A wrong symbol or an empty account keeps the form open with the reason,
+as does a refusal from the server. The run's output is in Runs; the
+`--api-url` option is left out, so the run uses the command's default service
+address. A row that is not a Bluesky account refuses `e`, `a` and `p`.
 
 ### Social › Posts
 
@@ -544,8 +579,10 @@ every 15 seconds and, when the journal has archived entries, the newest page of
 failed read of the archive leaves it out. Each stock a post names is a link to
 the stock's page, in the Stocks column and above the details. A row opens to
 the post's text, when it was posted and read, its kind, whether it started
-research, its status and where to read it. Investigate and Open (`i`, `o`) are
-not in the web app yet.
+research, its status and where to read it. `i` ("investigate its stock") opens
+the investigation form with the post's first stock, or none (see [Starting an
+investigation](#starting-an-investigation)). `o` opens the first stock the post
+names, as the terminal app does.
 
 ### Social › Research started
 
@@ -617,6 +654,34 @@ number admitted, skipped, still running and covered stocks. A row opens to the
 run's facts and each decision with its status, theory, stocks, score and
 reason. Both sections read the same route, each when it is opened.
 
+### Trading › Collector
+
+The terminal app's Trading › Collector: the runs of the paper rehearsal's
+collector, from its journal, newest first, read every 15 seconds from
+[`GET /api/collector`](#get-apicollector). The columns are Run (when it ran),
+Result, Window (hidden on a phone) and Why. The result is `collected` (green;
+Why gives the cycle), `missed` (amber) or `failed` (red), each with its reason,
+or `too early` (grey) for a run before its window opened, which missed
+nothing. A row opens to the whole journal entry under "Collector run".
+
+With no runs the page says "The collector has not run on this machine yet.", or
+"No collector is set up on this machine. It is configured in <file>." when the
+collector's settings file names none.
+
+Key `a` ("run it now") asks "Start mantik-qual-collect.service?" with the
+terminal app's warning: "The collector reads prices now and hands them to the
+supervisor, as it does on its schedule. It records a real run in the open
+trading window, and the supervisor may trade paper money from it." On yes it
+starts the unit as a run (`systemctl --user start mantik-qual-collect.service`,
+kind `systemctl`), and the section and Home are read again when the run ends.
+Key `v` ("its log") starts `journalctl --user --no-pager --lines=200 --unit
+mantik-qual-collect.service` as a run called "Collector log" (kind
+`journalctl`), with no question. Like the terminal app's, both say "… Its
+output is in Runs." and stay on the page; the output is in Runs › Output. The
+server accepts the unit only while System › Services lists it. When the
+collector is not installed, the page shows the server's reason ("that is not
+one of Mantik's services"). Neither key needs a row.
+
 ### Trading › Tests
 
 The terminal app's Trading › Tests, from `GET /v1/trading-records`, read every
@@ -665,8 +730,10 @@ page (`stockLink`). A note is advisory research; the page does not present it
 as evidence.
 
 Key `o` ("open the stock") opens the stock page of the opened or selected note,
-as the link does. With no row it says "Open a row first." The terminal app's
-`n` is not bound yet.
+as the link does. With no row it says "Open a row first." Key `n` ("new
+investigation") opens the investigation form (see [Starting an
+investigation](#starting-an-investigation)); it needs no row. A run's new note
+shows here when the run ends.
 
 ### Research › Theories
 
@@ -772,8 +839,29 @@ row under the cursor. The path is in the URL, so Back returns to the section.
 It works on Stocks › Stocks, Market scan and All stocks, Portfolio › Holdings
 and Orders, System › Data and a stock's page. A row that is not a stock, such as `BTC/USD`, says "This row is
 not a stock." The list is in `web/src/actions/stock.ts`; a stock row carries
-its symbol in `row.detail.stock`, or links to the stock's page. The stock key
-`i` is not built yet.
+its symbol in `row.detail.stock`, or links to the stock's page. The terminal
+app's order on those pages is `i`, `w`, `t`.
+
+### Starting an investigation
+
+`i` ("investigate") on every page that has the stock keys, `i` anywhere else,
+`n` in Research › Notes, `i` in Social › Posts and the run "Investigate a stock"
+open the terminal app's form (`askInvestigateAbout`): the stock, "Question
+(optional)" and "Written up by" (`claude`, `codex` or `nobody`, which collects
+the facts only). The intro says the result is a private note, not trading
+advice, and that it cannot place an order; the last field says a write-up
+uses your own subscription and counts against the 40 model calls a day, counted
+in UTC. The stock starts with the row's stock: the opened or selected row's
+symbol, a market scan row's too, with the scan's question ("<its reason> What
+explains that?", `marketscan.Row.Question`), a post's first stock, or empty.
+The stock must be one symbol, and the question at most 500 bytes; the form
+stays open with the reason when it is not, or when the server refuses.
+
+It starts `mantik investigate` with `POST /api/jobs` (kind `investigate`) and
+says "Investigating SYM… The note will be in Research, Investigations." When
+the run ends it says how, and reads Research › Investigations and Home again,
+so the new note is there. Write-ups stop at 40 model calls a UTC day; the note
+then says the day's calls are used up.
 
 ### System › Health
 
@@ -793,8 +881,13 @@ The same table as the terminal app's System › Problems, from `GET
 Part. Open problems come first, then the rest, each group newest first. State
 is amber for open, green for resolved and red for failed. When the service has
 more than 100 problems, a grey line above the table says the rest are in
-Records. A row opens to the whole record. Recheck (`x`) is not in the web app
-yet.
+Records. A row opens to the whole record.
+
+Check again (`x`) rechecks an open problem, as the terminal app does: it starts
+`mantik recover --operation recheck` for that problem as a run, with no
+question first, and says "Checking quote stale… Its output is in Runs." The
+section reads again when the run ends. On a problem that is resolved or failed
+it says "This problem is already over." and runs nothing.
 
 ### System › Services
 
@@ -810,8 +903,18 @@ hidden below 768 px.
 
 A row opens to what the unit does, its state and, for a timer, its next and
 last run, and below them its log: the newest 200 lines, newest first, read
-once when the row opens (**Reload** reads them again). The page only reads. It
-does not start, restart or stop a unit.
+once when the row opens (**Reload** reads them again).
+
+Start (`a`), restart (`t`) and stop (`x`) change the unit of the open row, as
+the terminal app's keys do. Each asks first, with the terminal app's warning:
+the supervisor's when it would be restarted or stopped, the collector's when it
+would be started, the safety quotes' when they would be restarted or stopped,
+and otherwise what the unit does. On yes it runs `systemctl --user <verb>
+<unit>` as a run, says "Restart mantik-supervisor.service… Its output is in
+Runs.", and reads the list again when the run ends. A container row says
+"Containers are changed with scripts/install.sh or docker compose." and
+runs nothing. The warnings come from `hostinfo.Unit.Warning`, which the
+terminal app and `GET /api/services` both call, so the two cannot differ.
 
 ### System › Data
 
@@ -822,7 +925,8 @@ table lists each stock with retained daily prices: Stock, Days, From and To.
 The stock is a link to its page, `/stocks/<SYMBOL>`, and pressing anywhere on
 the row follows it. Rows do not open details. `t` opens the theories tried on
 the row's stock ([The stock key `t`](#the-stock-key-t)) and `w` watches or
-unwatches it (see Stocks › Stocks); Investigate (`i`) is not in the web app yet.
+unwatches it (see Stocks › Stocks); `i` investigates it (see [Starting an
+investigation](#starting-an-investigation)).
 
 ### System › Activity
 
@@ -840,6 +944,82 @@ table is not redrawn from scratch, and when the reader has scrolled down it
 scrolls by the height of the new rows, so the rows in view do not move. A
 reader at the top sees the new rows arrive. An opened event that falls out of
 the 100 shown says so.
+
+### Runs › Start a run
+
+The terminal app's Runs › Start a run (`tuiRuns` in `internal/cli/
+tui_actions.go`): the same runs, with the same descriptions and in the same
+order, from `web/src/actions/runs.ts`. `TestWebRunsFixture` writes the terminal
+app's titles and descriptions to `web/src/sections/testdata/runs.json`, and
+`runs.test.ts` expects the same. Rewrite it with
+`UPDATE_WEB_FIXTURES=1 go test -run TestWebRunsFixture ./internal/cli`. Enter on
+a row ("start") starts it. The palette lists each run as "start", on every page.
+
+| Run | Starts |
+|---|---|
+| Investigate a stock | The investigation form, above. |
+| Research what is due | `mantik research` (`POST /api/jobs`, kind `research`). |
+| Follow a Bluesky account | Social › Accounts' `b`. |
+| Run the collector now | Trading › Collector's `a`, with its warning. |
+| Write today's brief | `mantik daily-brief` for the first paper book, dated in New York (kind `daily-brief`). It writes into the `briefs` directory of the private state directory, and the run's end reads Research › Daily briefs again. With no paper book it says "There is no paper book yet." in amber and starts nothing. |
+| Test a registered strategy idea, Show a strategy test, Show the paper trading run, Run the research desk, Run the model analyst | The command form of Runs › All commands, with the terminal app's arguments written; the paper trading run's `--id` is the book Home shows. |
+| Show the registered strategy ideas | `mantik programme`, titled "Registered strategy ideas". |
+| Run any other command | Runs › All commands. |
+
+Follow a Bluesky account and Run the collector now run the other section's key,
+with its form or its confirmation.
+
+### Runs › Output
+
+The runs started from the web app, newest first, as the terminal app's Runs ›
+Output lists its own: Started, Run, State and Took, from
+[`GET /api/jobs`](#get-apijobs-post-apijobs), read every second. State is amber
+"running", green "done" or red "failed"; a stopped run failed with the error
+"stopped". Took is how long the run took, or has taken so far, written as Go
+writes a duration (`1m15s`), and is hidden below 768 px. The list belongs to
+`mantik web`, not to the browser: every signed-in browser sees the same runs, a
+reload shows them again, and they end when `mantik web` stops. It keeps the
+newest 50. The terminal app's runs are its own and are not listed.
+
+A row opens to the command as a reader would type it, why it failed, and its
+output so far as plain text without colours. While the run runs, the page
+follows its output over server-sent events from
+[`GET /api/jobs/{id}/events`](#get-apijobsidevents), so each line is sent once,
+as it is written, and the page stays scrolled to the newest line unless the
+reader scrolls up. When the run ends the page reads its output once from
+`GET /api/jobs/{id}`, and does not read it again. If the stream drops before
+the run ends, the page reads the output once, says so, and does not follow the
+run any more; Reload follows it again, and so does reloading the browser. A
+page keeps the newest 256 KiB of a run's output, as the server does. The
+terminal app shows only the newest 200 lines of a running run; the page shows
+them all. The list of runs is still read every second.
+
+`x` stops the run under the cursor, or the opened one, after the terminal app's
+question "Stop this run?" with the run's title. The run gets an interrupt and
+is killed if it has not ended 5 seconds later. On a run that has ended, `x`
+says "This run has already ended." (the terminal app does nothing).
+
+### Runs › All commands
+
+Every command `mantik help` lists, by name, with what it does, from
+[`GET /api/commands`](#get-apicommands). The commands that would start an app
+or a server inside the app (`tui`, `web`, `supervise`, `serve`,
+`supervision-mcp`, `converse` and `observe`) are left out, as in the terminal
+app. A row opens to what the command's `--help` prints, read when it opens.
+
+`a` opens the terminal app's form for the command: a settings file and the
+arguments, with the caret in Arguments. The arguments are split as the
+terminal app splits them, at spaces except inside quotes, and a leading `~/`
+means the home directory; no shell reads them. The settings file holds
+`NAME=value` lines, such as the collector's
+`~/.config/mantik/qual-collect.env`, whose values the command gets in its
+environment. The page shows the file's path, never its values. When the
+server refuses the arguments or the settings file, the form says why and stays
+open. `alpaca-paper`, `incubation` and `qual-collect` can place or cancel paper
+orders, so before one of them runs the page asks "Run mantik <command>?" with
+"This command can place or cancel orders in the paper account.", unless its
+arguments only read (`--help`, or `--action show`). Once the run starts, the
+page opens Runs › Output on it.
 
 ### Records › All records
 
@@ -987,8 +1167,13 @@ Three files keep the web app in step with the terminal app:
   same for Social's `watchesPane`, `postsPane`, `insiderPane` and Research
   started (`researchStartedColumns`), and writes the two limits for Limits.
   `TestWebTradingFixture` does the same for Trading's Windows, Tests, Ideas and
-  Decisions (`trading-input.json` and `trading.json`). `TestWebStocksFixture` does the
-  same for Stocks › Stocks (`stockOrder` and `stocksPane`). Rewrite them all with
+  Decisions (`trading-input.json` and `trading.json`). `TestWebJobsFixture`
+  writes runs as `GET /api/jobs` lists them and the cells `jobCells` makes of
+  them, with their states, tones and run times (`jobs.json`, `jobs-rows.json`).
+  `TestWebStocksFixture` does the same for Stocks › Stocks (`stockOrder` and
+  `stocksPane`). `TestWebCollectorFixture` writes a collector journal, its
+  windows and the rows `collectorPane` makes of them (`collector.json`,
+  `collector-rows.json`). Rewrite them all with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
   `TestWebNotesFixture` writes what the server answers for a few notes and
   briefs (`notes.json`, `briefs.json`) and what the terminal app shows of the
@@ -1018,11 +1203,10 @@ the history check and the record after the evidence.
 
 `mantik web` answers some questions itself, because the service does not
 publish them or because the page would otherwise make a dozen reads. Local
-routes are JSON and live under `/api/`. Like the forward, they need a session
-and answer only GET and HEAD (any other method gets
-`405 {"code":"method_not_allowed"}`), except a route that changes something,
-which says so below and takes POST; an unknown `/api/` path gets
-`404 {"code":"not_found"}`. The server reads the service with its own token and
+routes are JSON and live under `/api/`. Like the forward, they need a session.
+They answer GET and HEAD, and only the job and watchlist routes also take POST;
+any other method gets `405 {"code":"method_not_allowed"}`. An unknown `/api/`
+path gets `404 {"code":"not_found"}`. The server reads the service with its own token and
 this machine with the same readers as the terminal app, so the token never
 reaches the browser.
 
@@ -1064,6 +1248,7 @@ first and then containers:
 | `description` | What it does. |
 | `next`, `last` | A timer's next and last run, and those of the service it starts. Left out when unknown. |
 | `docker`, `timed` | Whether it is a container, and whether a timer starts it. |
+| `warnings` | For a systemd unit, what the terminal app says before each change, by `start`, `restart` and `stop` (`hostinfo.Unit.Warning`). Left out for a container, which `scripts/install.sh` or `docker compose` changes. |
 
 Only `mantik-*` units that systemd lists for the user, and containers of
 Mantik's compose project (`COMPOSE_PROJECT_NAME`, else `mantik-dev`), are
@@ -1079,8 +1264,32 @@ unit and `docker logs` for a container. The name must be one of the units
 `404 {"code":"unknown_unit"}` and no log is read; a name that could not be a
 Mantik unit or a container name (an option such as `-f`, a path, a space)
 runs no command at all. A log that cannot be read is `502 host_unreadable`.
-Neither service route runs a command that changes a unit; starting,
-restarting and stopping are not available in the web app yet.
+Neither service route runs a command that changes a unit.
+[`POST /api/jobs`](#get-apijobs-post-apijobs) starts, restarts or stops one of
+Mantik's units, which System › Services' `a`, `t` and `x` use.
+
+### `GET /api/collector`
+
+The collector's runs, the list the terminal app's Trading › Collector shows,
+newest first. The journal is `qual-cycles.jsonl` in the directory the
+collector's settings file names as `QUAL_JOURNAL`
+(`hostinfo.CollectorCycles`); the file is `~/.config/mantik/qual-collect.env`.
+The answer is `{"configured", "settings_file", "runs"}` (`web.Collector`):
+`configured` says whether the settings file names a collector, and
+`settings_file` is where it is kept. Each run has:
+
+| Field | Meaning |
+|---|---|
+| `number` | The run's place counted from the oldest, which is 1. It names the row. |
+| `at` | When it ran. |
+| `state`, `why`, `tone` | What came of it, as `overview.CycleState` says it: `collected`, `missed`, `failed` or `too early`, with the reason and `good`, `warn`, `bad` or `dim`. |
+| `window` | The declaration it collected for. |
+| `record` | The whole journal entry. |
+
+A run that missed before its window opened is `too early`, so the route reads
+`/v1/trading-records` for the windows; when the service cannot answer, the
+status is `502` with the code `service_failed`, and when the journal cannot be
+read `502 host_unreadable`. It only reads.
 
 ### `GET /api/ideas`
 
@@ -1142,6 +1351,164 @@ reads. It does not read the service.
 
 `lists` is in the order the terminal app shows. Each `path` starts with
 `/v1/` and can be read through the `/v1` forward.
+
+### `GET /api/jobs`, `POST /api/jobs`
+
+The runs this `mantik web` started, and starting one. They run on the machine
+`mantik web` runs on, as the user it runs as.
+
+GET answers `{"jobs": [...]}`, newest first, at most 50 (`web.JobView`):
+
+| Field | Meaning |
+|---|---|
+| `id` | The run's number, counted from 1 since `mantik web` started. |
+| `title` | Its name, such as `mantik version`. |
+| `command` | The command as a reader would type it, with the program's base name. |
+| `state` | `running`, `done` or `failed`. |
+| `started`, `ended` | When it started and ended. `ended` is left out while it runs. |
+| `error` | Why it failed, such as `exit status 1` or `stopped`. Left out otherwise. |
+
+POST takes one JSON object (`web.JobRequest`, sent as `application/json`, at
+most 16 KiB) that names a kind of run and its fields. The server builds the
+program and its arguments from it and never starts a shell. It runs only:
+
+| `kind` | Fields | Runs |
+|---|---|---|
+| `mantik` | `command`, `arguments`, `settings`, `confirmed` | `mantik <command> <arguments>` with the running `mantik` binary. `command` must be one that `GET /api/commands` lists. `arguments` are as typed; they are split as the terminal app splits them (`internal/commands`). `settings` names a file of `NAME=value` lines (read by `hostjob.ReadEnvFile`) whose values go only into the run's environment. |
+| `systemctl` | `verb`, `unit` | `systemctl --user <verb> <unit>`, where `verb` is `start`, `restart` or `stop`. |
+| `journalctl` | `unit` | `journalctl --user --no-pager --lines=200 --unit <unit>`. |
+| `investigate` | `symbol`, `question`, `writer` | `mantik investigate <SYMBOL> --api-url <service> --writer <writer> --dir <state>/investigations [--question <question>]`. `symbol` is one stock symbol (any case); `question` is at most 500 bytes; `writer` is `claude` (when left out), `codex` or `none`. |
+| `research` | none | `mantik research --api-url <service> --dir <state>`. |
+| `daily-brief` | none | `mantik daily-brief --url <service> --book <first paper book> --date <today in New York> --outbox <state>/briefs`. The book is read from `/v1/trading-records`. |
+| `recheck` | `exception` | `mantik recover --api-url <service> --exception <exception> --operation recheck --request-id web-<time>`. `exception` is a recorded problem's id: letters, digits and `_ . : -`, at most 128, starting with a letter or digit. The server names the service and makes a new request identity for each run; the browser sends neither. It is the only way to run `recover`, and only with `recheck`. |
+
+`investigate`, `research` and `daily-brief` are the runs of Runs › Start a run
+that need what only the server knows: the service's address and the private
+state directory (`Config.StateDir`; without it they are refused). The browser
+sends the stock, the question and the writer, and nothing else: no arguments,
+no paths, and none of `command`, `arguments`, `settings`, `confirmed`, `verb`
+or `unit`. A `daily-brief` with no paper book is `400 {"code":"no_book"}` and
+makes the briefs directory only when there is one.
+
+For `systemctl` and `journalctl`, `unit` must be one of Mantik's own systemd
+user units (`mantik-*.service` or `mantik-*.timer`) that `GET /api/services`
+lists at that moment. A container is not a unit here. A field that does not
+belong to the kind, such as `exception` with another kind, is refused. Every kind takes an
+optional `title` of at most 80 characters; without one the run is called
+`mantik <command>`, `Start <unit>` (with its verb), `Log of <unit>` or `Checking a problem`.
+
+Answers:
+
+- `201` with the run and `Location: /api/jobs/<id>`. The run goes on after the
+  answer.
+- `400` with a `code`, before anything runs: `not_allowed` for a kind,
+  command, verb or unit outside the table, or a field that does not belong to
+  the kind; `bad_symbol`, `bad_question` and `bad_writer` for an investigation
+  the form should not have sent; `no_book`; `bad_arguments` for a quote that is not closed; `bad_settings` for
+  a settings file that cannot be read or holds no settings; `bad_title`; and
+  `bad_request` for a body that is not one JSON object of these fields.
+- `409 {"code":"confirm_required","title":"Run mantik incubation?","warning":"…","error":"…"}`
+  for `alpaca-paper`, `incubation` and `qual-collect`, which can place or
+  cancel paper orders, unless `confirmed` is true or the arguments only read
+  (`--help`, or `--action show`). `title` and `warning` are the terminal app's
+  question and warning, kept in `internal/commands` so both apps say the same.
+  The page shows them in its confirmation dialog and, on yes, sends the request
+  again with `"confirmed": true`.
+- `415` when the body is not sent as JSON, and `502 host_unreadable` when the
+  services cannot be listed.
+
+A settings file's values never appear in an answer, an error or the log: an
+error names the file, never a line of it. A POST from another site (its
+`Sec-Fetch-Site` or `Origin` says so) is refused with `403` by the server's
+cross-origin protection, and one without a session gets `401`, as on every
+route.
+
+Runs belong to the `mantik web` process. They end when it stops, as the
+terminal app's end when it quits: each gets an interrupt, and `mantik web`
+waits up to 6 seconds for each before it exits. Without a runner
+(`Config.Jobs`) the job routes answer `503 {"code":"jobs_unavailable"}`.
+
+A run inherits `mantik web`'s environment. Like the terminal app, `mantik web`
+puts the service token there at start (`MANTIK_API_TOKEN`, or the token
+`scripts/install.sh` wrote for this machine's service), so commands that call
+the service, such as `bluesky-watch`, `investigate` and `recover`, are let in.
+The token never reaches the browser or the log. Unlike the terminal app,
+`mantik web` does not add `--api-url`: a run calls the commands' default
+address, `http://127.0.0.1:40880`, unless its arguments name another.
+
+### `GET /api/jobs/{id}`
+
+One run with `lines`: what it has printed so far on standard output and error,
+as plain lines (`hostjob.PlainLine`: colours and control characters removed, a
+tab as four spaces, a progress bar at its last state). The newest 256 KiB are
+kept. `lines` is `[]` before the run prints anything. An unknown id answers
+`404 {"code":"unknown_job"}`.
+
+### `GET /api/jobs/{id}/events`
+
+A run's output as server-sent events (`Content-Type: text/event-stream`,
+`Cache-Control: no-store`), for a page that follows a long run. Only GET is
+accepted; any other method answers `405`. An unknown id answers
+`404 {"code":"unknown_job"}`, as the other run routes do.
+
+Two kinds of event, each with a JSON object as its data:
+
+- `output`, `{"from": 2, "lines": ["…", "…"]}`: keep the first `from` lines you
+  hold, then add `lines`. The first event has `from` 0 and every line the run
+  has kept, which is `[]` before it prints anything. After that, `from` is the
+  first line that changed: the last line sent when it was not finished yet (it
+  had no line break) or when a carriage return redrew it, so such a line is
+  sent again, whole, each time it grows. The lines are plain, as in
+  `GET /api/jobs/{id}`.
+- `end`, the run as `GET /api/jobs` lists it, with its final `state`. It comes
+  after the last `output` event. The server then ends the stream, so the
+  browser's `EventSource` must close it, or it would reconnect and replay the
+  output.
+
+A run keeps only its newest 256 KiB of output. When a reader is so far behind
+that older lines were dropped before they were sent, the next `output` event
+has `from` 0 and starts at the oldest line the run still has: the reader
+replaces everything it holds, which is what `GET /api/jobs/{id}` would show. A
+reader that keeps up never sees this. A page that streams a very long run
+keeps only the newest 256 KiB itself, so it never holds more than the server.
+
+Events for a burst of output are batched: at least 100 ms pass between two
+`output` events, and the stream otherwise waits for the run to write; it does
+not poll. A `: keep-alive` comment goes out after 20 seconds without an event,
+so a proxy does not close a quiet stream. A run that has ended gets its output
+and the `end` event at once. Each event is flushed as it is written
+(`http.ResponseController`), and the route is not wrapped by anything that
+buffers or compresses; `X-Accel-Buffering: no` is set for proxies that would.
+`tailscale serve` passes the stream through. Closing the page ends the request,
+and the server frees the stream at once; the run goes on. A write that takes
+30 seconds fails and ends the stream.
+
+### `POST /api/jobs/{id}/stop`
+
+Asks the run to stop and answers with it at once. The run gets an interrupt
+and is killed if it has not ended 5 seconds later; it then has the state
+`failed` and the error `stopped`. Stopping a run that has ended does nothing.
+
+### `GET /api/commands`
+
+The commands Runs › All commands lists, from `internal/commands`, which the
+terminal app's list also reads:
+
+```json
+{"commands": [{"name": "bars-backfill", "about": "Retain daily price history for chosen stocks"}], "settings_file": "/home/me/.config/mantik/qual-collect.env", "settings_found": true}
+```
+
+`settings_file` is the collector's settings file, which the command form names
+as an example, and `settings_found` says whether it exists. When a form's
+arguments name `DATABASE_URL` and the file exists, the form starts with it, as
+the terminal app's does. Only the path is sent, never the values.
+
+### `GET /api/commands/{name}/help`
+
+What `mantik <name> --help` prints, as `{"lines": [...]}` of plain lines, with
+the terminal app's 10-second limit. A name that `GET /api/commands` does not
+list answers `404 {"code":"unknown_command"}` and runs nothing. A command that
+prints nothing and fails answers `502 host_unreadable`.
 
 ### `GET /api/watchlist`, `POST /api/watchlist`
 

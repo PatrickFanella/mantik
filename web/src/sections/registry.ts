@@ -4,6 +4,7 @@
 import type { ComponentType } from "react";
 import { ActivitySection } from "./Activity";
 import { BriefsSection } from "./Briefs";
+import { CollectorSection } from "./Collector";
 import { DataSection } from "./Data";
 import { ForwardTrialsSection, TrialAdmissionsSection } from "./ForwardTrials";
 import { HealthSection } from "./Health";
@@ -15,6 +16,7 @@ import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSect
 import { ProblemsSection } from "./Problems";
 import { OpenedSection, RecordListsSection } from "./Records";
 import { CasesSection, MethodsSection, NewsCasesSection, QuestionsSection, TrialsSection } from "./ResearchRecords";
+import { CommandsSection, OutputSection, StartSection } from "./Runs";
 import { ServicesSection } from "./Services";
 import { StocksSection } from "./Stocks";
 import { AccountsSection, InsiderSection, PostsSection, ResearchStartedSection } from "./Social";
@@ -40,6 +42,7 @@ export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "trading/windows": WindowsSection,
   "trading/forward-trials": ForwardTrialsSection,
   "trading/trial-admissions": TrialAdmissionsSection,
+  "trading/collector": CollectorSection,
   "trading/strategies": GatesSection,
   "trading/ideas": IdeasSection,
   "trading/decisions": DecisionsSection,
@@ -57,6 +60,9 @@ export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "system/services": ServicesSection,
   "system/data": DataSection,
   "system/activity": ActivitySection,
+  "runs/start": StartSection,
+  "runs/jobs": OutputSection,
+  "runs/commands": CommandsSection,
   "records/lists": RecordListsSection,
   "records/list": OpenedSection,
 };

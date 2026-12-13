@@ -16,7 +16,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"git.subcult.tv/subculture-collective/mantik/internal/account"
+	"git.subcult.tv/subculture-collective/mantik/internal/commands"
 	"git.subcult.tv/subculture-collective/mantik/internal/domain"
+	"git.subcult.tv/subculture-collective/mantik/internal/hostinfo"
 	"git.subcult.tv/subculture-collective/mantik/internal/hostjob"
 	"git.subcult.tv/subculture-collective/mantik/internal/socialwatch"
 )
@@ -95,21 +97,27 @@ func loadJobs(_ context.Context, e *tuiEnv) (tuiPane, error) {
 	pane := tuiPane{columns: []tuiColumn{{title: "Started", width: 13}, {title: "Run"}, {title: "State", width: 12}, {title: "Took", width: 8, right: true, optional: true}}, empty: "Nothing has been started from this terminal yet."}
 	for _, j := range slices.Backward(e.jobList()) {
 		_, ended, err := j.state()
-		state, t, took := "running", toneWarn, time.Since(j.Started)
-		if !ended.IsZero() {
-			state, t, took = "done", toneGood, ended.Sub(j.Started)
-			if err != nil {
-				state, t = "failed", toneBad
-			}
-		}
-		pane.rows = append(pane.rows, tuiRow{key: strconv.Itoa(j.ID), value: j, cells: []tuiCell{timeCell(j.Started), textCell(j.Title), toneCell(state, t), numCell(took.Truncate(time.Second).String(), took.Seconds())}, detail: j.lines})
+		pane.rows = append(pane.rows, tuiRow{key: strconv.Itoa(j.ID), value: j, cells: jobCells(j.Title, j.Started, ended, err != nil, time.Now()), detail: j.lines})
 	}
 	return pane, nil
 }
 
+// jobCells are one run's cells in Runs › Output: when it started, its title,
+// its state and how long it ran. A run that has not ended has run until now.
+func jobCells(title string, started, ended time.Time, failed bool, now time.Time) []tuiCell {
+	state, t, took := "running", toneWarn, now.Sub(started)
+	if !ended.IsZero() {
+		state, t, took = "done", toneGood, ended.Sub(started)
+		if failed {
+			state, t = "failed", toneBad
+		}
+	}
+	return []tuiCell{timeCell(started), textCell(title), toneCell(state, t), numCell(took.Truncate(time.Second).String(), took.Seconds())}
+}
+
 func (j *tuiJob) lines(width int) []string {
 	lines, ended, err := j.state()
-	out := []string{titleLine(j.Title), paint(toneDim, commandLine(j.Argv))}
+	out := []string{titleLine(j.Title), paint(toneDim, hostjob.CommandLine(j.Argv))}
 	if err != nil {
 		out = append(out, paint(toneBad, "Failed: "+plainText(err.Error())))
 	}
@@ -126,51 +134,6 @@ func (j *tuiJob) lines(width int) []string {
 		out = append(out, line)
 	}
 	return out
-}
-
-// commandLine writes a command as a reader would type it.
-func commandLine(argv []string) string {
-	parts := slices.Clone(argv)
-	parts[0] = filepath.Base(parts[0])
-	for i, p := range parts {
-		if p == "" || strings.ContainsAny(p, " \t'\"\\$&|;<>()*?") {
-			parts[i] = strconv.Quote(p)
-		}
-	}
-	return plainText(strings.Join(parts, " "))
-}
-
-// splitArguments splits typed arguments at spaces, except inside quotes.
-func splitArguments(text string) ([]string, error) {
-	var out []string
-	var b strings.Builder
-	quote, started := rune(0), false
-	for _, r := range text {
-		switch {
-		case quote != 0 && r == quote:
-			quote = 0
-		case quote != 0:
-			b.WriteRune(r)
-		case r == '\'' || r == '"':
-			quote, started = r, true
-		case r == ' ':
-			if started {
-				out = append(out, b.String())
-				b.Reset()
-				started = false
-			}
-		default:
-			b.WriteRune(r)
-			started = true
-		}
-	}
-	if quote != 0 {
-		return nil, errors.New("a quote is not closed")
-	}
-	if started {
-		out = append(out, b.String())
-	}
-	return out, nil
 }
 
 func jobActions() []tuiAction {
@@ -573,16 +536,7 @@ func unitActions() []tuiAction {
 				m.say(toneNone, "Containers are changed with scripts/install.sh or docker compose.")
 				return nil
 			}
-			warning := u.Description
-			switch {
-			case strings.Contains(u.Unit, "supervisor") && verb != "start":
-				warning = "The supervisor protects open paper positions. While it is down nothing sells them, and after a restart it first rechecks the book's whole history, which can take half an hour."
-			case strings.Contains(u.Unit, "qual-collect") && verb == "start":
-				warning = "This can run the collector at once. It records a real run in the open trading window."
-			case strings.Contains(u.Unit, "safety-quotes") && verb != "start":
-				warning = "The supervisor needs these prices to protect open paper positions."
-			}
-			return m.systemctl(verb, u.Unit, warning)
+			return m.systemctl(verb, u.Unit, hostinfo.Unit(u).Warning(verb))
 		}
 	}
 	return []tuiAction{{"a", "start", act("start")}, {"t", "restart", act("restart")}, {"x", "stop", act("stop")}}
@@ -667,18 +621,13 @@ func runActions() []tuiAction {
 	}}}
 }
 
-var helpCommand = regexp.MustCompile(`(?m)^  ([a-z][a-z0-9-]*) +(.+)$`)
-
 // tuiCommands lists every command in the help, except the ones that would run
 // this app or a server inside it.
 func tuiCommands() [][2]string {
 	var out [][2]string
-	for _, match := range helpCommand.FindAllStringSubmatch(commandHelp, -1) {
-		if !slices.Contains([]string{"tui", "web", "supervise", "serve", "supervision-mcp", "converse", "observe"}, match[1]) {
-			out = append(out, [2]string{match[1], match[2]})
-		}
+	for _, c := range commands.List() {
+		out = append(out, [2]string{c.Name, c.About})
 	}
-	slices.SortFunc(out, func(a, b [2]string) int { return strings.Compare(a[0], b[0]) })
 	return out
 }
 
@@ -715,12 +664,7 @@ func commandActions() []tuiAction {
 
 // askCommand runs any Mantik command with typed arguments.
 func (m *tuiModel) askCommand(name, args string) tea.Cmd {
-	settings := ""
-	if strings.Contains(args, "DATABASE_URL") {
-		if _, err := os.Stat(collectorEnvFile()); err == nil {
-			settings = collectorEnvFile()
-		}
-	}
+	settings := commands.DefaultSettings(args)
 	return m.ask(&formOverlay{
 		title: "mantik " + name,
 		intro: "This runs the command as if you typed it. Its options are listed in Runs, All commands.",
@@ -730,15 +674,9 @@ func (m *tuiModel) askCommand(name, args string) tea.Cmd {
 		},
 		focus: 1,
 		submit: func(m *tuiModel, v []string) (tea.Cmd, error) {
-			list, err := splitArguments(v[1])
+			list, err := commands.Arguments(v[1])
 			if err != nil {
 				return nil, err
-			}
-			home, _ := os.UserHomeDir()
-			for i, a := range list {
-				if strings.HasPrefix(a, "~/") {
-					list[i] = filepath.Join(home, a[2:])
-				}
 			}
 			env, err := hostjob.ReadEnvFile(v[0])
 			if err != nil {
@@ -747,9 +685,8 @@ func (m *tuiModel) askCommand(name, args string) tea.Cmd {
 			run := func(m *tuiModel) tea.Cmd {
 				return tea.Batch(m.startMantik("mantik "+name, env, append([]string{name}, list...)...), m.goTo("runs", "jobs"))
 			}
-			reads := slices.Contains(list, "--help") || strings.Contains(strings.Join(list, " ")+" ", "-action show ")
-			if slices.Contains([]string{"alpaca-paper", "incubation", "qual-collect"}, name) && !reads {
-				m.overlay = &confirmOverlay{title: "Run mantik " + name + "?", lines: []string{"This command can place or cancel orders in the paper account."}, yes: run}
+			if commands.NeedsConfirmation(name, list) {
+				m.overlay = &confirmOverlay{title: commands.ConfirmTitle(name), lines: []string{commands.PaperOrderWarning}, yes: run}
 				return nil, nil
 			}
 			return run(m), nil
