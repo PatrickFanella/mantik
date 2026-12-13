@@ -42,7 +42,7 @@ describe("the stock page", () => {
     expect(within(page).getByRole("heading", { level: 2 }).textContent).toBe("NVDANVIDIA Corporation Common Stock");
     expect(within(page).getByText("NASDAQ, tradable")).toBeTruthy();
     expect(within(page).getByText(/% today$/).className).toContain("text-tone-good");
-    expect(within(page).getByTestId("chart").textContent).toBe("One year of closes; grey is SPY from the same start");
+    expect((await within(page).findByTestId("chart")).textContent).toBe("One year of closes; grey is SPY from the same start");
     expect(within(page).getByText("Last session").nextElementSibling?.textContent).toMatch(/ on IEX$/);
     expect(within(page).getByText("Chipmaker beats estimates (benzinga)")).toBeTruthy();
     expect(within(page).getByRole("heading", { name: "Splits, dividends and other changes" })).toBeTruthy();

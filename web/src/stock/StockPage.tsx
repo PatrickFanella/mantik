@@ -1,6 +1,6 @@
 // /stocks/<SYMBOL>: one stock as the terminal app's stock page shows it
 // (loadStock in internal/cli/tui_stocks.go), from GET /v1/market/stocks/{symbol}.
-import { useMemo, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { service } from "@/api/types.gen";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,11 @@ import { cn } from "@/lib/utils";
 import { SectionBar } from "@/layout/SectionBar";
 import { findSection } from "@/layout/tabs";
 import { ReadStatus } from "@/sections/ReadStatus";
-import { PriceChart } from "./PriceChart";
 import { isSymbol, malformedSymbol, stockEverySeconds, stockProblem, stockView, type StockView } from "./view";
+
+// Lightweight Charts is only needed here, so it loads with the first stock
+// page instead of with the app.
+const PriceChart = lazy(() => import("./PriceChart").then((m) => ({ default: m.PriceChart })));
 
 const toneClass = { none: "", dim: "text-tone-dim", good: "text-tone-good", bad: "text-tone-bad", warn: "text-tone-warn" };
 
@@ -73,7 +76,11 @@ function StockBody({ view }: { view: StockView }) {
         <span className="text-tone-dim">{view.about}</span>
       </p>
       {view.delayedNote && <p className="mt-1 text-tone-warn">{view.delayedNote}</p>}
-      {view.chart && <PriceChart symbol={view.symbol} chart={view.chart} />}
+      {view.chart && (
+        <Suspense fallback={<div className="my-3 h-72" />}>
+          <PriceChart symbol={view.symbol} chart={view.chart} />
+        </Suspense>
+      )}
       <Block heading="Numbers">
         <dl className="grid grid-cols-[minmax(7rem,12rem)_1fr] gap-x-3 gap-y-px">
           {view.facts.map(([label, text]) => (
