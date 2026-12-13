@@ -1,6 +1,6 @@
 // The table every section uses: TanStack Table sorts and filters the rows of
 // a Pane, and the URL holds the filter, the sort and the opened row.
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -118,7 +118,7 @@ export function DataTable({ table, pane, scroller, opened, onOpen, cursor, onCur
   const all = table.getRowModel().rows;
   const virtual = scroller !== undefined && all.length > virtualFrom;
   const { window, body } = useRowWindow(all, virtual, scroller, cursor);
-  const shown = window ? window.rows : all.map((tr, i) => ({ tr, i }));
+  const shown = window ? window.rows : all.map((tr, i) => ({ tr, i, gap: 0 }));
   const columnCount = pane.columns.length + (rowMenu ? 1 : 0);
   return (
     <Table className="border-separate border-spacing-0">
@@ -156,59 +156,63 @@ export function DataTable({ table, pane, scroller, opened, onOpen, cursor, onCur
       </TableHeader>
       <TableBody ref={body}>
         {window && window.before > 0 && <Spacer height={window.before} columns={columnCount} />}
-        {shown.map(({ tr, i }) => {
+        {shown.map(({ tr, i, gap }) => {
           const r = tr.original;
           const link = r.link;
           const open = () => (link ? void router?.navigate(link) : onOpen(r.key));
+          // The spacer sits in the row's own fragment, so the row is not drawn
+          // anew when a gap opens or closes before it.
           return (
-            <TableRow
-              key={tr.id}
-              ref={window?.measure}
-              data-index={window ? i : undefined}
-              data-key={r.key}
-              data-state={r.key === opened ? "selected" : undefined}
-              data-cursor={r.key === cursor || undefined}
-              tabIndex={0}
-              // scroll-mt keeps a row scrolled to from under the sticky heading.
-              className="cursor-pointer scroll-mt-8 focus-visible:bg-accent focus-visible:outline-none data-cursor:bg-accent data-cursor:[&>td:first-child]:shadow-[inset_3px_0_0_var(--color-primary)]"
-              onClick={open}
-              onFocus={() => onCursor?.(r.key)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && e.target === e.currentTarget) open();
-              }}
-            >
-              {pane.columns.map((c, i) => {
-                const cell = r.cells[i];
-                return (
-                  <TableCell
-                    key={c.id}
-                    className={cn(
-                      "border-b",
-                      c.width ? "whitespace-nowrap" : "[overflow-wrap:break-word]",
-                      c.right && "text-right tabular-nums",
-                      c.optional && "hidden md:table-cell",
-                      toneClass[cell?.tone ?? "none"],
-                    )}
-                  >
-                    {link && i === 0 ? (
-                      <Link {...link} onClick={(e) => e.stopPropagation()} className="underline-offset-2 hover:underline">
-                        {cell?.text}
-                      </Link>
-                    ) : cell?.stocks && router ? (
-                      <StockLinks symbols={cell.stocks} />
-                    ) : (
-                      cell?.text
-                    )}
+            <Fragment key={tr.id}>
+              {gap > 0 && <Spacer height={gap} columns={columnCount} />}
+              <TableRow
+                ref={window?.measure}
+                data-index={window ? i : undefined}
+                data-key={r.key}
+                data-state={r.key === opened ? "selected" : undefined}
+                data-cursor={r.key === cursor || undefined}
+                tabIndex={0}
+                // scroll-mt keeps a row scrolled to from under the sticky heading.
+                className="cursor-pointer scroll-mt-8 focus-visible:bg-accent focus-visible:outline-none data-cursor:bg-accent data-cursor:[&>td:first-child]:shadow-[inset_3px_0_0_var(--color-primary)]"
+                onClick={open}
+                onFocus={() => onCursor?.(r.key)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && e.target === e.currentTarget) open();
+                }}
+              >
+                {pane.columns.map((c, i) => {
+                  const cell = r.cells[i];
+                  return (
+                    <TableCell
+                      key={c.id}
+                      className={cn(
+                        "border-b",
+                        c.width ? "whitespace-nowrap" : "[overflow-wrap:break-word]",
+                        c.right && "text-right tabular-nums",
+                        c.optional && "hidden md:table-cell",
+                        toneClass[cell?.tone ?? "none"],
+                      )}
+                    >
+                      {link && i === 0 ? (
+                        <Link {...link} onClick={(e) => e.stopPropagation()} className="underline-offset-2 hover:underline">
+                          {cell?.text}
+                        </Link>
+                      ) : cell?.stocks && router ? (
+                        <StockLinks symbols={cell.stocks} />
+                      ) : (
+                        cell?.text
+                      )}
+                    </TableCell>
+                  );
+                })}
+                {rowMenu && (
+                  // The menu acts on the row; pressing it, or keys in it, must not open the row.
+                  <TableCell className="w-0 border-b px-1 py-0" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                    {rowMenu(r)}
                   </TableCell>
-                );
-              })}
-              {rowMenu && (
-                // The menu acts on the row; pressing it, or keys in it, must not open the row.
-                <TableCell className="w-0 border-b px-1 py-0" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                  {rowMenu(r)}
-                </TableCell>
-              )}
-            </TableRow>
+                )}
+              </TableRow>
+            </Fragment>
           );
         })}
         {window && window.after > 0 && <Spacer height={window.after} columns={columnCount} />}
@@ -301,7 +305,10 @@ function useRowWindow(rows: TableRows, virtual: boolean, scroller: RefObject<HTM
   return {
     body,
     window: {
-      rows: items.map((item) => ({ tr: rows[item.index], i: item.index })),
+      // The cursor row is drawn even when it is far from the rows in view; a
+      // gap stands for the rows between them, so the rows in view stay where
+      // the scroller is.
+      rows: items.map((item, k) => ({ tr: rows[item.index], i: item.index, gap: k > 0 ? Math.max(0, item.start - items[k - 1].end) : 0 })),
       measure: virtualizer.measureElement,
       before: first ? Math.max(0, first.start - margin) : 0,
       after: last ? Math.max(0, virtualizer.getTotalSize() - (last.end - margin)) : 0,

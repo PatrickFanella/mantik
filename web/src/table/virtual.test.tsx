@@ -111,6 +111,29 @@ describe("a long table", () => {
     expect(list.scrollTop).toBeGreaterThan(12_900 * rowHeight);
   });
 
+  it("keeps the rows in view where they belong when the cursor row is scrolled away", async () => {
+    const pane = makePane(13_000);
+    const { rerender } = render(<Harness pane={pane} cursor="id-0" />);
+    rerender(<Harness pane={pane} cursor="id-10" />);
+    await settle();
+    const list = screen.getByTestId("list");
+    act(() => {
+      list.scrollTop = 5000 * rowHeight;
+      fireEvent.scroll(list);
+    });
+    const keys = drawn();
+    // The cursor row is still drawn, so it keeps the focus, but the rows in
+    // view stay at their own height: a spacer fills the gap between them.
+    expect(keys[0]).toBe("id-10");
+    const near = keys.slice(1);
+    expect(index(near[0])).toBeLessThanOrEqual(5000);
+    expect(index(near[near.length - 1])).toBeGreaterThanOrEqual(5009);
+    const [before, gap, after] = spacers();
+    expect(before).toBe(10 * rowHeight);
+    expect(before + rowHeight + gap).toBe(index(near[0]) * rowHeight);
+    expect(before + gap + keys.length * rowHeight + after).toBe(13_000 * rowHeight);
+  });
+
   it("does not scroll for a cursor row already in view", () => {
     const pane = makePane(1000);
     const { rerender } = render(<Harness pane={pane} cursor="id-0" />);
