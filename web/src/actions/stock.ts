@@ -1,6 +1,7 @@
 // The stock actions the terminal app's stockActions (internal/cli/tui_stocks.go)
-// gives every section whose rows are stocks. A row carries its symbol in
-// row.detail.stock, or links to its page.
+// gives every section whose rows are stocks, in its order. A row carries its
+// symbol in row.detail.stock, or links to its page. A key joins this list when
+// its action is built.
 import { toggleWatch } from "@/lib/watchlist";
 import type { Row } from "@/table/pane";
 import type { Action } from "./types";
@@ -23,6 +24,19 @@ export const stockActions: Action[] = [
       if (await toggleWatch(symbol)) say(`${symbol} is on your watchlist.`, "good");
       else say(`${symbol} is off your watchlist.`);
       reload?.();
+    },
+  },
+  {
+    key: "t",
+    label: "theories tried",
+    needsRow: true,
+    run: ({ row, say, openRecords }) => {
+      const symbol = stockOf(row);
+      if (!symbol) {
+        say("This row is not a stock.", "warn");
+        return;
+      }
+      openRecords(`/v1/theory-records/stocks/${encodeURIComponent(symbol)}`);
     },
   },
 ];

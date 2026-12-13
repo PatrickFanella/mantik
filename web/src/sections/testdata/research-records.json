@@ -1,0 +1,571 @@
+{
+  "lists": {
+    "cases": {
+      "columns": [
+        {
+          "title": "Case",
+          "path": "id"
+        },
+        {
+          "title": "Started by",
+          "width": 22,
+          "optional": true,
+          "path": "owner"
+        },
+        {
+          "title": "Status",
+          "width": 10,
+          "path": "status"
+        },
+        {
+          "title": "Matches",
+          "width": 8,
+          "right": true,
+          "optional": true,
+          "path": "match_count"
+        },
+        {
+          "title": "Updated",
+          "width": 13,
+          "path": "updated_at"
+        }
+      ],
+      "rows": [
+        {
+          "key": "case-1 #2",
+          "cells": [
+            {
+              "text": "case-1",
+              "tone": "none"
+            },
+            {
+              "text": "social:bluesky:bob",
+              "tone": "none"
+            },
+            {
+              "text": "pending",
+              "tone": "warn"
+            },
+            {
+              "text": "n/a",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797105600
+            }
+          ]
+        },
+        {
+          "key": "case-3",
+          "cells": [
+            {
+              "text": "case-3",
+              "tone": "none"
+            },
+            {
+              "text": "—",
+              "tone": "dim"
+            },
+            {
+              "text": "Failed",
+              "tone": "bad"
+            },
+            {
+              "text": "0",
+              "tone": "none",
+              "num": 0
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": -62135596800
+            }
+          ]
+        },
+        {
+          "key": "case-2",
+          "cells": [
+            {
+              "text": "case-2",
+              "tone": "none"
+            },
+            {
+              "text": "sec:form4",
+              "tone": "none"
+            },
+            {
+              "text": "resolved",
+              "tone": "good"
+            },
+            {
+              "text": "12",
+              "tone": "none",
+              "num": 12
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797004800
+            }
+          ]
+        },
+        {
+          "key": "case-1",
+          "cells": [
+            {
+              "text": "case-1",
+              "tone": "none"
+            },
+            {
+              "text": "social:bluesky:alice",
+              "tone": "none"
+            },
+            {
+              "text": "open",
+              "tone": "warn"
+            },
+            {
+              "text": "3",
+              "tone": "none",
+              "num": 3
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796914800
+            }
+          ]
+        }
+      ]
+    },
+    "cases, none": {
+      "columns": [
+        {
+          "title": "Case",
+          "path": "id"
+        },
+        {
+          "title": "Started by",
+          "width": 22,
+          "optional": true,
+          "path": "owner"
+        },
+        {
+          "title": "Status",
+          "width": 10,
+          "path": "status"
+        },
+        {
+          "title": "Matches",
+          "width": 8,
+          "right": true,
+          "optional": true,
+          "path": "match_count"
+        },
+        {
+          "title": "Updated",
+          "width": 13,
+          "path": "updated_at"
+        }
+      ],
+      "rows": []
+    },
+    "methods": {
+      "columns": [
+        {
+          "title": "Method",
+          "path": "id"
+        },
+        {
+          "title": "Kind",
+          "width": 12,
+          "path": "definition.entry.kind"
+        },
+        {
+          "title": "Evidence",
+          "width": 24,
+          "optional": true,
+          "path": "definition.entry.evidenceclass"
+        }
+      ],
+      "rows": [
+        {
+          "key": "gap-fade",
+          "cells": [
+            {
+              "text": "gap-fade",
+              "tone": "none"
+            },
+            {
+              "text": "signal",
+              "tone": "none"
+            },
+            {
+              "text": "backtest",
+              "tone": "none"
+            }
+          ]
+        },
+        {
+          "key": "insider-buy",
+          "cells": [
+            {
+              "text": "insider-buy",
+              "tone": "none"
+            },
+            {
+              "text": "filter",
+              "tone": "none"
+            },
+            {
+              "text": "forward",
+              "tone": "none"
+            }
+          ]
+        },
+        {
+          "key": "bare",
+          "cells": [
+            {
+              "text": "bare",
+              "tone": "none"
+            },
+            {
+              "text": "—",
+              "tone": "dim"
+            },
+            {
+              "text": "—",
+              "tone": "dim"
+            }
+          ]
+        },
+        {
+          "key": "gap-fade #2",
+          "cells": [
+            {
+              "text": "gap-fade",
+              "tone": "none"
+            },
+            {
+              "text": "signal",
+              "tone": "none"
+            },
+            {
+              "text": "—",
+              "tone": "dim"
+            }
+          ]
+        }
+      ]
+    },
+    "news cases": {
+      "columns": [
+        {
+          "title": "id"
+        },
+        {
+          "title": "state",
+          "width": 16
+        },
+        {
+          "title": "symbol",
+          "width": 18,
+          "optional": true
+        },
+        {
+          "title": "headline",
+          "width": 18,
+          "optional": true
+        },
+        {
+          "title": "updated at",
+          "width": 13,
+          "optional": true
+        }
+      ],
+      "rows": [
+        {
+          "key": "news-3",
+          "cells": [
+            {
+              "text": "news-3",
+              "tone": "none"
+            },
+            {
+              "text": "failed",
+              "tone": "bad"
+            },
+            {
+              "text": "INTC",
+              "tone": "none"
+            },
+            {
+              "text": "A third",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797085800
+            }
+          ]
+        },
+        {
+          "key": "news-2",
+          "cells": [
+            {
+              "text": "news-2",
+              "tone": "none"
+            },
+            {
+              "text": "resolved",
+              "tone": "good"
+            },
+            {
+              "text": "AMD",
+              "tone": "none"
+            },
+            {
+              "text": "Another",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796999400
+            }
+          ]
+        },
+        {
+          "key": "news-1",
+          "cells": [
+            {
+              "text": "news-1",
+              "tone": "none"
+            },
+            {
+              "text": "open",
+              "tone": "warn"
+            },
+            {
+              "text": "NVDA",
+              "tone": "none"
+            },
+            {
+              "text": "A short headline",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796913000
+            }
+          ]
+        }
+      ]
+    },
+    "news cases, none": {
+      "columns": [
+        {
+          "title": "Record"
+        }
+      ],
+      "rows": []
+    },
+    "questions": {
+      "columns": [
+        {
+          "title": "id"
+        },
+        {
+          "title": "status",
+          "width": 16
+        },
+        {
+          "title": "question",
+          "width": 18,
+          "optional": true
+        },
+        {
+          "title": "created at",
+          "width": 13,
+          "optional": true
+        }
+      ],
+      "rows": [
+        {
+          "key": "q-3",
+          "cells": [
+            {
+              "text": "q-3",
+              "tone": "none"
+            },
+            {
+              "text": "open",
+              "tone": "warn"
+            },
+            {
+              "text": "Is volume enough?",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796979600
+            }
+          ]
+        },
+        {
+          "key": "q-2",
+          "cells": [
+            {
+              "text": "q-2",
+              "tone": "none"
+            },
+            {
+              "text": "answered",
+              "tone": "none"
+            },
+            {
+              "text": "Do filings lead price?",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796893200
+            }
+          ]
+        },
+        {
+          "key": "q-1",
+          "cells": [
+            {
+              "text": "q-1",
+              "tone": "none"
+            },
+            {
+              "text": "open",
+              "tone": "warn"
+            },
+            {
+              "text": "Does the gap close?",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796806800
+            }
+          ]
+        }
+      ]
+    },
+    "questions, one record": {
+      "columns": [
+        {
+          "title": "id"
+        },
+        {
+          "title": "status",
+          "width": 16
+        }
+      ],
+      "rows": [
+        {
+          "key": "q-1",
+          "cells": [
+            {
+              "text": "q-1",
+              "tone": "none"
+            },
+            {
+              "text": "open",
+              "tone": "warn"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "trials": {
+    "empty": "No strategy trial is registered.",
+    "columns": [
+      {
+        "title": "Strategy family"
+      },
+      {
+        "title": "Trials",
+        "width": 8,
+        "right": true
+      },
+      {
+        "title": "Latest",
+        "width": 13
+      }
+    ],
+    "rows": [
+      {
+        "key": "gap-fade",
+        "cells": [
+          {
+            "text": "gap-fade",
+            "tone": "none"
+          },
+          {
+            "text": "3",
+            "tone": "none",
+            "num": 3
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797085800
+          }
+        ]
+      },
+      {
+        "key": "insider-buy",
+        "cells": [
+          {
+            "text": "insider-buy",
+            "tone": "none"
+          },
+          {
+            "text": "12",
+            "tone": "none",
+            "num": 12
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796893200
+          }
+        ]
+      },
+      {
+        "key": "family\twith  odd​ text",
+        "cells": [
+          {
+            "text": "family with odd text",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": -62135596800
+          }
+        ]
+      }
+    ]
+  },
+  "trials_empty": "No strategy trial is registered."
+}

@@ -243,10 +243,13 @@ on the opened row, the one the page shows, or on the row under the cursor when
 no row is open; with neither it says "Open a row first." Every action can also be reached by
 touch: the **Actions** menu above the table lists the section's actions that
 need no row, and the menu at the end of each row, and beside **Close** on an
-opened row, lists all of them for that row. Each menu item shows its key. The
-Stocks tab's Stocks, Portfolio's Holdings and Orders, System › Data and a
-stock's page have `w` (see Stocks › Stocks); no other section has an action
-yet.
+opened row, lists all of them for that row. Each menu item shows its key. The menu
+at the end of each row appears only on a section that has an action on a row. An
+action that needs more than a row may open a box that asks for one line of text,
+as `o` does in Records; a line it refuses stays in the box, with the reason. The
+actions built so far are `w` and `t` on the stock sections and a stock's page
+(see Stocks › Stocks and The stock key `t`), and the keys that open pages in
+Records and Research › Investigations (see below).
 
 **Confirmation.** An action that changes something asks first, in a dialog
 with its question, its warning and the exact terms it will send, such as the
@@ -383,12 +386,15 @@ service with no market view (it says to start the service with
 `paper-account-credentials-file` and `paper-account-id`).
 
 The page has `w`, which watches or unwatches the stock (see Stocks › Stocks),
-and an **Actions** menu for touch. Opening the page lists the stock in
-Stocks › Stocks for the tab's session, as the terminal app's `openStock` does.
+and `t` (see The stock key `t`), with an **Actions** menu for touch. Opening the
+page lists the stock in Stocks › Stocks for the tab's session, as the terminal
+app's `openStock` does.
+
+A link at the foot, "Theories tried on SYMBOL", opens Records › Opened on
+`/v1/theory-records/stocks/<SYMBOL>`, as the key `t` does.
 
 Not on the page yet: what you hold, investigations and posts by followed
-accounts, which come from other routes, and the investigate and
-theories-tried actions.
+accounts, which come from other routes, and the investigate action.
 
 `web/src/stock/measures.ts` copies `measureStock` and `stockFacts`, with the Go
 TA-Lib port's RSI (a flat series reads 50) and ATR. `TestWebStockFixture` writes service answers and Go's
@@ -431,14 +437,17 @@ px). Rows keep the order the service sends. The market's state is worked out
 when the account was read, in the browser's zone. Without a paper account the
 section says "The service was started without an Alpaca paper account." If
 Alpaca refuses the read, the section says "Mantik HTTP 502: ..." with Alpaca's
-reason and offers **Try again**.
+reason and offers **Try again**. Add to watchlist and Investigate (`w`, `i`) are
+not in the web app yet; the key `t` is described under
+[The stock key `t`](#the-stock-key-t).
 
 ### Portfolio › Orders
 
 The account's recent orders, newest first: Sent, Order, Stock, Shares, Filled,
 At and Status. A status is green when filled, red when rejected and uncoloured
 for the rest (for example `canceled`). An order with no single stock reads
-"several". Without a paper account it says so, as Holdings does.
+"several". Without a paper account it says so, as Holdings does. The key `t`
+works on an order that has one stock.
 
 ### Portfolio › Paper book
 
@@ -603,6 +612,66 @@ the list, so a list of 200 stays small. A link above the note opens the stock's
 page (`stockLink`). A note is advisory research; the page does not present it
 as evidence.
 
+Key `o` ("open the stock") opens the stock page of the opened or selected note,
+as the link does. With no row it says "Open a row first." The terminal app's
+`n` is not bound yet.
+
+### Research › Theories
+
+The terminal app's Research › Theories, refreshed every minute: one row for
+each theory an investigation proposed, newest first. The columns are Proposed,
+From (the stock investigated), Status (`kept` or `dropped`), Stage, Theory
+(its name and cadence, or why it was dropped), Trades (hidden below 768 px)
+and Why (hidden below 768 px). The text above the table says how many
+theories were kept and what happens to them. A lead passed a filter and
+nothing more, and none of this can place an order.
+
+The page reads `GET /v1/theories`, then `GET /v1/theory-checks` and `GET
+/v1/theory-records` for the Stage. As in the terminal app, the checks and the
+records are extra: when one cannot be read, the sets still show, and the Stage
+falls back to the history check, or to `waiting` for a kept theory. The Stage
+is one of these:
+
+| Stage | Meaning |
+|---|---|
+| `waiting` | Kept, with no history check yet. |
+| `lead 0.97` | The history check kept it as a lead; the number is its score. |
+| `dropped: <why>` | The history check dropped it. |
+| `failed (n of 3)` | The latest check attempt failed; three failures leave no verdict. |
+| `—` | Dropped when it was proposed. |
+| `repeat of SET/N` | The same rule on the same stocks as an earlier theory. |
+| `no verdict: every check failed`, `no verdict: its data` | No verdict on the rule: all three attempts failed, or the check dropped it for its data. |
+| `in forward trial`, `trial passed`, `trial failed` | Where its forward paper trial stands. |
+| `trial ended by an outage` | An outage ended the trial; it is no verdict. |
+
+A row opens to the terminal app's detail: the reason, the labelled facts (status,
+stocks, who proposed it, kind, cadence, warm-up, strategy), SPEC, EVIDENCE
+CITED, HISTORY CHECK (with RUNS, BASE RUN BY YEAR and SCORES for a checked
+theory) and RECORD (stage, why, the theory it repeats, its rule, forward trial
+and outcome). The stocks it trades link to their pages. The evidence is read
+from `GET /v1/theories/{id}` when the row opens; the history check and the
+record come from the lists, so they show even when that read fails. The
+terminal app also reads the theory's own check when a row opens, so a check
+older than the latest 100 shows there and reads `waiting` here. A note under
+the history check says that a lead passed a filter on history and nothing
+more; a note under the record says that a pass is forward evidence on paper,
+not proof that the rule makes money. The spec is shown as fields, not as JSON.
+Starting an investigation is not part of this page.
+
+### Research › Theory outcomes
+
+The terminal app's Research › Theory outcomes, from `GET /v1/theory-outcomes`
+and refreshed every minute: how kept theories fared. The first row is all kept
+theories, then there is one row for each kind, signal and cadence. The
+columns are By, Value, Tried, Waiting, No verdict (hidden below 768 px),
+Dropped, Leads, In trial, Passed, Failed and Aborted (hidden below 768 px).
+The text above the table says how many investigations were read, how many
+theories were proposed, kept, not kept and dropped as repeats, that older
+investigations are left out when the service says so, and that a pass is
+forward evidence on paper, not proof that a rule makes money. A row opens to
+its counts and what each word means. As in the terminal app, the counts sort
+as text.
+
 ### Research › Daily briefs
 
 The terminal app's Research › Daily briefs, from `GET /api/briefs`, refreshed
@@ -611,6 +680,48 @@ percent) and Paper book, newest day first. A row opens to the brief: its paper
 book, equity, return, cash, deposits, strategies and when it was written, then
 "Full record", every field of the brief. The brief is read from
 `GET /api/briefs/{name}` when the row opens.
+
+### Research › Cases, News cases, Questions, Methods
+
+The terminal app's four lists of research records, each read from the service
+every minute and shown with `recordPane`, the same code as Records › Opened.
+A row opens to the whole record in the field viewer. The lists are in
+`web/src/sections/research-records.ts`, copied from `internal/cli`'s
+`researchCases`, `researchNewsCases`, `researchQuestions` and `researchMethods`;
+`TestWebResearchRecordsFixture` keeps the two the same.
+
+| Section | Route and field | Order | Columns |
+|---|---|---|---|
+| Cases | `GET /v1/cases`, `routing` | newest first | Case (`id`), Started by (`owner`; hidden on a phone), Status, Matches (`match_count`, right-aligned; hidden on a phone), Updated |
+| News cases | `GET /v1/news-cases`, `cases` | newest first | guessed from the first record |
+| Questions | `GET /v1/hypotheses`, `questions` | newest first | guessed from the first record |
+| Methods | `GET /v1/library`, `methods` | the service's order | Method (`id`), Kind (`definition.entry.kind`), Evidence (`definition.entry.evidenceclass`; hidden on a phone) |
+
+"Newest first" reverses the order the service sends.
+Guessed columns are the ones [Records › Opened](#records--opened) describes.
+An empty list says "No research case is open.", "No news case is retained.",
+"No research question is retained." or "The service has no methods."
+
+### Research › Trials
+
+The terminal app's Research › Trials, from `GET /v1/trading-records` (the route
+Windows and Tests read), every minute: one row for each strategy family, in the
+service's order, with Strategy family, Trials (how many trials were registered,
+right-aligned) and Latest (when the last started). A row opens to the family's
+record and says that every trial counts against the family, so more tries need
+stronger evidence to pass. Empty, it says "No strategy trial is registered."
+`web/src/sections/trials.ts` copies `trialsPane`.
+
+### The stock key `t`
+
+`t` ("theories tried") opens Records › Opened on
+`/v1/theory-records/stocks/<SYMBOL>` for the stock of the opened row, or of the
+row under the cursor. The path is in the URL, so Back returns to the section.
+It works on Stocks › Stocks, Portfolio › Holdings and Orders, System › Data and
+a stock's page. A row that is not a stock, such as `BTC/USD`, says "This row is
+not a stock." The list is in `web/src/actions/stock.ts`; a stock row carries
+its symbol in `row.detail.stock`, or links to the stock's page. The stock key
+`i` is not built yet.
 
 ### System › Health
 
@@ -657,8 +768,9 @@ The same table as the terminal app's System › Data, from `GET
 interest-rate series (`Cash rate DTB3: 3.6% on 2026-12-10 (1.3K days)`). The
 table lists each stock with retained daily prices: Stock, Days, From and To.
 The stock is a link to its page, `/stocks/<SYMBOL>`, and pressing anywhere on
-the row follows it. Rows do not open details. Add to watchlist, Investigate and
-Test (`i`, `w`, `t`) are not in the web app yet.
+the row follows it. Rows do not open details. `t` opens the theories tried on
+the row's stock ([The stock key `t`](#the-stock-key-t)); Add to watchlist and
+Investigate (`w`, `i`) are not in the web app yet.
 
 ### System › Activity
 
@@ -685,8 +797,9 @@ service publishes, in the reader's words, with its service path. It comes from
 `internal/recordlists` that the terminal app also reads, so the two cannot
 differ. Both read it once an hour. Pressing a row, or Enter on the row under
 the cursor, opens that catalogue under Opened, as Enter does in the terminal
-app, and Back returns to the list. The terminal app's `o` key is not bound in
-the web app yet.
+app, and Back returns to the list. Keys: `enter` ("open the list") opens the
+selected row's catalogue, the same as pressing it, and `o` ("open a path") is
+described under Opened.
 
 ### Records › Opened
 
@@ -708,6 +821,10 @@ and clears the filter, the sort and the opened row.
   are hidden below 768 px. Rows keep the service's order. A repeated first cell
   gets `#2`, `#3` and so on, and a few words (ready, failed, open, none) have a
   tone. When the first cell is empty, the row's position names the row.
+- Key `o` ("open a path") asks for a path in a box and opens it here, from
+  this page or from All records. As in the terminal app, a path without the
+  leading slash gets one. A path outside `/v1/` is refused in the box before any
+  request, by the same check as above.
 - The rest of the answer is one more row, "everything else in this answer".
 - Any row opens in the field viewer, the same layout as System › Health.
 - An answer with no list of two or more records opens as a page: the whole
@@ -827,6 +944,12 @@ Three files keep the web app in step with the terminal app:
   wrapping, and a brief's facts. The web tests expect the same text, so
   `web/src/sections/note.ts` cannot drift from `stockNoteLines`. Rewrite them
   with `UPDATE_WEB_FIXTURES=1 go test -run TestWebNotesFixture ./internal/cli`.
+  `TestWebTheoriesFixture` writes the theory sets, checks, records and
+  outcomes the Theories sections read, and what `theoriesPane` and
+  `theoryOutcomesPane` make of them (`theories.json`, `theories-rows.json`):
+  the rows, the text above the table and, for each theory, the words of its
+  detail. `web/src/sections/theories.test.ts` expects the same from
+  `theories.ts`.
 
 A table section is a `TableSection` (`web/src/sections/TableSection.tsx`) with
 a service path (or a local `/api/` route) and a function that turns the answer into a `Pane`
@@ -835,7 +958,9 @@ number to sort by, and each row's details. It mirrors the terminal app's
 `tuiPane`, so a section is ported by rewriting its Go loader in TypeScript. A
 row's details are parts (a record, labelled facts or lines of text). A row can
 also name a route to read when it opens (`Detail.read`), for a record too big
-to send with every refresh; Investigations and Daily briefs do.
+to send with every refresh; Investigations, Daily briefs and Theories do.
+`Detail.after` holds parts that follow what that read gives, as Theories puts
+the history check and the record after the evidence.
 
 ## Local routes
 

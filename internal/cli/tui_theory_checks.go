@@ -79,14 +79,27 @@ func periodLine(name string, p theory.Period) string {
 	return text
 }
 
-// theoryCheckLines draws a theory's latest history check.
-func theoryCheckLines(t theory.Theory, c *theory.Check, width int) []string {
-	out := []string{"", "HISTORY CHECK"}
+// theoryCheckText is what a theory's HISTORY CHECK says, before it is laid
+// out. A theory with no check to show has only a Note.
+type theoryCheckText struct {
+	Note    string      `json:"note,omitempty"`
+	Facts   [][2]string `json:"facts,omitempty"`
+	Results bool        `json:"results"`
+	Runs    []string    `json:"runs,omitempty"`
+	Years   []string    `json:"years,omitempty"`
+	Scores  []string    `json:"scores,omitempty"`
+}
+
+// theoryCheckNote ends the history check of a theory that was checked.
+const theoryCheckNote = "A lead passed a filter on history and nothing more. The check is not evidence and cannot place an order, size a position or start a trial."
+
+// theoryCheckParts words a theory's latest history check.
+func theoryCheckParts(t theory.Theory, c *theory.Check) theoryCheckText {
 	switch {
 	case t.Status == theory.Dropped:
-		return append(out, wrapText("Not checked: the theory was dropped before the check.", width)...)
+		return theoryCheckText{Note: "Not checked: the theory was dropped before the check."}
 	case c == nil:
-		return append(out, wrapText("Waiting. The service checks one kept theory at a time when it runs with --theory-check.", width)...)
+		return theoryCheckText{Note: "Waiting. The service checks one kept theory at a time when it runs with --theory-check."}
 	}
 	status := c.Status
 	if c.Score != nil {
@@ -111,26 +124,22 @@ func theoryCheckLines(t theory.Theory, c *theory.Check, width int) []string {
 	if len(in.Trials) > 0 {
 		facts = append(facts, [2]string{"Trials", strings.Join(in.Trials, ", ")})
 	}
-	out = append(out, factLines(facts, width)...)
+	out := theoryCheckText{Facts: facts}
 	if r := c.Results; r != nil {
-		out = append(out, "", "RUNS")
+		out.Results = true
 		for _, run := range append([]theory.Run{r.Base, r.Stress}, r.Neighbours...) {
 			if run.Role != "" {
-				out = append(out, wrapText(runLine(run), width)...)
+				out.Runs = append(out.Runs, runLine(run))
 			}
 		}
-		if len(r.Years) > 0 {
-			out = append(out, "", "BASE RUN BY YEAR")
-			for _, y := range r.Years {
-				out = append(out, fmt.Sprintf("%d  %s over %s", y.Year, returnText(y.NetReturn), sessionsText(y.Sessions)))
-			}
+		for _, y := range r.Years {
+			out.Years = append(out.Years, fmt.Sprintf("%d  %s over %s", y.Year, returnText(y.NetReturn), sessionsText(y.Sessions)))
 		}
-		out = append(out, "", "SCORES")
 		for _, p := range []struct {
 			name string
 			p    theory.Period
 		}{{"Whole window", r.Whole}, {"Before the cutoff", r.BeforeCutoff}, {"After the cutoff", r.AfterCutoff}} {
-			out = append(out, wrapText(periodLine(p.name, p.p), width)...)
+			out.Scores = append(out.Scores, periodLine(p.name, p.p))
 		}
 		d := r.Deflated
 		value := "unavailable"
@@ -141,7 +150,32 @@ func theoryCheckLines(t theory.Theory, c *theory.Check, width int) []string {
 		if d.Unavailable != "" {
 			text += " (" + d.Unavailable + ")"
 		}
-		out = append(out, wrapText(text, width)...)
+		out.Scores = append(out.Scores, text)
 	}
-	return append(append(out, ""), paragraph(toneDim, "A lead passed a filter on history and nothing more. The check is not evidence and cannot place an order, size a position or start a trial.", width)...)
+	return out
+}
+
+// theoryCheckLines draws a theory's latest history check.
+func theoryCheckLines(t theory.Theory, c *theory.Check, width int) []string {
+	out := []string{"", "HISTORY CHECK"}
+	p := theoryCheckParts(t, c)
+	if p.Note != "" {
+		return append(out, wrapText(p.Note, width)...)
+	}
+	out = append(out, factLines(p.Facts, width)...)
+	if p.Results {
+		out = append(out, "", "RUNS")
+		for _, line := range p.Runs {
+			out = append(out, wrapText(line, width)...)
+		}
+		if len(p.Years) > 0 {
+			out = append(out, "", "BASE RUN BY YEAR")
+			out = append(out, p.Years...)
+		}
+		out = append(out, "", "SCORES")
+		for _, line := range p.Scores {
+			out = append(out, wrapText(line, width)...)
+		}
+	}
+	return append(append(out, ""), paragraph(toneDim, theoryCheckNote, width)...)
 }

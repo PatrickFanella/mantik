@@ -25,31 +25,22 @@ import (
 // section as "tab/section", an action as "tab/section key". Remove an entry
 // when its section or action is added to web/src/sections.json.
 var webPending = []string{
-	"stocks/stocks i", "stocks/stocks t",
+	"stocks/stocks i",
 	"stocks/scan", "stocks/scan i", "stocks/scan w", "stocks/scan t",
 	"stocks/all", "stocks/all i", "stocks/all w", "stocks/all t",
-	"portfolio/account i", "portfolio/account t",
-	"portfolio/orders i", "portfolio/orders t",
+	"portfolio/account i",
+	"portfolio/orders i",
 	"portfolio/book p", "portfolio/book u", "portfolio/book x", "portfolio/book c", "portfolio/book d", "portfolio/book n",
 	"social/accounts b", "social/accounts e", "social/accounts a", "social/accounts p",
 	"social/posts i", "social/posts o",
 	"trading/collector", "trading/collector a", "trading/collector v",
-	"research/notes n", "research/notes o",
-	"research/theories",
-	"research/theory-outcomes",
-	"research/cases",
-	"research/news",
-	"research/questions",
-	"research/trials",
-	"research/methods",
+	"research/notes n",
 	"system/problems x",
 	"system/services a", "system/services t", "system/services x",
-	"system/data i", "system/data t",
+	"system/data i",
 	"runs/start", "runs/start enter",
 	"runs/jobs", "runs/jobs x",
 	"runs/commands", "runs/commands a",
-	"records/lists enter", "records/lists o",
-	"records/list o",
 }
 
 type webTab struct {

@@ -60,9 +60,9 @@ describe("Records", () => {
       renderAt("/records");
       expect(await screen.findByText("Research cases")).toBeTruthy();
       expect(requested()).toEqual(["/api/record-lists"]);
-      expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Records", "Service path"]);
+      expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Records", "Service path", "Actions"]); // the last is each row's menu
       const rows = screen.getAllByRole("row").slice(1);
-      expect(rows.map((r) => within(r).getAllByRole("cell").map((c) => c.textContent))).toEqual([
+      expect(rows.map((r) => within(r).getAllByRole("cell").slice(0, 2).map((c) => c.textContent))).toEqual([
         ["Research cases", "/v1/cases"],
         ["Recorded problems", "/v1/exceptions?limit=100"],
         ["Service status", "/v1/status"],

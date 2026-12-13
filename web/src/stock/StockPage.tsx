@@ -118,6 +118,11 @@ function StockBody({ view }: { view: StockView }) {
           <Dated lines={view.events} />
         </Block>
       )}
+      <p className="mt-4">
+        <Link to="/$tab/$section" params={{ tab: "records", section: "list" }} search={{ path: `/v1/theory-records/stocks/${view.symbol}` }} className="underline underline-offset-2">
+          Theories tried on {view.symbol}
+        </Link>
+      </p>
       {view.unavailable.map((text) => (
         <p key={text} role="status" className="mt-3 text-tone-warn">
           {text}
