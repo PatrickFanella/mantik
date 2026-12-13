@@ -60,7 +60,14 @@ func runWeb(ctx context.Context, args []string, out, errOut io.Writer) error {
 		return err
 	}
 	log := slog.New(slog.NewTextHandler(errOut, nil))
-	token := serviceToken(*base)
+	// Runs started from the browser get the service token as the terminal
+	// app's runs do: adoptInstallToken puts it in this process's environment,
+	// which every run inherits. Commands such as bluesky-watch, investigate and
+	// recover are refused by the service without it.
+	if err := adoptInstallToken(*base); err != nil {
+		return err
+	}
+	token := os.Getenv("MANTIK_API_TOKEN")
 	if token == "" {
 		log.Warn("no service token found; forwarding without one", "api_url", *base)
 	}
