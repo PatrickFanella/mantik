@@ -36,6 +36,9 @@ describe("jobsPane", () => {
     ]);
     expect(failed.detail?.log).toEqual({ heading: "Output", path: "/api/jobs/3", follow: true, empty: "It has printed nothing." });
     expect(runState(failed)).toBe("failed");
+    // Only a run that is running has a stream to follow.
+    const running = jobsPane(list, now).rows[0];
+    expect(running.detail?.log).toEqual({ heading: "Output", path: `/api/jobs/${running.key}`, stream: `/api/jobs/${running.key}/events`, follow: true, empty: "It has printed nothing." });
     expect(runState(jobsPane(list, now).rows[0])).toBe("running");
     expect(runState(undefined)).toBeUndefined();
   });

@@ -8,6 +8,7 @@ import { stopJob } from "@/jobs/api";
 import { askCommand } from "@/jobs/command";
 import { findSection } from "@/layout/tabs";
 import { stockLink } from "@/lib/stock";
+import { collectorUnit, collectorWarning } from "@/sections/collector";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
 import { stockActions } from "./stock";
@@ -58,6 +59,27 @@ export const sectionActions: Record<string, Action[]> = {
       run: ({ row, go }) => {
         const symbol = row?.detail?.stock;
         if (symbol) go(stockLink(symbol).params);
+      },
+    },
+  ],
+  // collectorActions: the unit check is the server's. It refuses a unit that
+  // System › Services does not list, and its reason is shown.
+  "trading/collector": [
+    {
+      key: "a",
+      label: "run it now",
+      needsRow: false,
+      confirm: () => ({ title: `Start ${collectorUnit}?`, warning: collectorWarning }),
+      run: async (ctx) => {
+        await ctx.startJob({ kind: "systemctl", verb: "start", unit: collectorUnit, title: `Start ${collectorUnit}` }, { reload: [["/api/collector"], ["/api/home"]] });
+      },
+    },
+    {
+      key: "v",
+      label: "its log",
+      needsRow: false,
+      run: async (ctx) => {
+        await ctx.startJob({ kind: "journalctl", unit: collectorUnit, title: "Collector log" });
       },
     },
   ],

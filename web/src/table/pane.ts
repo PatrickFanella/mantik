@@ -67,10 +67,12 @@ export interface Detail {
    * after parts that are read when it opens. */
   after?: Part[];
   /** log is read when the row is opened: path answers {"lines": string[]}.
-   * With follow it is read again every second while the answer's state is
-   * "running", as Runs › Output follows a run. empty is said when it has no
-   * lines. */
-  log?: { heading: string; path: string; follow?: boolean; empty?: string };
+   * With stream, a server-sent event route (see web/src/jobs/stream.ts), the
+   * lines are followed over it instead, until it ends or drops, and then read
+   * once from path; Runs › Output gives a stream only while the run runs.
+   * With follow the log stays scrolled to its newest line. empty is said when
+   * it has no lines. */
+  log?: { heading: string; path: string; stream?: string; follow?: boolean; empty?: string };
 }
 
 /** lazy describes a record to read when its row opens. */

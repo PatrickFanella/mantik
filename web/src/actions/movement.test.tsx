@@ -78,10 +78,10 @@ describe("movement keys", () => {
   });
 
   it("opens a tab by its number, and keeps the open tab on its section", async () => {
-    const router = renderAt("/trading/collector");
+    const router = renderAt("/runs/start");
     await screen.findByText(/is not in the web app yet/);
-    expect(press("5")).toBe(false); // Trading is the fifth tab
-    expect(router.state.location.pathname).toBe("/trading/collector");
+    expect(press("8")).toBe(false); // Runs is the eighth tab
+    expect(router.state.location.pathname).toBe("/runs/start");
     press("6");
     await waitFor(() => expect(router.state.location.pathname).toBe("/research/notes"));
     press("9");
