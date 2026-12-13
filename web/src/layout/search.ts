@@ -2,6 +2,8 @@
 // Search values are plain strings, not the router's default JSON.
 
 export interface TableView {
+  /** path is the service path Records › Opened shows. */
+  path?: string;
   /** q filters rows: every word must appear in the row. */
   q?: string;
   /** sort is a column id; without it rows keep the order the section gives them. */
@@ -17,9 +19,11 @@ const text = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined)
 /** tableView reads a view from parsed search values, in a fixed key order. */
 export function tableView(raw: Record<string, unknown>): TableView {
   const view: TableView = {};
+  const path = text(raw.path);
   const q = text(raw.q);
   const sort = text(raw.sort);
   const row = text(raw.row);
+  if (path) view.path = path;
   if (q) view.q = q;
   if (sort) {
     view.sort = sort;

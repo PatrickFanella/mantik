@@ -1,0 +1,985 @@
+{
+  "a list only": {
+    "kind": "page"
+  },
+  "an object": {
+    "kind": "page"
+  },
+  "chosen columns, every kind of value": {
+    "kind": "table",
+    "columns": [
+      {
+        "title": "Count",
+        "path": "count"
+      },
+      {
+        "title": "Ratio",
+        "path": "ratio"
+      },
+      {
+        "title": "Large",
+        "path": "large"
+      },
+      {
+        "title": "Flag",
+        "path": "ok"
+      },
+      {
+        "title": "Tags",
+        "path": "tags"
+      },
+      {
+        "title": "Runs",
+        "path": "runs"
+      },
+      {
+        "title": "Nested",
+        "path": "nested"
+      },
+      {
+        "title": "Empty",
+        "path": "empty_object"
+      },
+      {
+        "title": "Missing",
+        "path": "missing"
+      },
+      {
+        "title": "Hash",
+        "path": "hash"
+      },
+      {
+        "title": "Word",
+        "path": "word"
+      }
+    ],
+    "rows": [
+      {
+        "key": "42",
+        "cells": [
+          {
+            "text": "42",
+            "tone": "none",
+            "num": 42
+          },
+          {
+            "text": "0.25",
+            "tone": "none",
+            "num": 0.25
+          },
+          {
+            "text": "1e+21",
+            "tone": "none",
+            "num": 1e+21
+          },
+          {
+            "text": "yes",
+            "tone": "none"
+          },
+          {
+            "text": "a, b",
+            "tone": "none"
+          },
+          {
+            "text": "3",
+            "tone": "none"
+          },
+          {
+            "text": "…",
+            "tone": "none"
+          },
+          {
+            "text": "none",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "0123456789ab…",
+            "tone": "none"
+          },
+          {
+            "text": "Ready",
+            "tone": "good"
+          }
+        ]
+      },
+      {
+        "key": "-3.5",
+        "cells": [
+          {
+            "text": "-3.5",
+            "tone": "none",
+            "num": -3.5
+          },
+          {
+            "text": "0",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "1e-7",
+            "tone": "none",
+            "num": 1e-7
+          },
+          {
+            "text": "no",
+            "tone": "none"
+          },
+          {
+            "text": "none",
+            "tone": "dim"
+          },
+          {
+            "text": "none",
+            "tone": "dim"
+          },
+          {
+            "text": "none",
+            "tone": "dim"
+          },
+          {
+            "text": "none",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "xyz",
+            "tone": "none"
+          },
+          {
+            "text": "FAILED",
+            "tone": "bad"
+          }
+        ]
+      },
+      {
+        "key": "n/a",
+        "cells": [
+          {
+            "text": "n/a",
+            "tone": "none"
+          },
+          {
+            "text": "12345678",
+            "tone": "none",
+            "num": 12345678
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "yes",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none"
+          },
+          {
+            "text": "1, 2",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "not_configured",
+            "tone": "dim"
+          }
+        ]
+      }
+    ]
+  },
+  "chosen columns, newest first": {
+    "kind": "table",
+    "columns": [
+      {
+        "title": "Record",
+        "width": 12,
+        "path": "record"
+      },
+      {
+        "title": "ID",
+        "path": "id|decision_id|outcome_id|command.id"
+      },
+      {
+        "title": "Action",
+        "width": 14,
+        "optional": true,
+        "path": "action|status|outcome|command.action"
+      },
+      {
+        "title": "When",
+        "width": 13,
+        "path": "at|finalized_at|recorded_at|created_at|decided_at"
+      }
+    ],
+    "rows": [
+      {
+        "key": "decision #3",
+        "cells": [
+          {
+            "text": "decision",
+            "tone": "none"
+          },
+          {
+            "text": "d-4",
+            "tone": "none"
+          },
+          {
+            "text": "failed",
+            "tone": "bad"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          }
+        ]
+      },
+      {
+        "key": "decision #2",
+        "cells": [
+          {
+            "text": "decision",
+            "tone": "none"
+          },
+          {
+            "text": "c-3",
+            "tone": "none"
+          },
+          {
+            "text": "exit",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797085800
+          }
+        ]
+      },
+      {
+        "key": "outcome",
+        "cells": [
+          {
+            "text": "outcome",
+            "tone": "none"
+          },
+          {
+            "text": "o-2",
+            "tone": "none"
+          },
+          {
+            "text": "passed",
+            "tone": "good"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796999400
+          }
+        ]
+      },
+      {
+        "key": "decision",
+        "cells": [
+          {
+            "text": "decision",
+            "tone": "none"
+          },
+          {
+            "text": "d-1",
+            "tone": "none"
+          },
+          {
+            "text": "enter",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796913000
+          }
+        ]
+      }
+    ]
+  },
+  "chosen columns, time first": {
+    "kind": "table",
+    "columns": [
+      {
+        "title": "When",
+        "width": 13,
+        "path": "at"
+      },
+      {
+        "title": "Name",
+        "path": "name"
+      }
+    ],
+    "rows": [
+      {
+        "key": "0",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796119200
+          },
+          {
+            "text": "one",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "1",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796205600
+          },
+          {
+            "text": "two",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "decisions": {
+    "kind": "table",
+    "list": "records",
+    "guessed": [
+      {
+        "title": "id",
+        "path": "id"
+      },
+      {
+        "title": "action",
+        "width": 16,
+        "path": "action"
+      },
+      {
+        "title": "status",
+        "width": 18,
+        "optional": true,
+        "path": "status"
+      },
+      {
+        "title": "symbol",
+        "width": 18,
+        "optional": true,
+        "path": "symbol"
+      },
+      {
+        "title": "at",
+        "width": 13,
+        "optional": true,
+        "path": "at"
+      }
+    ],
+    "rows": [
+      {
+        "key": "decision-1",
+        "cells": [
+          {
+            "text": "decision-1",
+            "tone": "none"
+          },
+          {
+            "text": "enter",
+            "tone": "none"
+          },
+          {
+            "text": "finalized",
+            "tone": "none"
+          },
+          {
+            "text": "SPY",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796913000
+          }
+        ]
+      },
+      {
+        "key": "decision-2",
+        "cells": [
+          {
+            "text": "decision-2",
+            "tone": "none"
+          },
+          {
+            "text": "hold",
+            "tone": "none"
+          },
+          {
+            "text": "finalized",
+            "tone": "none"
+          },
+          {
+            "text": "QQQ",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796999400
+          }
+        ]
+      },
+      {
+        "key": "decision-3",
+        "cells": [
+          {
+            "text": "decision-3",
+            "tone": "none"
+          },
+          {
+            "text": "exit",
+            "tone": "none"
+          },
+          {
+            "text": "failed",
+            "tone": "bad"
+          },
+          {
+            "text": "IWM",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797085800
+          }
+        ]
+      },
+      {
+        "key": "everything else",
+        "cells": [
+          {
+            "text": "everything else in this answer",
+            "tone": "dim"
+          }
+        ]
+      }
+    ]
+  },
+  "duplicate keys": {
+    "kind": "table",
+    "list": "records",
+    "guessed": [
+      {
+        "title": "id",
+        "path": "id"
+      },
+      {
+        "title": "status",
+        "width": 16,
+        "path": "status"
+      }
+    ],
+    "rows": [
+      {
+        "key": "same",
+        "cells": [
+          {
+            "text": "same",
+            "tone": "none"
+          },
+          {
+            "text": "a",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "same #2",
+        "cells": [
+          {
+            "text": "same",
+            "tone": "none"
+          },
+          {
+            "text": "b",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "same #3",
+        "cells": [
+          {
+            "text": "same",
+            "tone": "none"
+          },
+          {
+            "text": "c",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "other",
+        "cells": [
+          {
+            "text": "other",
+            "tone": "none"
+          },
+          {
+            "text": "d",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "4",
+        "cells": [
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "e",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "first record decides": {
+    "kind": "table",
+    "list": "records",
+    "guessed": [
+      {
+        "title": "id",
+        "path": "id"
+      }
+    ],
+    "rows": [
+      {
+        "key": "a",
+        "cells": [
+          {
+            "text": "a",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "b",
+        "cells": [
+          {
+            "text": "b",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "2",
+        "cells": [
+          {
+            "text": "—",
+            "tone": "dim"
+          }
+        ]
+      }
+    ]
+  },
+  "leaf kinds": {
+    "kind": "table",
+    "list": "items",
+    "guessed": [
+      {
+        "title": "id",
+        "path": "id"
+      },
+      {
+        "title": "state",
+        "width": 16,
+        "path": "state"
+      },
+      {
+        "title": "inner",
+        "width": 18,
+        "optional": true,
+        "path": "nested.inner"
+      },
+      {
+        "title": "free text",
+        "width": 18,
+        "optional": true,
+        "path": "free text"
+      },
+      {
+        "title": "when",
+        "width": 13,
+        "optional": true,
+        "path": "when"
+      }
+    ],
+    "rows": [
+      {
+        "key": "x-1",
+        "cells": [
+          {
+            "text": "x-1",
+            "tone": "none"
+          },
+          {
+            "text": "ready",
+            "tone": "good"
+          },
+          {
+            "text": "text",
+            "tone": "none"
+          },
+          {
+            "text": "spaces and tabs",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797108240
+          }
+        ]
+      },
+      {
+        "key": "x-2",
+        "cells": [
+          {
+            "text": "x-2",
+            "tone": "none"
+          },
+          {
+            "text": "failed",
+            "tone": "bad"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": -62135596800
+          }
+        ]
+      },
+      {
+        "key": "x-3",
+        "cells": [
+          {
+            "text": "x-3",
+            "tone": "none"
+          },
+          {
+            "text": "Open",
+            "tone": "warn"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797101040
+          }
+        ]
+      },
+      {
+        "key": "x-4",
+        "cells": [
+          {
+            "text": "x-4",
+            "tone": "none"
+          },
+          {
+            "text": "none",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          }
+        ]
+      },
+      {
+        "key": "x-5",
+        "cells": [
+          {
+            "text": "x-5",
+            "tone": "none"
+          },
+          {
+            "text": "pending",
+            "tone": "warn"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "2026-12-12",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "no columns to guess": {
+    "kind": "table",
+    "list": "records",
+    "rows": [
+      {
+        "key": "0",
+        "cells": [
+          {
+            "text": "…",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "1",
+        "cells": [
+          {
+            "text": "…",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "no id": {
+    "kind": "table",
+    "list": "routing",
+    "guessed": [
+      {
+        "title": "case id",
+        "path": "case_id"
+      },
+      {
+        "title": "kind",
+        "width": 16,
+        "path": "kind"
+      },
+      {
+        "title": "state",
+        "width": 18,
+        "optional": true,
+        "path": "state"
+      },
+      {
+        "title": "title",
+        "width": 18,
+        "optional": true,
+        "path": "title"
+      },
+      {
+        "title": "opened at",
+        "width": 13,
+        "optional": true,
+        "path": "opened_at"
+      }
+    ],
+    "rows": [
+      {
+        "key": "case-a",
+        "cells": [
+          {
+            "text": "case-a",
+            "tone": "none"
+          },
+          {
+            "text": "news",
+            "tone": "none"
+          },
+          {
+            "text": "open",
+            "tone": "warn"
+          },
+          {
+            "text": "A short title",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796083200
+          }
+        ]
+      },
+      {
+        "key": "case-b",
+        "cells": [
+          {
+            "text": "case-b",
+            "tone": "none"
+          },
+          {
+            "text": "filing",
+            "tone": "none"
+          },
+          {
+            "text": "resolved",
+            "tone": "good"
+          },
+          {
+            "text": "Another",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796169600
+          }
+        ]
+      }
+    ]
+  },
+  "nothing to guess": {
+    "kind": "page"
+  },
+  "one record": {
+    "kind": "page"
+  },
+  "plain text": {
+    "kind": "table",
+    "list": "records",
+    "guessed": [
+      {
+        "title": "id",
+        "path": "id"
+      },
+      {
+        "title": "title",
+        "width": 18,
+        "path": "title"
+      }
+    ],
+    "rows": [
+      {
+        "key": "p-1",
+        "cells": [
+          {
+            "text": "p-1",
+            "tone": "none"
+          },
+          {
+            "text": "line one line two end",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "p-2",
+        "cells": [
+          {
+            "text": "p-2",
+            "tone": "none"
+          },
+          {
+            "text": "padded words",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "two lists": {
+    "kind": "table",
+    "list": "big",
+    "guessed": [
+      {
+        "title": "id",
+        "path": "id"
+      }
+    ],
+    "rows": [
+      {
+        "key": "b1",
+        "cells": [
+          {
+            "text": "b1",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "b2",
+        "cells": [
+          {
+            "text": "b2",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "b3",
+        "cells": [
+          {
+            "text": "b3",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "everything else",
+        "cells": [
+          {
+            "text": "everything else in this answer",
+            "tone": "dim"
+          }
+        ]
+      }
+    ]
+  }
+}

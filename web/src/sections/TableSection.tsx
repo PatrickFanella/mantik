@@ -18,10 +18,27 @@ interface TableSectionProps<T> extends SectionProps {
   path: string;
   /** toPane turns the answer into the table; readAt is when it was read. */
   toPane: (data: T, readAt: Date) => Pane;
+  /** onOpen replaces opening the row's details, for a section whose rows go elsewhere. */
+  onOpen?: (key: string) => void;
 }
 
-export function TableSection<T>({ path, toPane, everySeconds, view, setView }: TableSectionProps<T>) {
-  const query = useServiceRead<T>(path, everySeconds);
+/** Read is what a table needs to know of a read: a TanStack query result fits. */
+export interface Read<T> {
+  data: T | undefined;
+  error: Error | null;
+  dataUpdatedAt: number;
+  refetch: () => unknown;
+}
+
+/** TableSection reads one service path. */
+export function TableSection<T>({ path, ...props }: TableSectionProps<T>) {
+  const query = useServiceRead<T>(path, props.everySeconds);
+  return <ReadTable query={query} {...props} />;
+}
+
+/** ReadTable shows a read as a table. A section that reads several routes
+ * combines them into one Read and uses this. */
+export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setView }: Omit<TableSectionProps<T>, "path"> & { query: Read<T> }) {
   const pane = useMemo(() => (query.data === undefined ? undefined : toPane(query.data, new Date(query.dataUpdatedAt))), [query.data, query.dataUpdatedAt, toPane]);
   const table = useDataTable(pane ?? noPane, view, setView);
   const rows = visibleRows(table);
@@ -45,7 +62,7 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
   } else {
     body = (
       <>
-        <DataTable table={table} pane={pane} opened={view.row} onOpen={(key) => setView({ row: key }, true)} />
+        <DataTable table={table} pane={pane} opened={view.row} onOpen={onOpen ?? ((key) => setView({ row: key }, true))} />
         {rows.length === 0 && (
           <div className="flex items-center gap-2 p-3 text-tone-dim">
             No row matches “{view.q}”.

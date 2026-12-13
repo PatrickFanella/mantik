@@ -61,8 +61,8 @@ var webPending = []string{
 	"runs/start", "runs/start enter",
 	"runs/jobs", "runs/jobs x",
 	"runs/commands", "runs/commands a",
-	"records/lists", "records/lists enter", "records/lists o",
-	"records/list", "records/list o",
+	"records/lists enter", "records/lists o",
+	"records/list o",
 }
 
 type webTab struct {
