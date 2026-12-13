@@ -1,0 +1,1520 @@
+{
+  "archive": {
+    "receiver_id": "receiver-1",
+    "entries": [
+      {
+        "sequence": 1,
+        "previous_sha256": "",
+        "at": "2026-12-08T16:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": null,
+        "capture": {
+          "command": {
+            "id": "cap-watch-cy",
+            "receiver_id": "",
+            "watch_id": "watch-cy",
+            "policy_sha256": "",
+            "evidence_class": "",
+            "original": "",
+            "original_sha256": ""
+          },
+          "source": {
+            "schema": "",
+            "source": {
+              "provider": "bluesky",
+              "account_id": "did-cy",
+              "post_id": "at://did:plc:did-cy/app.bsky.feed.post/3kwatch-cy"
+            },
+            "revision": 0,
+            "kind": "post",
+            "occurred_at": "2026-12-08T16:44:00Z",
+            "observed_at": "2026-12-08T16:44:40Z",
+            "text": "An archived post about $SPY",
+            "symbols": [
+              "SPY"
+            ],
+            "repost_of": null
+          },
+          "retained_at": "0001-01-01T00:00:00Z",
+          "source_semantic_sha256": "",
+          "root": {
+            "provider": "",
+            "account_id": "",
+            "post_id": ""
+          },
+          "claim_group_sha256": "",
+          "source_accepted": false,
+          "source_duplicate": false,
+          "source_status": "",
+          "policy_status": "watch_matched",
+          "observation_delay_seconds": 0,
+          "availability_delay_seconds": 0,
+          "authority": "",
+          "provider_access_verified": false,
+          "instrument_mapping_verified": false,
+          "independent_evidence_credit": false,
+          "dispatch_available": false,
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+        "sequence": 2,
+        "previous_sha256": "",
+        "at": "2026-12-09T02:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": null,
+        "capture": {
+          "research_request": {
+            "schema": "",
+            "id": "req-watch-ann",
+            "receiver_id": "",
+            "watch_id": "",
+            "policy_sha256": "",
+            "capture_id": "",
+            "original_sha256": "",
+            "source_semantic_sha256": "",
+            "claim_group_sha256": "",
+            "source": {
+              "provider": "",
+              "account_id": "",
+              "post_id": ""
+            },
+            "root": {
+              "provider": "",
+              "account_id": "",
+              "post_id": ""
+            },
+            "requested_at": "0001-01-01T00:00:00Z",
+            "evidence_class": "",
+            "status": "",
+            "authority": "",
+            "dispatch_available": false,
+            "independent_evidence_credit": false,
+            "admission_available": false,
+            "execution_available": false,
+            "qualification_credit": false,
+            "sha256": ""
+          },
+          "command": {
+            "id": "cap-watch-ann",
+            "receiver_id": "",
+            "watch_id": "watch-ann",
+            "policy_sha256": "",
+            "evidence_class": "",
+            "original": "",
+            "original_sha256": ""
+          },
+          "source": {
+            "schema": "",
+            "source": {
+              "provider": "bluesky",
+              "account_id": "did-ann",
+              "post_id": "at://did:plc:did-ann/app.bsky.feed.post/3kwatch-ann"
+            },
+            "revision": 0,
+            "kind": "post",
+            "occurred_at": "2026-12-09T02:44:00Z",
+            "observed_at": "2026-12-09T02:44:40Z",
+            "text": "Another archived post",
+            "symbols": [
+              "AAPL"
+            ],
+            "repost_of": null
+          },
+          "retained_at": "0001-01-01T00:00:00Z",
+          "source_semantic_sha256": "",
+          "root": {
+            "provider": "",
+            "account_id": "",
+            "post_id": ""
+          },
+          "claim_group_sha256": "",
+          "source_accepted": false,
+          "source_duplicate": false,
+          "source_status": "",
+          "policy_status": "watch_matched",
+          "observation_delay_seconds": 0,
+          "availability_delay_seconds": 0,
+          "authority": "",
+          "provider_access_verified": false,
+          "instrument_mapping_verified": false,
+          "independent_evidence_credit": false,
+          "dispatch_available": false,
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000002"
+      },
+      {
+        "sequence": 6,
+        "previous_sha256": "",
+        "at": "2026-12-12T18:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": null,
+        "capture": {
+          "command": {
+            "id": "cap-watch-ann",
+            "receiver_id": "",
+            "watch_id": "watch-ann",
+            "policy_sha256": "",
+            "evidence_class": "",
+            "original": "",
+            "original_sha256": ""
+          },
+          "source": {
+            "schema": "",
+            "source": {
+              "provider": "bluesky",
+              "account_id": "did-ann",
+              "post_id": "at://did:plc:did-ann/app.bsky.feed.post/3kwatch-ann"
+            },
+            "revision": 0,
+            "kind": "quote",
+            "occurred_at": "2026-12-12T18:44:00Z",
+            "observed_at": "2026-12-12T18:44:40Z",
+            "text": "Same sequence as the archive's last entry",
+            "symbols": [
+              "AAPL"
+            ],
+            "repost_of": null
+          },
+          "retained_at": "0001-01-01T00:00:00Z",
+          "source_semantic_sha256": "",
+          "root": {
+            "provider": "",
+            "account_id": "",
+            "post_id": ""
+          },
+          "claim_group_sha256": "",
+          "source_accepted": false,
+          "source_duplicate": false,
+          "source_status": "",
+          "policy_status": "watch_matched",
+          "observation_delay_seconds": 0,
+          "availability_delay_seconds": 0,
+          "authority": "",
+          "provider_access_verified": false,
+          "instrument_mapping_verified": false,
+          "independent_evidence_credit": false,
+          "dispatch_available": false,
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000006"
+      }
+    ],
+    "dispatches": null
+  },
+  "catalog": {
+    "receiver_id": "receiver-1",
+    "head_sha256": "",
+    "archived": {
+      "through": 2,
+      "head_sha256": "",
+      "at": "2026-12-12T19:44:00Z",
+      "dispatches": 4
+    },
+    "watches": [
+      {
+        "policy": {
+          "command": {
+            "id": "cmd-watch-ann",
+            "receiver_id": "",
+            "previous_sha256": "",
+            "policy": {
+              "id": "watch-ann",
+              "provider": "bluesky",
+              "account_id": "did-ann",
+              "symbols": [
+                "AAPL",
+                "MSFT"
+              ],
+              "behavior": "research",
+              "rule_id": "",
+              "max_observation_delay_seconds": 7200,
+              "enabled": true
+            }
+          },
+          "version": 3,
+          "registered_at": "2026-12-09T20:44:00Z",
+          "sha256": "abwatch-ann"
+        },
+        "connector_status": "polling",
+        "connector_scope": {
+          "provider": "",
+          "account_id": "",
+          "post_id": ""
+        },
+        "connector_handle": "ann.bsky.social",
+        "last_checked_at": "2026-12-12T20:43:00Z",
+        "provider_access_verified": false,
+        "dispatch_available": false
+      },
+      {
+        "policy": {
+          "command": {
+            "id": "cmd-watch-bob",
+            "receiver_id": "",
+            "previous_sha256": "",
+            "policy": {
+              "id": "watch-bob",
+              "provider": "bluesky",
+              "account_id": "did-bob",
+              "symbols": null,
+              "any_stock": true,
+              "behavior": "research",
+              "rule_id": "",
+              "max_observation_delay_seconds": 7200,
+              "enabled": true
+            }
+          },
+          "version": 3,
+          "registered_at": "2026-12-09T20:44:00Z",
+          "sha256": "abwatch-bob"
+        },
+        "connector_status": "polling",
+        "connector_scope": {
+          "provider": "",
+          "account_id": "",
+          "post_id": ""
+        },
+        "connector_error": "bluesky_rate_limited",
+        "last_checked_at": "2026-12-11T14:44:00Z",
+        "provider_access_verified": false,
+        "dispatch_available": false
+      },
+      {
+        "policy": {
+          "command": {
+            "id": "cmd-watch-cy",
+            "receiver_id": "",
+            "previous_sha256": "",
+            "policy": {
+              "id": "watch-cy",
+              "provider": "bluesky",
+              "account_id": "did-cy",
+              "symbols": [
+                "SPY"
+              ],
+              "behavior": "research",
+              "rule_id": "",
+              "max_observation_delay_seconds": 7200,
+              "enabled": false
+            }
+          },
+          "version": 3,
+          "registered_at": "2026-12-09T20:44:00Z",
+          "sha256": "abwatch-cy"
+        },
+        "connector_status": "polling",
+        "connector_scope": {
+          "provider": "",
+          "account_id": "",
+          "post_id": ""
+        },
+        "connector_handle": "cy.example.com",
+        "last_checked_at": "2026-09-13T20:44:00Z",
+        "provider_access_verified": false,
+        "dispatch_available": false
+      },
+      {
+        "policy": {
+          "command": {
+            "id": "cmd-watch-dee",
+            "receiver_id": "",
+            "previous_sha256": "",
+            "policy": {
+              "id": "watch-dee",
+              "provider": "bluesky",
+              "account_id": "did-dee",
+              "symbols": [
+                "NVDA"
+              ],
+              "behavior": "research",
+              "rule_id": "",
+              "max_observation_delay_seconds": 7200,
+              "enabled": true
+            }
+          },
+          "version": 3,
+          "registered_at": "2026-12-09T20:44:00Z",
+          "sha256": "abwatch-dee"
+        },
+        "connector_status": "polling",
+        "connector_scope": {
+          "provider": "",
+          "account_id": "",
+          "post_id": ""
+        },
+        "connector_handle": "dee.example.com",
+        "provider_access_verified": false,
+        "dispatch_available": false
+      },
+      {
+        "policy": {
+          "command": {
+            "id": "cmd-watch-eli",
+            "receiver_id": "",
+            "previous_sha256": "",
+            "policy": {
+              "id": "watch-eli",
+              "provider": "x",
+              "account_id": "acct-eli",
+              "symbols": [
+                "TSLA"
+              ],
+              "behavior": "research",
+              "rule_id": "",
+              "max_observation_delay_seconds": 7200,
+              "enabled": true
+            }
+          },
+          "version": 3,
+          "registered_at": "2026-12-09T20:44:00Z",
+          "sha256": "abwatch-eli"
+        },
+        "connector_status": "polling",
+        "connector_scope": {
+          "provider": "",
+          "account_id": "",
+          "post_id": ""
+        },
+        "connector_handle": "eli",
+        "last_checked_at": "2026-12-12T19:44:00Z",
+        "provider_access_verified": false,
+        "dispatch_available": false
+      },
+      {
+        "policy": {
+          "command": {
+            "id": "cmd-watch-fay",
+            "receiver_id": "",
+            "previous_sha256": "",
+            "policy": {
+              "id": "watch-fay",
+              "provider": "bluesky",
+              "account_id": "did-fay",
+              "symbols": [
+                "QQQ"
+              ],
+              "behavior": "research",
+              "rule_id": "",
+              "max_observation_delay_seconds": 7200,
+              "enabled": true
+            }
+          },
+          "version": 3,
+          "registered_at": "2026-12-09T20:44:00Z",
+          "sha256": "abwatch-fay"
+        },
+        "connector_status": "polling",
+        "connector_scope": {
+          "provider": "",
+          "account_id": "",
+          "post_id": ""
+        },
+        "connector_handle": "fay.example.com",
+        "connector_error": "token_expired",
+        "last_checked_at": "2026-12-12T19:44:00Z",
+        "provider_access_verified": false,
+        "dispatch_available": false
+      }
+    ],
+    "history": [
+      {
+        "sequence": 1,
+        "previous_sha256": "",
+        "at": "2026-12-09T12:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": {
+          "command": {
+            "id": "",
+            "receiver_id": "",
+            "previous_sha256": "",
+            "policy": {
+              "id": "",
+              "provider": "",
+              "account_id": "",
+              "symbols": null,
+              "behavior": "",
+              "rule_id": "",
+              "max_observation_delay_seconds": 0,
+              "enabled": false
+            }
+          },
+          "version": 0,
+          "registered_at": "0001-01-01T00:00:00Z",
+          "sha256": ""
+        },
+        "capture": null,
+        "sha256": ""
+      },
+      {
+        "sequence": 3,
+        "previous_sha256": "",
+        "at": "2026-12-12T15:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": null,
+        "capture": {
+          "research_request": {
+            "schema": "",
+            "id": "req-watch-ann",
+            "receiver_id": "",
+            "watch_id": "",
+            "policy_sha256": "",
+            "capture_id": "",
+            "original_sha256": "",
+            "source_semantic_sha256": "",
+            "claim_group_sha256": "",
+            "source": {
+              "provider": "",
+              "account_id": "",
+              "post_id": ""
+            },
+            "root": {
+              "provider": "",
+              "account_id": "",
+              "post_id": ""
+            },
+            "requested_at": "0001-01-01T00:00:00Z",
+            "evidence_class": "",
+            "status": "",
+            "authority": "",
+            "dispatch_available": false,
+            "independent_evidence_credit": false,
+            "admission_available": false,
+            "execution_available": false,
+            "qualification_credit": false,
+            "sha256": ""
+          },
+          "command": {
+            "id": "cap-watch-ann",
+            "receiver_id": "",
+            "watch_id": "watch-ann",
+            "policy_sha256": "",
+            "evidence_class": "",
+            "original": "",
+            "original_sha256": ""
+          },
+          "source": {
+            "schema": "",
+            "source": {
+              "provider": "bluesky",
+              "account_id": "did-ann",
+              "post_id": "at://did:plc:did-ann/app.bsky.feed.post/3kwatch-ann"
+            },
+            "revision": 0,
+            "kind": "post",
+            "occurred_at": "2026-12-12T15:44:00Z",
+            "observed_at": "2026-12-12T15:44:40Z",
+            "text": "Buying more $AAPL\n\tafter the call.",
+            "symbols": [
+              "AAPL"
+            ],
+            "repost_of": null
+          },
+          "retained_at": "0001-01-01T00:00:00Z",
+          "source_semantic_sha256": "",
+          "root": {
+            "provider": "",
+            "account_id": "",
+            "post_id": ""
+          },
+          "claim_group_sha256": "",
+          "source_accepted": false,
+          "source_duplicate": false,
+          "source_status": "",
+          "policy_status": "watch_matched",
+          "observation_delay_seconds": 0,
+          "availability_delay_seconds": 0,
+          "authority": "",
+          "provider_access_verified": false,
+          "instrument_mapping_verified": false,
+          "independent_evidence_credit": false,
+          "dispatch_available": false,
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000003"
+      },
+      {
+        "sequence": 4,
+        "previous_sha256": "",
+        "at": "2026-12-12T16:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": null,
+        "capture": {
+          "research_request_duplicate": true,
+          "command": {
+            "id": "cap-watch-ann",
+            "receiver_id": "",
+            "watch_id": "watch-ann",
+            "policy_sha256": "",
+            "evidence_class": "",
+            "original": "",
+            "original_sha256": ""
+          },
+          "source": {
+            "schema": "",
+            "source": {
+              "provider": "bluesky",
+              "account_id": "did-ann",
+              "post_id": "at://did:plc:did-ann/app.bsky.feed.post/3kwatch-ann"
+            },
+            "revision": 0,
+            "kind": "repost",
+            "occurred_at": "2026-12-12T16:44:00Z",
+            "observed_at": "2026-12-12T16:44:40Z",
+            "text": "$MSFT and $AAPL again",
+            "symbols": [
+              "MSFT",
+              "AAPL"
+            ],
+            "repost_of": null
+          },
+          "retained_at": "0001-01-01T00:00:00Z",
+          "source_semantic_sha256": "",
+          "root": {
+            "provider": "",
+            "account_id": "",
+            "post_id": ""
+          },
+          "claim_group_sha256": "",
+          "source_accepted": false,
+          "source_duplicate": false,
+          "source_status": "",
+          "policy_status": "watch_matched",
+          "observation_delay_seconds": 0,
+          "availability_delay_seconds": 0,
+          "authority": "",
+          "provider_access_verified": false,
+          "instrument_mapping_verified": false,
+          "independent_evidence_credit": false,
+          "dispatch_available": false,
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000004"
+      },
+      {
+        "sequence": 5,
+        "previous_sha256": "",
+        "at": "2026-12-12T17:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": null,
+        "capture": {
+          "command": {
+            "id": "cap-watch-bob",
+            "receiver_id": "",
+            "watch_id": "watch-bob",
+            "policy_sha256": "",
+            "evidence_class": "",
+            "original": "",
+            "original_sha256": ""
+          },
+          "source": {
+            "schema": "",
+            "source": {
+              "provider": "bluesky",
+              "account_id": "did-bob",
+              "post_id": "at://did:plc:did-bob/app.bsky.feed.post/3kwatch-bob"
+            },
+            "revision": 0,
+            "kind": "post",
+            "occurred_at": "2026-12-12T17:44:00Z",
+            "observed_at": "2026-12-12T17:44:40Z",
+            "text": "Any stock: $GME",
+            "symbols": [
+              "GME"
+            ],
+            "repost_of": null
+          },
+          "retained_at": "0001-01-01T00:00:00Z",
+          "source_semantic_sha256": "",
+          "root": {
+            "provider": "",
+            "account_id": "",
+            "post_id": ""
+          },
+          "claim_group_sha256": "",
+          "source_accepted": false,
+          "source_duplicate": false,
+          "source_status": "",
+          "policy_status": "watch_matched",
+          "observation_delay_seconds": 0,
+          "availability_delay_seconds": 0,
+          "authority": "",
+          "provider_access_verified": false,
+          "instrument_mapping_verified": false,
+          "independent_evidence_credit": false,
+          "dispatch_available": false,
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000005"
+      },
+      {
+        "sequence": 6,
+        "previous_sha256": "",
+        "at": "2026-12-12T18:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": null,
+        "capture": {
+          "command": {
+            "id": "cap-watch-ann",
+            "receiver_id": "",
+            "watch_id": "watch-ann",
+            "policy_sha256": "",
+            "evidence_class": "",
+            "original": "",
+            "original_sha256": ""
+          },
+          "source": {
+            "schema": "",
+            "source": {
+              "provider": "bluesky",
+              "account_id": "did-ann",
+              "post_id": "at://did:plc:did-ann/app.bsky.feed.post/3kwatch-ann"
+            },
+            "revision": 0,
+            "kind": "quote",
+            "occurred_at": "2026-12-12T18:44:00Z",
+            "observed_at": "2026-12-12T18:44:40Z",
+            "text": "Same sequence as the archive's last entry",
+            "symbols": [
+              "AAPL"
+            ],
+            "repost_of": null
+          },
+          "retained_at": "0001-01-01T00:00:00Z",
+          "source_semantic_sha256": "",
+          "root": {
+            "provider": "",
+            "account_id": "",
+            "post_id": ""
+          },
+          "claim_group_sha256": "",
+          "source_accepted": false,
+          "source_duplicate": false,
+          "source_status": "",
+          "policy_status": "watch_matched",
+          "observation_delay_seconds": 0,
+          "availability_delay_seconds": 0,
+          "authority": "",
+          "provider_access_verified": false,
+          "instrument_mapping_verified": false,
+          "independent_evidence_credit": false,
+          "dispatch_available": false,
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000006"
+      },
+      {
+        "sequence": 7,
+        "previous_sha256": "",
+        "at": "2026-12-12T19:44:00Z",
+        "command": {
+          "policy": null,
+          "capture": null
+        },
+        "policy": null,
+        "capture": {
+          "command": {
+            "id": "cap-watch-unknown",
+            "receiver_id": "",
+            "watch_id": "watch-unknown",
+            "policy_sha256": "",
+            "evidence_class": "",
+            "original": "",
+            "original_sha256": ""
+          },
+          "source": {
+            "schema": "",
+            "source": {
+              "provider": "bluesky",
+              "account_id": "did-gone",
+              "post_id": "at://did:plc:did-gone/app.bsky.feed.post/3kwatch-unknown"
+            },
+            "revision": 0,
+            "kind": "post",
+            "occurred_at": "2026-12-12T19:44:00Z",
+            "observed_at": "2026-12-12T19:44:40Z",
+            "text": "An account nobody follows now: $XYZ",
+            "symbols": [
+              "XYZ"
+            ],
+            "repost_of": null
+          },
+          "retained_at": "0001-01-01T00:00:00Z",
+          "source_semantic_sha256": "",
+          "root": {
+            "provider": "",
+            "account_id": "",
+            "post_id": ""
+          },
+          "claim_group_sha256": "",
+          "source_accepted": false,
+          "source_duplicate": false,
+          "source_status": "",
+          "policy_status": "watch_matched",
+          "observation_delay_seconds": 0,
+          "availability_delay_seconds": 0,
+          "authority": "",
+          "provider_access_verified": false,
+          "instrument_mapping_verified": false,
+          "independent_evidence_credit": false,
+          "dispatch_available": false,
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000007"
+      }
+    ]
+  },
+  "filings": {
+    "configured": true,
+    "threshold_cents": 10000000,
+    "max_cases_per_day": 3,
+    "polled_at": "2026-12-12T20:44:00Z",
+    "filings": [
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000001",
+        "form": "4",
+        "accepted_at": "2026-12-12T10:44:00Z",
+        "processed_at": "2026-12-12T10:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "symbol": "AAPL",
+        "owners": [
+          {
+            "cik": "000111",
+            "name": "Tim Cook",
+            "roles": [
+              "officer",
+              "director"
+            ],
+            "officer_title": "CEO"
+          }
+        ],
+        "purchase_shares": 1000,
+        "purchase_cents": 250000000,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "case_opened",
+        "case_id": "case-0000320193-26-000001",
+        "sha256": ""
+      },
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000002",
+        "form": "4",
+        "accepted_at": "2026-12-12T11:44:00Z",
+        "processed_at": "2026-12-12T11:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "symbol": "AAPL",
+        "owners": [
+          {
+            "cik": "000111",
+            "name": "A. Jones",
+            "roles": [
+              "officer",
+              "director"
+            ],
+            "officer_title": "CEO"
+          },
+          {
+            "cik": "000111",
+            "name": "B. Smith",
+            "roles": [
+              "officer",
+              "director"
+            ],
+            "officer_title": "CEO"
+          }
+        ],
+        "purchase_shares": 1000,
+        "purchase_cents": 5000000,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "below_threshold",
+        "sha256": ""
+      },
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000003",
+        "form": "4",
+        "accepted_at": "2026-12-12T12:44:00Z",
+        "processed_at": "2026-12-12T12:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "owners": null,
+        "purchase_shares": 1000,
+        "purchase_cents": 0,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "unmapped_issuer",
+        "sha256": ""
+      },
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000004",
+        "form": "4",
+        "accepted_at": "2026-12-12T13:44:00Z",
+        "processed_at": "2026-12-12T13:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "symbol": "MSFT",
+        "owners": [
+          {
+            "cik": "000111",
+            "name": "S. Nadella",
+            "roles": [
+              "officer",
+              "director"
+            ],
+            "officer_title": "CEO"
+          }
+        ],
+        "purchase_shares": 1000,
+        "purchase_cents": 1234500000,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "case_capacity",
+        "sha256": ""
+      },
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000005",
+        "form": "4",
+        "accepted_at": "2026-12-12T14:44:00Z",
+        "processed_at": "2026-12-12T14:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "symbol": "NVDA",
+        "owners": null,
+        "purchase_shares": 1000,
+        "purchase_cents": 0,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "unreadable",
+        "sha256": ""
+      },
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000006",
+        "form": "4",
+        "accepted_at": "2026-12-12T15:44:00Z",
+        "processed_at": "2026-12-12T15:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "symbol": "TSLA",
+        "owners": [
+          {
+            "cik": "000111",
+            "name": "Big Fund",
+            "roles": [
+              "officer",
+              "director"
+            ],
+            "officer_title": "CEO"
+          }
+        ],
+        "purchase_shares": 1000,
+        "purchase_cents": 99900000,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "ten_percent_owner_only",
+        "sha256": ""
+      },
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000007",
+        "form": "4",
+        "accepted_at": "2026-12-12T16:44:00Z",
+        "processed_at": "2026-12-12T16:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "symbol": "GME",
+        "owners": [
+          {
+            "cik": "000111",
+            "name": "R. Cohen",
+            "roles": [
+              "officer",
+              "director"
+            ],
+            "officer_title": "CEO"
+          }
+        ],
+        "purchase_shares": 1000,
+        "purchase_cents": 100000,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "a_new_outcome",
+        "sha256": ""
+      },
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000008",
+        "form": "4",
+        "accepted_at": "2026-12-12T17:44:00Z",
+        "processed_at": "2026-12-12T17:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "symbol": "AMD",
+        "owners": [
+          {
+            "cik": "000111",
+            "name": "L. Su",
+            "roles": [
+              "officer",
+              "director"
+            ],
+            "officer_title": "CEO"
+          }
+        ],
+        "purchase_shares": 1000,
+        "purchase_cents": 0,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "sale_recorded",
+        "sha256": ""
+      },
+      {
+        "schema": "",
+        "journal_id": "",
+        "accession": "0000320193-26-000009",
+        "form": "4",
+        "accepted_at": "2026-12-12T18:44:00Z",
+        "processed_at": "2026-12-12T18:45:00Z",
+        "issuer_cik": "0000320193",
+        "issuer_name": "Apple Inc.",
+        "symbol": "IBM",
+        "owners": [
+          {
+            "cik": "000111",
+            "name": "A. Krishna",
+            "roles": [
+              "officer",
+              "director"
+            ],
+            "officer_title": "CEO"
+          }
+        ],
+        "purchase_shares": 1000,
+        "purchase_cents": 125000000,
+        "sales": 0,
+        "other_transactions": 0,
+        "outcome": "daily_limit",
+        "sha256": ""
+      }
+    ]
+  },
+  "insider_archive": {
+    "archived": 2,
+    "cases": [
+      {
+        "sequence": 0,
+        "previous_sha256": "",
+        "archived_at": "0001-01-01T00:00:00Z",
+        "dispatch": {
+          "schema": "",
+          "command": {
+            "signal_id": "",
+            "accession": "0000320193-26-000001",
+            "issuer_cik": "",
+            "symbol": "AAPL",
+            "question": "Why did the CEO buy?",
+            "purchase_cents": 250000000,
+            "accepted_at": "2026-12-12T10:44:00Z",
+            "retained_at": "0001-01-01T00:00:00Z",
+            "document_sha256": ""
+          },
+          "at": "2026-12-12T10:45:00Z",
+          "definition_id": "",
+          "input_id": "",
+          "case_id": "case-0000320193-26-000001",
+          "authority": "",
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "input": {
+          "input": {
+            "id": "",
+            "kind": "",
+            "source": "",
+            "symbol": "",
+            "evidence_class": "",
+            "occurred_at": "0001-01-01T00:00:00Z",
+            "received_at": "0001-01-01T00:00:00Z"
+          },
+          "receipt": {
+            "input_id": "",
+            "duplicate": false,
+            "matches": null,
+            "expired_definitions": null,
+            "rejected_definitions": null
+          }
+        },
+        "definition": {
+          "id": "",
+          "owner": "",
+          "case_key": "",
+          "behavior": "",
+          "condition": {
+            "kind": ""
+          },
+          "valid_from": "0001-01-01T00:00:00Z",
+          "valid_until": "0001-01-01T00:00:00Z",
+          "repeat_policy": "",
+          "requirements": {
+            "source": "",
+            "symbol": "",
+            "evidence_class": "",
+            "max_age_seconds": 0
+          }
+        },
+        "runtime": {
+          "status": "",
+          "fired": false,
+          "facts": null
+        },
+        "case": {
+          "id": "",
+          "owner": "",
+          "case_key": "",
+          "behavior": "",
+          "generation": 0,
+          "status": "",
+          "opened_at": "0001-01-01T00:00:00Z",
+          "updated_at": "0001-01-01T00:00:00Z",
+          "match_count": 0,
+          "last_input_ref": "",
+          "last_definition_id": ""
+        },
+        "sha256": ""
+      },
+      {
+        "sequence": 0,
+        "previous_sha256": "",
+        "archived_at": "0001-01-01T00:00:00Z",
+        "dispatch": {
+          "schema": "",
+          "command": {
+            "signal_id": "",
+            "accession": "0000789019-26-000099",
+            "issuer_cik": "",
+            "symbol": "MSFT",
+            "question": "Why did the CEO buy?",
+            "purchase_cents": 1200000000,
+            "accepted_at": "2026-12-09T20:44:00Z",
+            "retained_at": "0001-01-01T00:00:00Z",
+            "document_sha256": ""
+          },
+          "at": "2026-12-09T20:45:00Z",
+          "definition_id": "",
+          "input_id": "",
+          "case_id": "case-0000789019-26-000099",
+          "authority": "",
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "input": {
+          "input": {
+            "id": "",
+            "kind": "",
+            "source": "",
+            "symbol": "",
+            "evidence_class": "",
+            "occurred_at": "0001-01-01T00:00:00Z",
+            "received_at": "0001-01-01T00:00:00Z"
+          },
+          "receipt": {
+            "input_id": "",
+            "duplicate": false,
+            "matches": null,
+            "expired_definitions": null,
+            "rejected_definitions": null
+          }
+        },
+        "definition": {
+          "id": "",
+          "owner": "",
+          "case_key": "",
+          "behavior": "",
+          "condition": {
+            "kind": ""
+          },
+          "valid_from": "0001-01-01T00:00:00Z",
+          "valid_until": "0001-01-01T00:00:00Z",
+          "repeat_policy": "",
+          "requirements": {
+            "source": "",
+            "symbol": "",
+            "evidence_class": "",
+            "max_age_seconds": 0
+          }
+        },
+        "runtime": {
+          "status": "",
+          "fired": false,
+          "facts": null
+        },
+        "case": {
+          "id": "",
+          "owner": "",
+          "case_key": "",
+          "behavior": "",
+          "generation": 0,
+          "status": "",
+          "opened_at": "0001-01-01T00:00:00Z",
+          "updated_at": "0001-01-01T00:00:00Z",
+          "match_count": 0,
+          "last_input_ref": "",
+          "last_definition_id": ""
+        },
+        "sha256": ""
+      },
+      {
+        "sequence": 0,
+        "previous_sha256": "",
+        "archived_at": "0001-01-01T00:00:00Z",
+        "dispatch": {
+          "schema": "",
+          "command": {
+            "signal_id": "",
+            "accession": "0000789019-26-000098",
+            "issuer_cik": "",
+            "symbol": "",
+            "question": "Why did the CEO buy?",
+            "purchase_cents": 12300000000,
+            "accepted_at": "2026-12-08T20:44:00Z",
+            "retained_at": "0001-01-01T00:00:00Z",
+            "document_sha256": ""
+          },
+          "at": "2026-12-08T20:45:00Z",
+          "definition_id": "",
+          "input_id": "",
+          "case_id": "case-0000789019-26-000098",
+          "authority": "",
+          "admission_available": false,
+          "execution_available": false,
+          "qualification_credit": false,
+          "sha256": ""
+        },
+        "input": {
+          "input": {
+            "id": "",
+            "kind": "",
+            "source": "",
+            "symbol": "",
+            "evidence_class": "",
+            "occurred_at": "0001-01-01T00:00:00Z",
+            "received_at": "0001-01-01T00:00:00Z"
+          },
+          "receipt": {
+            "input_id": "",
+            "duplicate": false,
+            "matches": null,
+            "expired_definitions": null,
+            "rejected_definitions": null
+          }
+        },
+        "definition": {
+          "id": "",
+          "owner": "",
+          "case_key": "",
+          "behavior": "",
+          "condition": {
+            "kind": ""
+          },
+          "valid_from": "0001-01-01T00:00:00Z",
+          "valid_until": "0001-01-01T00:00:00Z",
+          "repeat_policy": "",
+          "requirements": {
+            "source": "",
+            "symbol": "",
+            "evidence_class": "",
+            "max_age_seconds": 0
+          }
+        },
+        "runtime": {
+          "status": "",
+          "fired": false,
+          "facts": null
+        },
+        "case": {
+          "id": "",
+          "owner": "",
+          "case_key": "",
+          "behavior": "",
+          "generation": 0,
+          "status": "",
+          "opened_at": "0001-01-01T00:00:00Z",
+          "updated_at": "0001-01-01T00:00:00Z",
+          "match_count": 0,
+          "last_input_ref": "",
+          "last_definition_id": ""
+        },
+        "sha256": ""
+      }
+    ]
+  },
+  "no_filings": {
+    "configured": true,
+    "threshold_cents": 10000000,
+    "max_cases_per_day": 3,
+    "filings": null
+  },
+  "no_history": {
+    "receiver_id": "receiver-1",
+    "head_sha256": "",
+    "watches": null,
+    "history": null
+  },
+  "opened": {
+    "capacity": 256,
+    "records": [
+      {
+        "schema": "",
+        "command": {
+          "signal_id": "",
+          "accession": "",
+          "issuer_cik": "",
+          "symbol": "",
+          "question": "",
+          "purchase_cents": 0,
+          "accepted_at": "0001-01-01T00:00:00Z",
+          "retained_at": "0001-01-01T00:00:00Z",
+          "document_sha256": ""
+        },
+        "at": "0001-01-01T00:00:00Z",
+        "definition_id": "",
+        "input_id": "",
+        "case_id": "case-0000320193-26-000001",
+        "authority": "",
+        "admission_available": false,
+        "execution_available": false,
+        "qualification_credit": false,
+        "sha256": ""
+      }
+    ],
+    "archived": 2
+  },
+  "research": {
+    "records": [
+      {
+        "schema": "mantik-social-research-dispatch-v1",
+        "command": {
+          "receiver_id": "",
+          "request_id": "",
+          "request_sha256": ""
+        },
+        "at": "2026-12-10T20:44:00Z",
+        "social_head_sha256": "",
+        "links": [
+          {
+            "symbol": "AAPL",
+            "definition_id": "",
+            "input_id": "",
+            "case_id": "case-1"
+          }
+        ],
+        "authority": "",
+        "provider_access_verified": false,
+        "independent_evidence_credit": false,
+        "admission_available": false,
+        "execution_available": false,
+        "qualification_credit": false,
+        "sha256": ""
+      },
+      {
+        "schema": "mantik-social-research-dispatch-v1",
+        "command": {
+          "receiver_id": "",
+          "request_id": "",
+          "request_sha256": ""
+        },
+        "at": "2026-12-11T14:44:00Z",
+        "social_head_sha256": "",
+        "links": [
+          {
+            "symbol": "MSFT",
+            "definition_id": "",
+            "input_id": "",
+            "case_id": "case-2"
+          },
+          {
+            "symbol": "AAPL",
+            "definition_id": "",
+            "input_id": "",
+            "case_id": "case-3"
+          }
+        ],
+        "authority": "",
+        "provider_access_verified": false,
+        "independent_evidence_credit": false,
+        "admission_available": false,
+        "execution_available": false,
+        "qualification_credit": false,
+        "sha256": ""
+      },
+      {
+        "schema": "mantik-social-research-dispatch-v1",
+        "command": {
+          "receiver_id": "",
+          "request_id": "",
+          "request_sha256": ""
+        },
+        "at": "2026-12-12T00:44:00Z",
+        "social_head_sha256": "",
+        "links": [
+          {
+            "symbol": "AAPL",
+            "definition_id": "",
+            "input_id": "",
+            "case_id": "case-4"
+          }
+        ],
+        "authority": "",
+        "provider_access_verified": false,
+        "independent_evidence_credit": false,
+        "admission_available": false,
+        "execution_available": false,
+        "qualification_credit": false,
+        "sha256": ""
+      },
+      {
+        "schema": "mantik-social-research-dispatch-v1",
+        "command": {
+          "receiver_id": "",
+          "request_id": "",
+          "request_sha256": ""
+        },
+        "at": "2026-12-12T10:44:00Z",
+        "social_head_sha256": "",
+        "links": null,
+        "authority": "",
+        "provider_access_verified": false,
+        "independent_evidence_credit": false,
+        "admission_available": false,
+        "execution_available": false,
+        "qualification_credit": false,
+        "sha256": ""
+      },
+      {
+        "schema": "mantik-social-research-dispatch-v1",
+        "command": {
+          "receiver_id": "",
+          "request_id": "",
+          "request_sha256": ""
+        },
+        "at": "2026-12-12T19:44:00Z",
+        "social_head_sha256": "",
+        "links": [
+          {
+            "symbol": "AAPL",
+            "definition_id": "",
+            "input_id": "",
+            "case_id": "case-5"
+          }
+        ],
+        "authority": "",
+        "provider_access_verified": false,
+        "independent_evidence_credit": false,
+        "admission_available": false,
+        "execution_available": false,
+        "qualification_credit": false,
+        "sha256": ""
+      },
+      {
+        "schema": "mantik-social-research-dispatch-v1",
+        "command": {
+          "receiver_id": "",
+          "request_id": "",
+          "request_sha256": ""
+        },
+        "at": "0001-01-01T00:00:00Z",
+        "social_head_sha256": "",
+        "links": [
+          {
+            "symbol": "failed",
+            "definition_id": "",
+            "input_id": "",
+            "case_id": "pending"
+          }
+        ],
+        "authority": "",
+        "provider_access_verified": false,
+        "independent_evidence_credit": false,
+        "admission_available": false,
+        "execution_available": false,
+        "qualification_credit": false,
+        "sha256": ""
+      }
+    ]
+  },
+  "unconfigured": {
+    "configured": false,
+    "threshold_cents": 0,
+    "max_cases_per_day": 0,
+    "filings": null
+  }
+}

@@ -14,6 +14,9 @@ export interface Cell {
   tone?: Tone;
   /** num sorts the column numerically, as Go's numeric cells do. */
   num?: number;
+  /** stocks makes the cell's text a link to each stock's page, in order. The
+   * text still says them, for the filter and the sort. */
+  stocks?: string[];
 }
 
 export interface Column {
@@ -31,6 +34,8 @@ export interface Column {
  * optional heading, drawn by the generic field viewer. */
 export interface Detail {
   title: string;
+  /** stocks are linked to their pages above the parts. */
+  stocks?: string[];
   parts: { heading?: string; value: unknown }[];
 }
 

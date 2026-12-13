@@ -1,0 +1,1130 @@
+{
+  "accounts": {
+    "empty": "You follow no accounts. Press b to add one.",
+    "rows": [
+      {
+        "key": "watch-ann",
+        "cells": [
+          {
+            "text": "ann.bsky.social",
+            "tone": "none"
+          },
+          {
+            "text": "AAPL, MSFT",
+            "tone": "none"
+          },
+          {
+            "text": "3",
+            "tone": "none",
+            "num": 3
+          },
+          {
+            "text": "reading",
+            "tone": "good"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797108180
+          }
+        ]
+      },
+      {
+        "key": "watch-bob",
+        "cells": [
+          {
+            "text": "bob",
+            "tone": "none"
+          },
+          {
+            "text": "any stock",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none",
+            "num": 1
+          },
+          {
+            "text": "failing",
+            "tone": "bad"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797000240
+          }
+        ]
+      },
+      {
+        "key": "watch-cy",
+        "cells": [
+          {
+            "text": "cy.example.com",
+            "tone": "none"
+          },
+          {
+            "text": "SPY",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "paused",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1789332240
+          }
+        ]
+      },
+      {
+        "key": "watch-dee",
+        "cells": [
+          {
+            "text": "dee.example.com",
+            "tone": "none"
+          },
+          {
+            "text": "NVDA",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "waiting",
+            "tone": "warn"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": -62135596800
+          }
+        ]
+      },
+      {
+        "key": "watch-eli",
+        "cells": [
+          {
+            "text": "eli",
+            "tone": "none"
+          },
+          {
+            "text": "TSLA",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "x",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797104640
+          }
+        ]
+      },
+      {
+        "key": "watch-fay",
+        "cells": [
+          {
+            "text": "fay.example.com",
+            "tone": "none"
+          },
+          {
+            "text": "QQQ",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "failing",
+            "tone": "bad"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797104640
+          }
+        ]
+      }
+    ]
+  },
+  "accounts_none": {
+    "empty": "You follow no accounts. Press b to add one.",
+    "rows": []
+  },
+  "insider": {
+    "empty": "No insider filing has been read yet.",
+    "head": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 1 of 256 cases used. 2 finished and archived.",
+    "rows": [
+      {
+        "key": "0000320193-26-000009",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797101040
+          },
+          {
+            "text": "IBM",
+            "tone": "none"
+          },
+          {
+            "text": "$1.2M",
+            "tone": "none",
+            "num": 1250000
+          },
+          {
+            "text": "over the day's case limit",
+            "tone": "dim"
+          },
+          {
+            "text": "A. Krishna",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000008",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797097440
+          },
+          {
+            "text": "AMD",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "sale",
+            "tone": "dim"
+          },
+          {
+            "text": "L. Su",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000007",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797093840
+          },
+          {
+            "text": "GME",
+            "tone": "none"
+          },
+          {
+            "text": "$1K",
+            "tone": "none",
+            "num": 1000
+          },
+          {
+            "text": "a new outcome",
+            "tone": "dim"
+          },
+          {
+            "text": "R. Cohen",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000006",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797090240
+          },
+          {
+            "text": "TSLA",
+            "tone": "none"
+          },
+          {
+            "text": "$999K",
+            "tone": "none",
+            "num": 999000
+          },
+          {
+            "text": "10% owner only",
+            "tone": "dim"
+          },
+          {
+            "text": "Big Fund",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000005",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797086640
+          },
+          {
+            "text": "NVDA",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "unreadable",
+            "tone": "warn"
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000004",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797083040
+          },
+          {
+            "text": "MSFT",
+            "tone": "none"
+          },
+          {
+            "text": "$12.3M",
+            "tone": "none",
+            "num": 12345000
+          },
+          {
+            "text": "case room full",
+            "tone": "warn"
+          },
+          {
+            "text": "S. Nadella",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000003",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797079440
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "no ticker",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000002",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797075840
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "$50K",
+            "tone": "none",
+            "num": 50000
+          },
+          {
+            "text": "bought too little",
+            "tone": "dim"
+          },
+          {
+            "text": "A. Jones, B. Smith",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000001",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797072240
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "$2.5M",
+            "tone": "none",
+            "num": 2500000
+          },
+          {
+            "text": "started research",
+            "tone": "good"
+          },
+          {
+            "text": "Tim Cook",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "insider_none": {
+    "empty": "No insider filing has been read yet.",
+    "head": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 0 of 256 cases used.",
+    "rows": []
+  },
+  "insider_unconfigured": {
+    "empty": "Insider filings for all stocks are off. Start the service with --sec-market-filings to read them.",
+    "head": "",
+    "rows": []
+  },
+  "insider_with_archive": {
+    "empty": "No insider filing has been read yet.",
+    "head": "An open-market buy of $100K or more by an officer or director starts research, at most 3 cases a day. 1 of 256 cases used. 2 finished and archived.",
+    "rows": [
+      {
+        "key": "0000320193-26-000009",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797101040
+          },
+          {
+            "text": "IBM",
+            "tone": "none"
+          },
+          {
+            "text": "$1.2M",
+            "tone": "none",
+            "num": 1250000
+          },
+          {
+            "text": "over the day's case limit",
+            "tone": "dim"
+          },
+          {
+            "text": "A. Krishna",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000008",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797097440
+          },
+          {
+            "text": "AMD",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "sale",
+            "tone": "dim"
+          },
+          {
+            "text": "L. Su",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000007",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797093840
+          },
+          {
+            "text": "GME",
+            "tone": "none"
+          },
+          {
+            "text": "$1K",
+            "tone": "none",
+            "num": 1000
+          },
+          {
+            "text": "a new outcome",
+            "tone": "dim"
+          },
+          {
+            "text": "R. Cohen",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000006",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797090240
+          },
+          {
+            "text": "TSLA",
+            "tone": "none"
+          },
+          {
+            "text": "$999K",
+            "tone": "none",
+            "num": 999000
+          },
+          {
+            "text": "10% owner only",
+            "tone": "dim"
+          },
+          {
+            "text": "Big Fund",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000005",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797086640
+          },
+          {
+            "text": "NVDA",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "unreadable",
+            "tone": "warn"
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000004",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797083040
+          },
+          {
+            "text": "MSFT",
+            "tone": "none"
+          },
+          {
+            "text": "$12.3M",
+            "tone": "none",
+            "num": 12345000
+          },
+          {
+            "text": "case room full",
+            "tone": "warn"
+          },
+          {
+            "text": "S. Nadella",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000003",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797079440
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "no ticker",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000002",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797075840
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "$50K",
+            "tone": "none",
+            "num": 50000
+          },
+          {
+            "text": "bought too little",
+            "tone": "dim"
+          },
+          {
+            "text": "A. Jones, B. Smith",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000320193-26-000001",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797072240
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "$2.5M",
+            "tone": "none",
+            "num": 2500000
+          },
+          {
+            "text": "started research",
+            "tone": "good"
+          },
+          {
+            "text": "Tim Cook",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000789019-26-000099",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796849040
+          },
+          {
+            "text": "MSFT",
+            "tone": "none"
+          },
+          {
+            "text": "$12M",
+            "tone": "none",
+            "num": 12000000
+          },
+          {
+            "text": "research finished",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000789019-26-000098",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796762640
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "$123M",
+            "tone": "none",
+            "num": 123000000
+          },
+          {
+            "text": "research finished",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "posts": {
+    "empty": "No followed account has posted about its stocks yet.",
+    "rows": [
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000007",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797104640
+          },
+          {
+            "text": "",
+            "tone": "none"
+          },
+          {
+            "text": "XYZ",
+            "tone": "none"
+          },
+          {
+            "text": "An account nobody follows now: $XYZ",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000006",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797101040
+          },
+          {
+            "text": "ann.bsky.social",
+            "tone": "none"
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "(quote) Same sequence as the archive's last entry",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000005",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797097440
+          },
+          {
+            "text": "bob",
+            "tone": "none"
+          },
+          {
+            "text": "GME",
+            "tone": "none"
+          },
+          {
+            "text": "Any stock: $GME",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000004",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797093840
+          },
+          {
+            "text": "ann.bsky.social",
+            "tone": "none"
+          },
+          {
+            "text": "MSFT AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "(repost) $MSFT and $AAPL again",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000003",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797090240
+          },
+          {
+            "text": "ann.bsky.social",
+            "tone": "none"
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "Buying more $AAPL after the call.",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "posts_none": {
+    "empty": "No followed account has posted about its stocks yet.",
+    "rows": []
+  },
+  "posts_with_archive": {
+    "empty": "No followed account has posted about its stocks yet.",
+    "rows": [
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000007",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797104640
+          },
+          {
+            "text": "",
+            "tone": "none"
+          },
+          {
+            "text": "XYZ",
+            "tone": "none"
+          },
+          {
+            "text": "An account nobody follows now: $XYZ",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000006",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797101040
+          },
+          {
+            "text": "ann.bsky.social",
+            "tone": "none"
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "(quote) Same sequence as the archive's last entry",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000005",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797097440
+          },
+          {
+            "text": "bob",
+            "tone": "none"
+          },
+          {
+            "text": "GME",
+            "tone": "none"
+          },
+          {
+            "text": "Any stock: $GME",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000004",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797093840
+          },
+          {
+            "text": "ann.bsky.social",
+            "tone": "none"
+          },
+          {
+            "text": "MSFT AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "(repost) $MSFT and $AAPL again",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000003",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797090240
+          },
+          {
+            "text": "ann.bsky.social",
+            "tone": "none"
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "Buying more $AAPL after the call.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000002",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796784240
+          },
+          {
+            "text": "ann.bsky.social",
+            "tone": "none"
+          },
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "Another archived post",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "0000000000000000000000000000000000000000000000000000000000000001",
+        "cells": [
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796748240
+          },
+          {
+            "text": "cy.example.com",
+            "tone": "none"
+          },
+          {
+            "text": "SPY",
+            "tone": "none"
+          },
+          {
+            "text": "An archived post about $SPY",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "research": {
+    "empty": "No post has started research yet.",
+    "rows": [
+      {
+        "key": "failed",
+        "cells": [
+          {
+            "text": "failed",
+            "tone": "bad"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": -62135596800
+          },
+          {
+            "text": "pending",
+            "tone": "warn"
+          }
+        ]
+      },
+      {
+        "key": "AAPL #3",
+        "cells": [
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797104640
+          },
+          {
+            "text": "case-5",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "3",
+        "cells": [
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797072240
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          }
+        ]
+      },
+      {
+        "key": "AAPL #2",
+        "cells": [
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797036240
+          },
+          {
+            "text": "case-4",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "MSFT",
+        "cells": [
+          {
+            "text": "MSFT",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797000240
+          },
+          {
+            "text": "case-2",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "AAPL",
+        "cells": [
+          {
+            "text": "AAPL",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796935440
+          },
+          {
+            "text": "case-1",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "research_none": {
+    "empty": "No post has started research yet.",
+    "rows": []
+  }
+}

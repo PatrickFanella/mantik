@@ -1,4 +1,9 @@
 [
+  { "tab": "social", "section": "accounts", "everySeconds": 15, "actions": [] },
+  { "tab": "social", "section": "posts", "everySeconds": 15, "actions": [] },
+  { "tab": "social", "section": "research", "everySeconds": 60, "actions": [] },
+  { "tab": "social", "section": "insider", "everySeconds": 60, "actions": [] },
+  { "tab": "social", "section": "limits", "everySeconds": 60, "actions": [] },
   { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] },
   { "tab": "system", "section": "problems", "everySeconds": 15, "actions": [] },
   { "tab": "system", "section": "data", "everySeconds": 60, "actions": [] },

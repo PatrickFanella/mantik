@@ -43,8 +43,7 @@ func tuiTabs() []tuiTab {
 		{"social", "Social", []*tuiSection{
 			{id: "accounts", title: "Accounts", every: quick, load: loadWatches, actions: watchActions()},
 			{id: "posts", title: "Posts", every: quick, load: loadPosts, actions: postActions()},
-			{id: "research", title: "Research started", every: slow, load: recordsOf("/v1/social-research-dispatches", "records", true, "No post has started research yet.", []recordColumn{
-				{tuiColumn{title: "Stock", width: 8}, "links.0.symbol"}, {tuiColumn{title: "When", width: 13}, "at"}, {tuiColumn{title: "Case", optional: true}, "links.0.case_id"}})},
+			{id: "research", title: "Research started", every: slow, load: recordsOf("/v1/social-research-dispatches", "records", true, researchStartedEmpty, researchStartedColumns)},
 			{id: "insider", title: "Insider filings", every: slow, load: loadInsiderFilings},
 			{id: "limits", title: "Limits", every: slow, load: loadSocialLimits},
 		}},
@@ -313,6 +312,22 @@ func loadWatches(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return watchesPane(c), nil
+}
+
+// researchStartedColumns are Social › Research started's columns, read from
+// each research dispatch. The web app (web/src/sections/research.ts) copies
+// them; TestWebSocialFixture keeps the two the same.
+var researchStartedColumns = []recordColumn{
+	{tuiColumn{title: "Stock", width: 8}, "links.0.symbol"}, {tuiColumn{title: "When", width: 13}, "at"}, {tuiColumn{title: "Case", optional: true}, "links.0.case_id"},
+}
+
+const researchStartedEmpty = "No post has started research yet."
+
+// watchesPane lists the followed accounts, with what each looks for and what
+// state it is in. The web app's Social › Accounts (web/src/sections/watches.ts)
+// copies it; TestWebSocialFixture keeps the two the same.
+func watchesPane(c socialwatch.Catalog) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Account"}, {title: "Stocks", width: 22}, {title: "Posts", width: 6, right: true}, {title: "State", width: 12}, {title: "Last read", width: 13, optional: true}}, empty: "You follow no accounts. Press b to add one."}
 	posts := map[string]int{}
 	for _, entry := range c.History {
@@ -357,7 +372,7 @@ func loadWatches(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 		pane.rows = append(pane.rows, tuiRow{key: p.ID, value: w, detail: detail, cells: []tuiCell{textCell(watchName(w)), textCell(watchStocks(p)), numCell(fmt.Sprint(n), float64(n)), toneCell(state, t), timeCell(w.LastCheckedAt)}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadPosts(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -365,17 +380,29 @@ func loadPosts(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
-	names := watchNames(c)
-	pane := tuiPane{columns: []tuiColumn{{title: "Posted", width: 13}, {title: "Account", width: 20, optional: true}, {title: "Stocks", width: 12}, {title: "Post"}}, empty: "No followed account has posted about its stocks yet."}
-	entries := c.History
+	var archive *storage.SocialArchivePage
 	if c.Archived != nil {
 		// Older posts are in the archive. The newest page of it is enough here;
 		// the service reads further pages with before=.
 		if page, err := tuiGet[storage.SocialArchivePage](ctx, e, "/v1/social-archive?kind=entry", tuiSlower); err == nil {
-			entries = slices.Concat(page.Entries, entries)
-			slices.SortStableFunc(entries, func(a, b socialwatch.Entry) int { return a.Sequence - b.Sequence })
-			entries = slices.CompactFunc(entries, func(a, b socialwatch.Entry) bool { return a.Sequence == b.Sequence })
+			archive = &page
 		}
+	}
+	return postsPane(c, archive), nil
+}
+
+// postsPane lists the posts the followed accounts made about their stocks,
+// newest first, with the newest page of the archive when there is one. The web
+// app's Social › Posts (web/src/sections/posts.ts) copies it;
+// TestWebSocialFixture keeps the two the same.
+func postsPane(c socialwatch.Catalog, archive *storage.SocialArchivePage) tuiPane {
+	names := watchNames(c)
+	pane := tuiPane{columns: []tuiColumn{{title: "Posted", width: 13}, {title: "Account", width: 20, optional: true}, {title: "Stocks", width: 12}, {title: "Post"}}, empty: "No followed account has posted about its stocks yet."}
+	entries := c.History
+	if archive != nil {
+		entries = slices.Concat(archive.Entries, entries)
+		slices.SortStableFunc(entries, func(a, b socialwatch.Entry) int { return a.Sequence - b.Sequence })
+		entries = slices.CompactFunc(entries, func(a, b socialwatch.Entry) bool { return a.Sequence == b.Sequence })
 	}
 	for _, entry := range slices.Backward(entries) {
 		if entry.Capture == nil {
@@ -400,7 +427,7 @@ func loadPosts(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 		pane.rows = append(pane.rows, tuiRow{key: entry.SHA256, value: entry, detail: detail, cells: []tuiCell{timeCell(o.OccurredAt), textCell(names[o.Source.AccountID]), textCell(strings.Join(o.Symbols, " ")), textCell(postText(o))}})
 	}
-	return pane, nil
+	return pane
 }
 
 // postText is what a post says, or what happened to it.
@@ -422,17 +449,7 @@ func loadSocialLimits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		return tuiPane{}, err
 	}
 	sent, sentErr := tuiGet[struct{ Records []json.RawMessage }](ctx, e, "/v1/social-research-dispatches", tuiFresh)
-	delays, _ := tuiGet[struct {
-		Groups []struct {
-			Provider     string
-			Captures     int
-			Availability struct {
-				Min    int64 `json:"min_ms"`
-				Median int64 `json:"median_ms"`
-				Max    int64 `json:"max_ms"`
-			}
-		}
-	}](ctx, e, "/v1/social-delay-profile", tuiSlower)
+	delays, _ := tuiGet[socialwatch.DelayProfile](ctx, e, "/v1/social-delay-profile", tuiSlower)
 	return tuiPane{page: func(width int) []string {
 		w := min(40, width-30)
 		line := func(name string, used, limit int) []string {
@@ -451,7 +468,7 @@ func loadSocialLimits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		for _, g := range delays.Groups {
 			span := func(ms int64) string { return strings.TrimSuffix(ago(time.Duration(ms)*time.Millisecond), " ago") }
 			out = append(out, headed("How soon after posting Mantik reads a post ("+plainText(g.Provider)+")", factLines([][2]string{
-				{"Usually", span(g.Availability.Median)}, {"Fastest", span(g.Availability.Min)}, {"Slowest", span(g.Availability.Max)}, {"Posts", fmt.Sprint(g.Captures)},
+				{"Usually", span(g.Availability.MedianMS)}, {"Fastest", span(g.Availability.MinMS)}, {"Slowest", span(g.Availability.MaxMS)}, {"Posts", fmt.Sprint(g.Captures)},
 			}, width))...)
 		}
 		return out

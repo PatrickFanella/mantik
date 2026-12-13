@@ -136,6 +136,9 @@ Tables:
   beside the table; on a narrow one they replace it until Close or Back.
 - A table can show a few lines above it (`head` in the pane): Problems says
   when its list is cut, and Data lists the cash rates.
+- A cell can name stocks (`stocks` on a cell, `stocks` on a detail): each is a
+  link to the stock's page, and pressing the link does not open the row. Social
+  uses it for the stocks a post names.
 - A row can be a link (`link` in the pane, from `stockLink` in
   `web/src/lib/stock.ts`): its first cell is an anchor and pressing the row
   follows it instead of opening details.
@@ -164,6 +167,62 @@ session ended) sends the browser to `/sign-in` with a full page load.
 The theme follows the system's light or dark setting. The button beside
 **Sign out** switches to light, then dark, then back to the system setting;
 the choice is kept in that browser's local storage.
+
+### Social › Accounts
+
+The same table as the terminal app's Social › Accounts, from `GET
+/v1/social-history`, read every 15 seconds: Account, Stocks, Posts, State and
+Last read (hidden below 768 px). Stocks says what the watch looks for, either
+its stocks or "any stock". State is green for reading, amber for waiting (never
+read), red for failing (the connector reported an error), grey for paused, and
+the provider's name for one that is not Bluesky. A row opens to the watch's
+facts, the connector's problem when it has one, and its newest 60 posts.
+Following, editing, pausing and adding accounts (`b`, `e`, `a`, `p`) are not in
+the web app yet, so an empty list says only "You follow no accounts."
+
+### Social › Posts
+
+The same table as the terminal app's Social › Posts, newest first: Posted,
+Account (hidden below 768 px), Stocks and Post. It reads `GET /v1/social-history`
+every 15 seconds and, when the journal has archived entries, the newest page of
+`GET /v1/social-archive?kind=entry`, which it merges by sequence number. A
+failed read of the archive leaves it out. Each stock a post names is a link to
+the stock's page, in the Stocks column and above the details. A row opens to
+the post's text, when it was posted and read, its kind, whether it started
+research, its status and where to read it. Investigate and Open (`i`, `o`) are
+not in the web app yet.
+
+### Social › Research started
+
+The same table as the terminal app's Social › Research started, from `GET
+/v1/social-research-dispatches`, read every minute, newest first: Stock, When
+and Case (hidden below 768 px). The stock is a link to its page. A stock that
+started research more than once is numbered in the row's key (`AAPL`, `AAPL
+#2`). A row opens to the whole record.
+
+### Social › Insider filings
+
+The same table as the terminal app's Social › Insider filings, read every
+minute: Filed, Stock, Bought, What happened and Who (hidden below 768 px). It
+reads `GET /v1/sec-market-filings` and, when the intake is on, `GET
+/v1/sec-market-research`; when cases are archived it also reads the newest page
+of `GET /v1/sec-market-research/archive` and adds the finished cases that the
+recent filings no longer list ("research finished"). A grey line above the table
+says the rule (the size of buy, at most so many cases a day) and how many cases
+are used. When the intake is off, the table says how to turn it on. A row opens
+to the filing's facts, with a link to its page on EDGAR.
+
+### Social › Limits
+
+The terminal app's Social › Limits page, read every minute, not a table: a bar
+for the posts and account changes the journal keeps (of 512) and one for the
+posts that started research (of 256), green below 70%, amber from 70% and red
+from 90%. Under them are the archive's counts, a note on retention and, for
+each provider, how soon after posting Mantik reads a post (usually, fastest,
+slowest). It reads `GET /v1/social-history`, `GET
+/v1/social-research-dispatches` and `GET /v1/social-delay-profile`. If the last
+two fail the page shows what it can, as the terminal app does. The two limits
+are copied from Go constants, and `TestWebSocialFixture` keeps them the same.
 
 ### System › Health
 
@@ -241,7 +300,9 @@ Three files keep the web app in step with the terminal app:
   do the same for `problemsPane`, `dataPane` and `activityPane`: Go writes the
   service answer and the rows (and head lines) it makes, and each section's
   test expects the same from the TypeScript pane. Times are left out of the rows,
-  because each side writes them in its own zone.
+  because each side writes them in its own zone. `TestWebSocialFixture` does the
+  same for Social's `watchesPane`, `postsPane`, `insiderPane` and Research
+  started (`researchStartedColumns`), and writes the two limits for Limits.
 
 A table section is a `TableSection` (`web/src/sections/TableSection.tsx`) with
 a service path and a function that turns the answer into a `Pane`

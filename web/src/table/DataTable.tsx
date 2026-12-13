@@ -17,6 +17,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { TableView } from "@/layout/search";
 import { cn } from "@/lib/utils";
+import { StockLinks } from "./StockLinks";
 import { compareText, matches, numericColumn, type Pane, type Row, type Tone } from "./pane";
 
 const features = tableFeatures({
@@ -158,6 +159,8 @@ export function DataTable({ table, pane, opened, onOpen }: DataTableProps) {
                       <Link {...link} onClick={(e) => e.stopPropagation()} className="underline-offset-2 hover:underline">
                         {cell?.text}
                       </Link>
+                    ) : cell?.stocks && router ? (
+                      <StockLinks symbols={cell.stocks} />
                     ) : (
                       cell?.text
                     )}

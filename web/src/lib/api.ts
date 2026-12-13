@@ -51,10 +51,12 @@ export async function readService<T>(path: string, signal?: AbortSignal): Promis
 /** useServiceRead reads path now and again every everySeconds while the page
  * is visible. A failed read keeps the last answer. read replaces the single
  * GET when a section needs more than one request. */
-export function useServiceRead<T>(path: string, everySeconds: number, read: (path: string, signal?: AbortSignal) => Promise<T> = readService<T>) {
+export function useServiceRead<T>(path: string, everySeconds: number, read?: (path: string, signal?: AbortSignal) => Promise<T>) {
   return useQuery({
-    queryKey: [path],
-    queryFn: ({ signal }) => read(path, signal),
+    // A section with its own read must not share its answer with a plain read
+    // of the same path.
+    queryKey: read ? [path, "joined"] : [path],
+    queryFn: ({ signal }) => (read ?? readService<T>)(path, signal),
     refetchInterval: everySeconds * 1000,
     retry: false,
   });
