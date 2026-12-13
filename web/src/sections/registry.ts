@@ -13,6 +13,7 @@ import { LimitsSection } from "./Limits";
 import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSection } from "./Portfolio";
 import { ProblemsSection } from "./Problems";
 import { OpenedSection, RecordListsSection } from "./Records";
+import { CasesSection, MethodsSection, NewsCasesSection, QuestionsSection, TrialsSection } from "./ResearchRecords";
 import { ServicesSection } from "./Services";
 import { AccountsSection, InsiderSection, PostsSection, ResearchStartedSection } from "./Social";
 import { TheoriesSection, TheoryOutcomesSection } from "./Theories";
@@ -41,6 +42,11 @@ export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "research/theories": TheoriesSection,
   "research/theory-outcomes": TheoryOutcomesSection,
   "research/briefs": BriefsSection,
+  "research/cases": CasesSection,
+  "research/news": NewsCasesSection,
+  "research/questions": QuestionsSection,
+  "research/trials": TrialsSection,
+  "research/methods": MethodsSection,
   "system/health": HealthSection,
   "system/problems": ProblemsSection,
   "system/services": ServicesSection,

@@ -242,8 +242,12 @@ on the opened row, the one the page shows, or on the row under the cursor when
 no row is open; with neither it says "Open a row first." Every action can also be reached by
 touch: the **Actions** menu above the table lists the section's actions that
 need no row, and the menu at the end of each row, and beside **Close** on an
-opened row, lists all of them for that row. Each menu item shows its key. The
-only action built so far is `t` on the stock sections (see below).
+opened row, lists all of them for that row. Each menu item shows its key. The menu
+at the end of each row appears only on a section that has an action on a row. An
+action that needs more than a row may open a box that asks for one line of text,
+as `o` does in Records; a line it refuses stays in the box, with the reason. The
+actions built so far are `t` on the stock sections and the keys that open pages
+in Records and Research › Investigations (see below).
 
 **Confirmation.** An action that changes something asks first, in a dialog
 with its question, its warning and the exact terms it will send, such as the
@@ -555,6 +559,10 @@ the list, so a list of 200 stays small. A link above the note opens the stock's
 page (`stockLink`). A note is advisory research; the page does not present it
 as evidence.
 
+Key `o` ("open the stock") opens the stock page of the opened or selected note,
+as the link does. With no row it says "Open a row first." The terminal app's
+`n` is not bound yet.
+
 ### Research › Theories
 
 The terminal app's Research › Theories, refreshed every minute: one row for
@@ -619,6 +627,37 @@ percent) and Paper book, newest day first. A row opens to the brief: its paper
 book, equity, return, cash, deposits, strategies and when it was written, then
 "Full record", every field of the brief. The brief is read from
 `GET /api/briefs/{name}` when the row opens.
+
+### Research › Cases, News cases, Questions, Methods
+
+The terminal app's four lists of research records, each read from the service
+every minute and shown with `recordPane`, the same code as Records › Opened.
+A row opens to the whole record in the field viewer. The lists are in
+`web/src/sections/research-records.ts`, copied from `internal/cli`'s
+`researchCases`, `researchNewsCases`, `researchQuestions` and `researchMethods`;
+`TestWebResearchRecordsFixture` keeps the two the same.
+
+| Section | Route and field | Order | Columns |
+|---|---|---|---|
+| Cases | `GET /v1/cases`, `routing` | newest first | Case (`id`), Started by (`owner`; hidden on a phone), Status, Matches (`match_count`, right-aligned; hidden on a phone), Updated |
+| News cases | `GET /v1/news-cases`, `cases` | newest first | guessed from the first record |
+| Questions | `GET /v1/hypotheses`, `questions` | newest first | guessed from the first record |
+| Methods | `GET /v1/library`, `methods` | the service's order | Method (`id`), Kind (`definition.entry.kind`), Evidence (`definition.entry.evidenceclass`; hidden on a phone) |
+
+"Newest first" reverses the order the service sends.
+Guessed columns are the ones [Records › Opened](#records--opened) describes.
+An empty list says "No research case is open.", "No news case is retained.",
+"No research question is retained." or "The service has no methods."
+
+### Research › Trials
+
+The terminal app's Research › Trials, from `GET /v1/trading-records` (the route
+Windows and Tests read), every minute: one row for each strategy family, in the
+service's order, with Strategy family, Trials (how many trials were registered,
+right-aligned) and Latest (when the last started). A row opens to the family's
+record and says that every trial counts against the family, so more tries need
+stronger evidence to pass. Empty, it says "No strategy trial is registered."
+`web/src/sections/trials.ts` copies `trialsPane`.
 
 ### The stock key `t`
 
@@ -705,8 +744,9 @@ service publishes, in the reader's words, with its service path. It comes from
 `internal/recordlists` that the terminal app also reads, so the two cannot
 differ. Both read it once an hour. Pressing a row, or Enter on the row under
 the cursor, opens that catalogue under Opened, as Enter does in the terminal
-app, and Back returns to the list. The terminal app's `o` key is not bound in
-the web app yet.
+app, and Back returns to the list. Keys: `enter` ("open the list") opens the
+selected row's catalogue, the same as pressing it, and `o` ("open a path") is
+described under Opened.
 
 ### Records › Opened
 
@@ -728,6 +768,10 @@ and clears the filter, the sort and the opened row.
   are hidden below 768 px. Rows keep the service's order. A repeated first cell
   gets `#2`, `#3` and so on, and a few words (ready, failed, open, none) have a
   tone. When the first cell is empty, the row's position names the row.
+- Key `o` ("open a path") asks for a path in a box and opens it here, from
+  this page or from All records. As in the terminal app, a path without the
+  leading slash gets one. A path outside `/v1/` is refused in the box before any
+  request, by the same check as above.
 - The rest of the answer is one more row, "everything else in this answer".
 - Any row opens in the field viewer, the same layout as System › Health.
 - An answer with no list of two or more records opens as a page: the whole

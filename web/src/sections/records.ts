@@ -15,6 +15,8 @@ export interface RecordColumn {
   title: string;
   /** width in characters; none shares what is left. */
   width?: number;
+  /** right aligns the column, for numbers. */
+  right?: boolean;
   optional?: boolean;
   path: string;
 }
@@ -186,7 +188,7 @@ export function recordPane(items: unknown[], columns: RecordColumn[] | undefined
     let id = c.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "column";
     if (ids.has(id)) id = `${id}-${i}`;
     ids.add(id);
-    return { id, title: c.title, width: c.width, optional: c.optional };
+    return { id, title: c.title, width: c.width, right: c.right, optional: c.optional };
   });
   return { columns: columnsOut, rows, empty };
 }

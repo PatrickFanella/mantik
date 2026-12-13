@@ -34,20 +34,13 @@ var webPending = []string{
 	"social/accounts b", "social/accounts e", "social/accounts a", "social/accounts p",
 	"social/posts i", "social/posts o",
 	"trading/collector", "trading/collector a", "trading/collector v",
-	"research/notes n", "research/notes o",
-	"research/cases",
-	"research/news",
-	"research/questions",
-	"research/trials",
-	"research/methods",
+	"research/notes n",
 	"system/problems x",
 	"system/services a", "system/services t", "system/services x",
 	"system/data i", "system/data w",
 	"runs/start", "runs/start enter",
 	"runs/jobs", "runs/jobs x",
 	"runs/commands", "runs/commands a",
-	"records/lists enter", "records/lists o",
-	"records/list o",
 }
 
 type webTab struct {
