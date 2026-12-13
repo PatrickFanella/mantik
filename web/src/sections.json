@@ -1,5 +1,7 @@
 [
   { "tab": "home", "section": "home", "everySeconds": 15, "actions": [] },
+  { "tab": "stocks", "section": "scan", "everySeconds": 60, "actions": [] },
+  { "tab": "stocks", "section": "all", "everySeconds": 600, "actions": [] },
   { "tab": "portfolio", "section": "account", "everySeconds": 15, "actions": [] },
   { "tab": "portfolio", "section": "orders", "everySeconds": 15, "actions": [] },
   { "tab": "portfolio", "section": "book", "everySeconds": 15, "actions": [] },

@@ -1,0 +1,442 @@
+{
+  "closes": {
+    "headLines": [
+      "6 stocks with stored daily prices, to the session of 2026-12-11. Closes are as traded, not adjusted for splits, so a split shows as a move. Press / to find a stock and enter for its live price."
+    ],
+    "rows": [
+      {
+        "key": "s-1",
+        "cells": [
+          {
+            "text": "SPY",
+            "tone": "none"
+          },
+          {
+            "text": "605.10",
+            "tone": "none",
+            "num": 605.1
+          },
+          {
+            "text": "+0.85%",
+            "tone": "good",
+            "num": 0.8499999999999952
+          },
+          {
+            "text": "61.0M",
+            "tone": "none",
+            "num": 61000000
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "s-2",
+        "cells": [
+          {
+            "text": "OLD",
+            "tone": "none"
+          },
+          {
+            "text": "0.5000",
+            "tone": "none",
+            "num": 0.5
+          },
+          {
+            "text": "-9.09%",
+            "tone": "bad",
+            "num": -9.090909090909093
+          },
+          {
+            "text": "900",
+            "tone": "none",
+            "num": 900
+          },
+          {
+            "text": "2026-12-04",
+            "tone": "dim"
+          }
+        ]
+      },
+      {
+        "key": "s-3",
+        "cells": [
+          {
+            "text": "NEW",
+            "tone": "none"
+          },
+          {
+            "text": "12.00",
+            "tone": "none",
+            "num": 12
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "0",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "s-4",
+        "cells": [
+          {
+            "text": "FLAT",
+            "tone": "none"
+          },
+          {
+            "text": "12.35",
+            "tone": "none",
+            "num": 12.345
+          },
+          {
+            "text": "+0.00%",
+            "tone": "dim",
+            "num": 0
+          },
+          {
+            "text": "2.5K",
+            "tone": "none",
+            "num": 2500
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "s-5",
+        "cells": [
+          {
+            "text": "BIG",
+            "tone": "none"
+          },
+          {
+            "text": "1,234,567.89",
+            "tone": "none",
+            "num": 1234567.891
+          },
+          {
+            "text": "+0.00%",
+            "tone": "dim",
+            "num": 0
+          },
+          {
+            "text": "7.7B",
+            "tone": "none",
+            "num": 7654321000
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "s-6",
+        "cells": [
+          {
+            "text": "BAD",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "dim"
+          },
+          {
+            "text": "10",
+            "tone": "none",
+            "num": 10
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "no-closes": {
+    "headLines": [],
+    "rows": []
+  },
+  "no-scan": {
+    "headLines": [],
+    "rows": []
+  },
+  "one-close": {
+    "headLines": [
+      "1 stock with stored daily prices, to the session of 2026-12-11. Closes are as traded, not adjusted for splits, so a split shows as a move. Press / to find a stock and enter for its live price."
+    ],
+    "rows": [
+      {
+        "key": "s-1",
+        "cells": [
+          {
+            "text": "SPY",
+            "tone": "none"
+          },
+          {
+            "text": "605.10",
+            "tone": "none",
+            "num": 605.1
+          },
+          {
+            "text": "+0.85%",
+            "tone": "good",
+            "num": 0.8499999999999952
+          },
+          {
+            "text": "61.0M",
+            "tone": "none",
+            "num": 61000000
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "scan": {
+    "headLines": [
+      "Session 2026-12-11, scanned 12 Dec 2025: 13243 listed stocks, 11850 traded, 6115 passed the liquidity screen, 6001 ranked. 1 stock left out of a figure for a split or similar; 2 stocks had a distribution added back to the move."
+    ],
+    "rows": [
+      {
+        "key": "pick ACHR",
+        "cells": [
+          {
+            "text": "ACHR",
+            "tone": "none"
+          },
+          {
+            "text": "pick",
+            "tone": "dim"
+          },
+          {
+            "text": "+18.80%",
+            "tone": "good",
+            "num": 18.8
+          },
+          {
+            "text": "+8.00%",
+            "tone": "good",
+            "num": 8
+          },
+          {
+            "text": "3.5×",
+            "tone": "none",
+            "num": 3.456
+          },
+          {
+            "text": "8.91",
+            "tone": "none",
+            "num": 8.91
+          },
+          {
+            "text": "Up 18.80% on 3.5× its usual volume",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "pick QQQ",
+        "cells": [
+          {
+            "text": "QQQ",
+            "tone": "none"
+          },
+          {
+            "text": "pick",
+            "tone": "dim"
+          },
+          {
+            "text": "+0.00%",
+            "tone": "dim",
+            "num": -0.004
+          },
+          {
+            "text": "+0.20%",
+            "tone": "good",
+            "num": 0.2
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "498.25",
+            "tone": "none",
+            "num": 498.25
+          },
+          {
+            "text": "Quiet fund pick",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "mover BRK.B",
+        "cells": [
+          {
+            "text": "BRK.B",
+            "tone": "none"
+          },
+          {
+            "text": "mover",
+            "tone": "dim"
+          },
+          {
+            "text": "-44.44%",
+            "tone": "bad",
+            "num": -44.44
+          },
+          {
+            "text": "+0.00%",
+            "tone": "dim",
+            "num": 0
+          },
+          {
+            "text": "0.1×",
+            "tone": "none",
+            "num": 0.05
+          },
+          {
+            "text": "0.5000",
+            "tone": "none",
+            "num": 0.5
+          },
+          {
+            "text": "Down 44.44%",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "volume FUND",
+        "cells": [
+          {
+            "text": "FUND",
+            "tone": "none"
+          },
+          {
+            "text": "volume",
+            "tone": "dim"
+          },
+          {
+            "text": "+0.01%",
+            "tone": "good",
+            "num": 0.01
+          },
+          {
+            "text": "-0.02%",
+            "tone": "bad",
+            "num": -0.02
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "0.0000",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "Volume",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "volume TWO",
+        "cells": [
+          {
+            "text": "TWO",
+            "tone": "none"
+          },
+          {
+            "text": "volume",
+            "tone": "dim"
+          },
+          {
+            "text": "+0.00%",
+            "tone": "dim",
+            "num": 0
+          },
+          {
+            "text": "+0.00%",
+            "tone": "dim",
+            "num": 0
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "5.00",
+            "tone": "none",
+            "num": 5
+          },
+          {
+            "text": "Distributions",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "52w high ACHR",
+        "cells": [
+          {
+            "text": "ACHR",
+            "tone": "none"
+          },
+          {
+            "text": "52w high",
+            "tone": "dim"
+          },
+          {
+            "text": "+18.80%",
+            "tone": "good",
+            "num": 18.8
+          },
+          {
+            "text": "+8.00%",
+            "tone": "good",
+            "num": 8
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "8.91",
+            "tone": "none",
+            "num": 8.91
+          },
+          {
+            "text": "New 52-week high",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  }
+}

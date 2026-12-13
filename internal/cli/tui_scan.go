@@ -18,12 +18,18 @@ func loadMarketScan(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return scanPane(e, scan, ok), nil
+}
+
+// scanPane is the market scan's table. ok is false when the service has no
+// scan yet. e is only read when a row is opened.
+func scanPane(e *tuiEnv, scan marketscan.Scan, ok bool) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{
 		{title: "Stock", width: 7}, {title: "List", width: 9}, {title: "Move", width: 8, right: true}, {title: "Gap", width: 8, right: true, optional: true},
 		{title: "Volume", width: 7, right: true, optional: true}, {title: "Close", width: 10, right: true, optional: true}, {title: "Why", optional: true},
 	}, empty: "No market scan yet. The service scans the market after each session's close when it runs with --market-scan."}
 	if !ok {
-		return pane, nil
+		return pane
 	}
 	c := scan.Counts
 	summary := fmt.Sprintf("Session %s, scanned %s: %d listed stocks, %d traded, %d passed the liquidity screen, %d ranked. %s left out of a figure for a split or similar; %s had a distribution added back to the move.",
@@ -57,7 +63,7 @@ func loadMarketScan(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			pane.rows = append(pane.rows, row)
 		}
 	}
-	return pane, nil
+	return pane
 }
 
 // scanRowLines draws one stock's scan figures.

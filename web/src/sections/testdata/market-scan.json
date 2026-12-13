@@ -1,0 +1,164 @@
+{
+  "version": "market-scan-v2",
+  "session_date": "2026-12-11",
+  "observed_at": "2025-12-12T12:00:00Z",
+  "reference_observed_at": "2025-12-12T11:00:00Z",
+  "config": {
+    "min_price": "",
+    "min_average_dollar_volume": "",
+    "sessions": 0,
+    "max_age_days": 0,
+    "list_length": 0
+  },
+  "counts": {
+    "listed": 13243,
+    "priced": 11850,
+    "liquid": 6115,
+    "ranked": 6001,
+    "share_actions": 1,
+    "distributions": 2,
+    "new_highs": 1,
+    "new_lows": 1,
+    "requests": 0,
+    "bars_inserted": 0,
+    "bars_corrected": 0,
+    "bars_unchanged": 0
+  },
+  "picks": [
+    {
+      "asset_id": "a-1",
+      "symbol": "ACHR",
+      "open": "8.10",
+      "close": "8.9100",
+      "previous_close": "7.5",
+      "move_percent": 18.8,
+      "gap_percent": 8,
+      "volume": 41200000,
+      "average_volume": 1234567,
+      "volume_ratio": 3.456,
+      "year_high": "9.5",
+      "year_low": "2.1",
+      "new_high": false,
+      "new_low": false,
+      "reason": "Up 18.80% on 3.5× its usual volume"
+    },
+    {
+      "asset_id": "a-2",
+      "symbol": "QQQ",
+      "open": "500",
+      "close": "498.25",
+      "previous_close": "498.30",
+      "move_percent": -0.004,
+      "gap_percent": 0.2,
+      "volume": 900,
+      "new_high": false,
+      "new_low": false,
+      "reason": "Quiet\n  fund\tpick"
+    }
+  ],
+  "movers": [
+    {
+      "asset_id": "a-3",
+      "symbol": "BRK.B",
+      "open": "0.9",
+      "close": "0.5",
+      "previous_close": "0.9",
+      "move_percent": -44.44,
+      "gap_percent": 0,
+      "volume": 1500,
+      "volume_ratio": 0.05,
+      "new_high": false,
+      "new_low": false,
+      "share_actions": [
+        "2026-11-02"
+      ],
+      "reason": "Down 44.44%"
+    }
+  ],
+  "volume": [
+    {
+      "asset_id": "a-4",
+      "symbol": "FUND",
+      "open": "1000.5",
+      "close": "1,234.5",
+      "previous_close": "999",
+      "move_percent": 0.01,
+      "gap_percent": -0.02,
+      "volume": 12300,
+      "year_high": "1300",
+      "year_low": "900",
+      "new_high": false,
+      "new_low": false,
+      "distributions": [
+        {
+          "ex_date": "2026-03-01",
+          "amount": "0.5",
+          "symbol": "FUND"
+        },
+        {
+          "ex_date": "2026-06-01",
+          "amount": "0.51",
+          "symbol": "FUND"
+        },
+        {
+          "ex_date": "2026-09-01",
+          "amount": "0.52",
+          "symbol": "FUND"
+        },
+        {
+          "ex_date": "2026-11-01",
+          "amount": "0.53",
+          "symbol": "FUND"
+        },
+        {
+          "ex_date": "2026-12-11",
+          "amount": "0.54",
+          "symbol": "FUND"
+        }
+      ],
+      "reason": "Volume"
+    },
+    {
+      "asset_id": "a-5",
+      "symbol": "TWO",
+      "open": "5",
+      "close": "5",
+      "previous_close": "5",
+      "move_percent": 0,
+      "gap_percent": 0,
+      "volume": 2500000000,
+      "new_high": false,
+      "new_low": false,
+      "distributions": [
+        {
+          "ex_date": "2026-12-11",
+          "amount": "0.1",
+          "symbol": "TWO"
+        },
+        {
+          "ex_date": "2026-12-04",
+          "amount": "0.1",
+          "symbol": "TWO"
+        }
+      ],
+      "reason": "Distributions"
+    }
+  ],
+  "gaps": null,
+  "new_highs": [
+    {
+      "asset_id": "a-1",
+      "symbol": "ACHR",
+      "open": "8.10",
+      "close": "8.91",
+      "previous_close": "7.5",
+      "move_percent": 18.8,
+      "gap_percent": 8,
+      "volume": 41200000,
+      "new_high": true,
+      "new_low": false,
+      "reason": "New 52-week high"
+    }
+  ],
+  "new_lows": null
+}

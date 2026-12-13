@@ -20,6 +20,11 @@ func loadAllStocks(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return allStocksPane(e, v), nil
+}
+
+// allStocksPane is the whole-market table. e is only read when a row is opened.
+func allStocksPane(e *tuiEnv, v service.MarketCloses) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{
 		{title: "Stock", width: 7}, {title: "Close", width: 10, right: true}, {title: "Move", width: 8, right: true},
 		{title: "Volume", width: 8, right: true, optional: true}, {title: "Session", width: 10, optional: true},
@@ -42,5 +47,5 @@ func loadAllStocks(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		row.load = func() (func(int) []string, error) { return loadStock(e, symbol, nil) }
 		pane.rows = append(pane.rows, row)
 	}
-	return pane, nil
+	return pane
 }

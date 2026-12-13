@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,17 +26,26 @@ describe("/stocks/<SYMBOL> and the Stocks tab's sections", () => {
     vi.restoreAllMocks();
   });
 
-  it.each([
-    ["stocks", "Stocks › Stocks"],
-    ["scan", "Stocks › Market scan"],
-    ["all", "Stocks › All stocks"],
-  ])("keeps /stocks/%s a section", async (id, title) => {
+  it.each([["stocks", "Stocks › Stocks"]])("keeps /stocks/%s a section", async (id, title) => {
     const router = renderAt(`/stocks/${id}`);
     expect(await screen.findByText(`${title} is not in the web app yet.`)).toBeTruthy();
     expect(router.state.location.href).toBe(`/stocks/${id}`);
     expect(fetch).not.toHaveBeenCalled();
     const bar = screen.getByRole("navigation", { name: "Stocks sections" });
     expect(within(bar).getByRole("link", { name: title.split(" › ")[1] }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it.each([
+    ["scan", "Market scan", "/v1/market/scan"],
+    ["all", "All stocks", "/v1/market/closes"],
+  ])("keeps /stocks/%s a section that reads its own route", async (id, title, path) => {
+    const router = renderAt(`/stocks/${id}`);
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(vi.mocked(fetch).mock.calls[0][0]).toBe(path);
+    expect(router.state.location.href).toBe(`/stocks/${id}`);
+    expect(screen.queryByRole("article")).toBeNull();
+    const bar = screen.getByRole("navigation", { name: "Stocks sections" });
+    expect(within(bar).getByRole("link", { name: title }).getAttribute("aria-current")).toBe("page");
   });
 
   it("opens a symbol as a stock page", async () => {

@@ -150,8 +150,13 @@ Tables:
 - When a read brings rows above the ones the reader is looking at, the table
   scrolls by their height so the rows in view stay put (`web/src/table/keepPlace.ts`;
   the browser's own scroll anchoring is off on the table).
-- The table draws every row. All stocks (about 13,200 rows) will need TanStack
-  Virtual when it is added.
+- A table of up to 300 rows draws every row. A longer one (All stocks has about
+  13,200) draws only the rows in view and ten more each side, through TanStack
+  Virtual (`useRowWindow` in `web/src/table/DataTable.tsx`), with a blank row
+  above and below for the rest, so the scroll bar is true. The cursor row is
+  always drawn. When a key moves the cursor to a row that is not drawn, the
+  list scrolls to it and the row takes the focus. Filtering and sorting work on
+  all rows, not on those drawn.
 
 Each section reads its service route through the `/v1` forward when it opens
 and again every interval the terminal app uses for it (15 seconds for Health),
@@ -342,6 +347,51 @@ TA-Lib's RSI and ATR. `TestWebStockFixture` writes service answers and Go's
 numbers for them to `web/src/stock/testdata/`, and the web tests expect the
 same. Rewrite them with
 `UPDATE_WEB_FIXTURES=1 go test -run TestWebStockFixture ./internal/cli`.
+
+### Stocks › Market scan
+
+The latest scan of the whole market, from `GET /v1/market/scan` every 60
+seconds. A service with no scan yet answers 404, and the section says so, as the
+terminal app does. The line above the table gives the session, when it was
+scanned and how the market narrowed: listed, traded, passed the liquidity
+screen, ranked, and how many stocks had a split or a distribution in the window.
+
+One row for each stock and list, in the terminal app's order: picks, movers,
+volume, gaps, 52-week highs, then 52-week lows. The columns are Stock, List,
+Move, Gap, Volume (the ratio to the usual volume, such as `3.5×`), Close and
+Why. Move and Gap are green, red or grey; Gap, Volume, Close and Why are hidden
+on a narrow screen. A stock can appear in more than one list, and the row key is
+the list and the symbol.
+
+Pressing a row, or Enter on it, opens the stock's page. The terminal app opens
+the scan's figures and the live view; here the page is the live view, and the
+scan's figures (session, close, previous close, open, move, gap, volume, usual
+volume, 52-week range, splits and distributions) are the row's details, which
+`?row=<list> <symbol>` shows. The stock keys `i`, `w` and `t` are not in the
+web app yet.
+
+`scanPane` in `web/src/sections/market.ts` copies the terminal app's
+`scanPane`. `TestWebMarketFixture` writes a scan and Go's rows and head line for
+it to `web/src/sections/testdata/` (`market-scan.json` and `market.json`), and
+`market.test.ts` expects the same.
+
+### Stocks › All stocks
+
+Every stock with a stored daily price, from `GET /v1/market/closes` every 10
+minutes (it changes once a session). About 13,200 rows, in the service's order.
+The columns are Stock, Close, Move (from the previous close), Volume and
+Session; a stock whose newest stored day is older than the newest session has
+its Session dim. The line above the table says closes are as traded, not
+adjusted for splits, so a split shows as a move.
+
+The filter finds a stock by symbol (type `/` to reach it) among all rows at
+once; 13,000 rows filter in about 20 ms. Pressing a row, or Enter on it, opens
+the stock's page.
+
+The pane is built once for each answer (`closesPane` in `web/src/sections/Market.tsx`),
+so a read that finds the same data does not build 13,000 rows again.
+`allStocksPane` copies the terminal app's, except that its last sentence names
+the web app's keys. The same fixture, `market-closes.json`, checks it.
 
 ### Portfolio
 

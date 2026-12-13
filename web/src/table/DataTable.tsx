@@ -1,6 +1,6 @@
 // The table every section uses: TanStack Table sorts and filters the rows of
 // a Pane, and the URL holds the filter, the sort and the opened row.
-import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -13,6 +13,7 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { Link, useRouter } from "@tanstack/react-router";
+import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { TableView } from "@/layout/search";
@@ -84,9 +85,21 @@ export function visibleRows(table: DataTableInstance): Row[] {
   return table.getRowModel().rows.map((r) => r.original);
 }
 
+/** virtualFrom is how many rows a table has to be before only the rows in view
+ * are drawn. Smaller tables draw every row, so they look and behave as they
+ * always did. */
+export const virtualFrom = 300;
+// A row is one line of text with 4px above and below, and a 1px border; the
+// heading is h-8. Rows that turn out taller (wrapped text) are measured.
+const rowHeight = 29;
+const headingHeight = 32;
+
 interface DataTableProps {
   table: DataTableInstance;
   pane: Pane;
+  /** scroller is the element the table scrolls in. A table with more than
+   * virtualFrom rows needs it to draw only the rows in view. */
+  scroller?: RefObject<HTMLElement | null>;
   opened?: string;
   onOpen: (key: string) => void;
   /** cursor is the key of the row under the cursor. A row that gets the
@@ -97,11 +110,16 @@ interface DataTableProps {
   rowMenu?: (row: Row) => ReactNode;
 }
 
-export function DataTable({ table, pane, opened, onOpen, cursor, onCursor, rowMenu }: DataTableProps) {
+export function DataTable({ table, pane, scroller, opened, onOpen, cursor, onCursor, rowMenu }: DataTableProps) {
   const sorted = table.state.sorting[0];
   // Only a row with a link needs the router, so sections without one render
   // outside it.
   const router = useRouter({ warn: false });
+  const all = table.getRowModel().rows;
+  const virtual = scroller !== undefined && all.length > virtualFrom;
+  const { window, body } = useRowWindow(all, virtual, scroller, cursor);
+  const shown = window ? window.rows : all.map((tr, i) => ({ tr, i }));
+  const columnCount = pane.columns.length + (rowMenu ? 1 : 0);
   return (
     <Table className="border-separate border-spacing-0">
       <TableHeader className="sticky top-0 z-10 bg-background">
@@ -136,14 +154,17 @@ export function DataTable({ table, pane, opened, onOpen, cursor, onCursor, rowMe
           )}
         </TableRow>
       </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((tr) => {
+      <TableBody ref={body}>
+        {window && window.before > 0 && <Spacer height={window.before} columns={columnCount} />}
+        {shown.map(({ tr, i }) => {
           const r = tr.original;
           const link = r.link;
           const open = () => (link ? void router?.navigate(link) : onOpen(r.key));
           return (
             <TableRow
               key={tr.id}
+              ref={window?.measure}
+              data-index={window ? i : undefined}
               data-key={r.key}
               data-state={r.key === opened ? "selected" : undefined}
               data-cursor={r.key === cursor || undefined}
@@ -190,7 +211,100 @@ export function DataTable({ table, pane, opened, onOpen, cursor, onCursor, rowMe
             </TableRow>
           );
         })}
+        {window && window.after > 0 && <Spacer height={window.after} columns={columnCount} />}
       </TableBody>
     </Table>
   );
+}
+
+/** Spacer stands for the rows above or below the ones drawn. */
+function Spacer({ height, columns }: { height: number; columns: number }) {
+  return (
+    <tr aria-hidden style={{ height }}>
+      <td colSpan={columns} className="border-0 p-0" />
+    </tr>
+  );
+}
+
+type TableRows = ReturnType<DataTableInstance["getRowModel"]>["rows"];
+
+/** useRowWindow draws a long table through TanStack Virtual: only the rows
+ * in view and a few around them, with a spacer row for each side to keep the
+ * scroll bar true. The cursor row is always drawn, so the focus is never
+ * lost, and moving the cursor scrolls it into view. A table that is not
+ * virtual has no window. */
+function useRowWindow(rows: TableRows, virtual: boolean, scroller: RefObject<HTMLElement | null> | undefined, cursor: string | undefined) {
+  const body = useRef<HTMLTableSectionElement>(null);
+  // A parent's ref is set after its children's layout effects have run, so
+  // the first draw may find no scroller. Draw again once everything is mounted.
+  const [, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  // margin is how far the first row is from the scroller's top: the facts
+  // above the table, and its heading.
+  const [margin, setMargin] = useState(0);
+  // The facts above can change height at any draw, so it is measured at every
+  // one; setMargin ignores a value it already has.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const el = scroller?.current;
+    const first = body.current;
+    if (!virtual || !el || !first) return;
+    setMargin(Math.round(first.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop));
+  });
+  const at = useMemo(() => (cursor === undefined || !virtual ? -1 : rows.findIndex((r) => r.original.key === cursor)), [rows, cursor, virtual]);
+  const rangeExtractor = useMemo(
+    () => (range: Parameters<typeof defaultRangeExtractor>[0]) => {
+      const drawn = defaultRangeExtractor(range);
+      if (at < 0 || at >= range.count || (at >= drawn[0] && at <= drawn[drawn.length - 1])) return drawn;
+      return at < drawn[0] ? [at, ...drawn] : [...drawn, at];
+    },
+    [at],
+  );
+  // The virtualizer's functions are not memoized, and nothing here passes them to a memoized component.
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: virtual ? rows.length : 0,
+    getScrollElement: () => scroller?.current ?? null,
+    estimateSize: () => rowHeight,
+    overscan: 10,
+    scrollMargin: margin,
+    scrollPaddingStart: headingHeight,
+    getItemKey: (i) => rows[i]?.id ?? i,
+    rangeExtractor,
+  });
+
+  // The cursor row scrolls into view, and, if the focus was in the table or
+  // nowhere (a row that was drawn lost it), takes the focus when it is drawn.
+  const wantFocus = useRef<string | undefined>(undefined);
+  const moved = useEffectEvent((key: string) => {
+    if (!virtual || at < 0) return;
+    virtualizer.scrollToIndex(at, { align: "auto" });
+    const active = document.activeElement;
+    if (!active || active === document.body || body.current?.contains(active)) wantFocus.current = key;
+  });
+  useEffect(() => {
+    if (cursor !== undefined) moved(cursor);
+  }, [cursor]);
+  const items = virtual ? virtualizer.getVirtualItems() : [];
+  // After each draw, a cursor row that was not drawn before may be there.
+  useEffect(() => {
+    if (wantFocus.current === undefined) return;
+    const tr = Array.from(body.current?.querySelectorAll<HTMLElement>("tr[data-key]") ?? []).find((el) => el.dataset.key === wantFocus.current);
+    if (!tr) return;
+    wantFocus.current = undefined;
+    if (document.activeElement !== tr) tr.focus({ preventScroll: true });
+  });
+
+  if (!virtual) return { window: undefined, body };
+  const first = items[0];
+  const last = items[items.length - 1];
+  return {
+    body,
+    window: {
+      rows: items.map((item) => ({ tr: rows[item.index], i: item.index })),
+      measure: virtualizer.measureElement,
+      before: first ? Math.max(0, first.start - margin) : 0,
+      after: last ? Math.max(0, virtualizer.getTotalSize() - (last.end - margin)) : 0,
+    },
+  };
 }

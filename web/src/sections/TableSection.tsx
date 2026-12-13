@@ -187,6 +187,7 @@ export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setVie
         <DataTable
           table={table}
           pane={pane}
+          scroller={list}
           opened={view.row}
           onOpen={onOpen ?? ((key) => setView({ row: key }, true))}
           cursor={cursorRow?.key}
@@ -267,7 +268,7 @@ export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setVie
 
 /** pageRows is how many rows a page key moves: the rows the list shows. */
 function pageRows(list: HTMLElement | null): number {
-  const row = list?.querySelector<HTMLElement>("tbody tr");
+  const row = list?.querySelector<HTMLElement>("tbody tr[data-key]");
   const head = list?.querySelector<HTMLElement>("thead")?.offsetHeight ?? 0;
   if (!list || !row?.offsetHeight || !list.clientHeight) return 10; // not laid out
   return Math.max(1, Math.floor((list.clientHeight - head) / row.offsetHeight));
