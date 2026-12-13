@@ -255,8 +255,9 @@ at the end of each row appears only on a section that has an action on a row. An
 action that needs more than a row may open a box that asks for one line of text,
 as `o` does in Records; a line it refuses stays in the box, with the reason. The
 actions built so far are `w` and `t` on the stock sections and a stock's page
-(see Stocks › Stocks and The stock key `t`), and the keys that open pages in
-Records and Research › Investigations (see below).
+(see Stocks › Stocks and The stock key `t`), the keys that open pages in
+Records and Research › Investigations, and Portfolio › Paper book's keys (see
+below).
 
 **Confirmation.** An action that changes something asks first, in a dialog
 with its question, its warning and the exact terms it will send, such as the
@@ -266,8 +267,9 @@ was changed." **Yes** or `y` runs the action. In the terminal app, too, `y`
 says yes and any other key says no.
 
 **Forms.** An action that needs several values opens a form, as the terminal
-app's does: a title, a line about what it does, and text fields, each with a hint
-under it. The caret starts in the field the terminal app starts in. Enter in a
+app's does: a title, a line about what it does, and its fields, each with a hint
+under it. A field is a text field, or a list where the terminal app offers a
+choice (`choices` on `FormField`), such as the strategy in Paper book's `p`. The caret starts in the field the terminal app starts in. Enter in a
 field moves to the next one, and in the last one sends the form; Esc or
 **Cancel** closes it. When the server refuses what was typed, the form stays
 open and says why under the fields.
@@ -478,8 +480,8 @@ Five sections, as in the terminal app's Portfolio tab. Holdings and Orders read
 the Alpaca paper account (`GET /v1/broker-account`, every 15 seconds). Paper
 book, Fills and Deposits read one of Mantik's own paper books (`GET
 /v1/capped-books/{id}/owner-view`; Paper book every 15 seconds, Fills and
-Deposits every 60). All five are read-only: pausing or retiring a strategy,
-clearing a halt and recording a deposit are not in the web app yet.
+Deposits every 60). Paper book has the terminal app's keys for changing the
+book; the other four only read.
 
 **Which book.** The terminal app takes the first book in `GET
 /v1/trading-records` and `n` moves to the next. The web app shows the first
@@ -529,6 +531,40 @@ with, its deposits, account type, **Changes recorded** (the book's version) and
 **As of**, the time of its figures; **Trading so far** (bought, sold, fees, fills), **Holdings**,
 **Strategies** and **Safety brakes**. Each strategy shows its strategy, stage,
 status (active, paused or retired), gate, last budget and last review.
+
+**Keys.** As in the terminal app: `p` pauses a strategy, `u` resumes one, `x`
+retires one, `c` clears a halt, `d` records a $500 deposit and `n` moves to the
+next book. Each acts on the book the page shows. The first five run
+`mantik book` through [`POST /api/jobs`](#get-apijobs-post-apijobs) with kind
+`book`:
+
+1. The page reads [`GET /api/book-actions`](#get-apibook-actionsbookid) for
+   the book's version and what each key can act on. When there is nothing to
+   act on it says so in the terminal app's words, such as "The book is not
+   halted." or "No strategy in this book can be resumed.", and sends nothing.
+2. `p`, `u` and `x` ask for the strategy in a list of only the strategies the
+   action can change: pause offers strategies that are neither paused nor
+   retired, resume the paused ones that are not retired, and retire every one
+   that is not retired. `d` asks when the money arrived (now, in UTC, to start
+   with) and for the receipt, for the deposit that is due. `c` asks nothing.
+3. The page sends the book, the version it read, the action and the owner's
+   choice. The server reads the book again and builds the terms; the
+   confirmation shows the terminal app's question and warning, and under them
+   "Paper book <id>, after change <version>. Nothing is recorded if the book
+   changes first." Retire's warning says it is permanent.
+4. On yes the server runs `mantik book` only if the book is still at that
+   version and the terms it builds again have the pin the owner was shown.
+   Otherwise the page says "Paper book <id> changed after you saw it: it is
+   now after change <n>, not <m>. Nothing was recorded." If the book changes
+   after that check, the service refuses the stale version, and when the run
+   ends the page says mantik book's reason: "… failed: owner service refused
+   the action (HTTP 409): the book changed since that version, …; nothing was
+   recorded."
+5. When the run ends, Paper book, Fills and Deposits read the book again.
+
+`n` moves to the next book the service lists, after the last back to the
+first, by changing `?book=`, as the book buttons do. With one book it says
+"There is only one paper book."
 
 ### Portfolio › Fills
 
@@ -1381,6 +1417,7 @@ program and its arguments from it and never starts a shell. It runs only:
 | `research` | none | `mantik research --api-url <service> --dir <state>`. |
 | `daily-brief` | none | `mantik daily-brief --url <service> --book <first paper book> --date <today in New York> --outbox <state>/briefs`. The book is read from `/v1/trading-records`. |
 | `recheck` | `exception` | `mantik recover --api-url <service> --exception <exception> --operation recheck --request-id web-<time>`. `exception` is a recorded problem's id: letters, digits and `_ . : -`, at most 128, starting with a letter or digit. The server names the service and makes a new request identity for each run; the browser sends neither. It is the only way to run `recover`, and only with `recheck`. |
+| `book` | `book`, `version`, `action`, `strategy`, `received_at`, `receipt`, `confirmed`, `action_id`, `pin` | `mantik book --api-url <service> --id <book> --action <action> --action-id <id> --expected-version <version> --confirm <pin>`, with `--strategy-id`, or `--amount 500 --source <receipt> --effective-at <time>` for a deposit. The server builds the terms with `internal/bookaction`, as the terminal app does, and gives the run the service token in `MANTIK_API_TOKEN`, never in the arguments. See below. |
 
 `investigate`, `research` and `daily-brief` are the runs of Runs › Start a run
 that need what only the server knows: the service's address and the private
@@ -1393,9 +1430,25 @@ makes the briefs directory only when there is one.
 For `systemctl` and `journalctl`, `unit` must be one of Mantik's own systemd
 user units (`mantik-*.service` or `mantik-*.timer`) that `GET /api/services`
 lists at that moment. A container is not a unit here. A field that does not
-belong to the kind, such as `exception` with another kind, is refused. Every kind takes an
-optional `title` of at most 80 characters; without one the run is called
-`mantik <command>`, `Start <unit>` (with its verb), `Log of <unit>` or `Checking a problem`.
+belong to the kind, such as `exception` with another kind, is refused. Every
+kind but `book` takes an optional `title` of at most 80 characters; without
+one the run is called `mantik <command>`, `Start <unit>` (with its verb),
+`Log of <unit>` or `Checking a problem`. A book action's run is named as in
+the terminal app, such as "Pause a strategy spy-hold".
+
+A `book` request names a paper book (`book`, as `mantik book --id` takes it),
+the book's `version` the owner decided on, and an `action`:
+`pause_strategy`, `resume_strategy` and `retire_strategy` take a `strategy`;
+`owner_clear_halt` takes nothing more; `deposit` takes `received_at` (RFC
+3339) and `receipt`. The browser never sends terms. The server reads the book
+from the service and refuses, before anything runs, a version that is no
+longer the book's, a strategy the action cannot change, a halt clear on a book
+that is not halted, and a deposit when none is due. Without `confirmed` it
+answers 409 with the terms and their action ID and pin. The confirmed request
+sends `action_id` and `pin` back; the server reads the book again, builds the
+terms again with that action ID, and runs them only when the version is
+unchanged and the pin matches. The action ID is `web-<action>-<UTC time>`, or
+the due deposit's ID (`deposit-YYYY-MM-DD`) for a deposit.
 
 Answers:
 
@@ -1413,7 +1466,16 @@ Answers:
   (`--help`, or `--action show`). `title` and `warning` are the terminal app's
   question and warning, kept in `internal/commands` so both apps say the same.
   The page shows them in its confirmation dialog and, on yes, sends the request
-  again with `"confirmed": true`.
+  again with `"confirmed": true`. A book action's 409 also has `terms` ("Paper
+  book <id>, after change <version>. Nothing is recorded if the book changes
+  first."), `action_id` and `pin`, and the page sends the last two back.
+- `409 {"code":"book_changed"}` when the book is no longer at `version`, and
+  `409 {"code":"terms_changed"}` when the terms built again do not have `pin`.
+  Nothing runs, and `error` says that nothing was recorded.
+- For a book action, `400` with `bad_book` for a book ID `mantik book` would
+  refuse and `bad_terms` for terms the terminal app would not send (with its
+  reason, such as "write the time like 2026-12-11T15:04:05Z"), and `502
+  book_unreadable` when the service cannot give the book.
 - `415` when the body is not sent as JSON, and `502 host_unreadable` when the
   services cannot be listed.
 
@@ -1435,6 +1497,24 @@ the service, such as `bluesky-watch`, `investigate` and `recover`, are let in.
 The token never reaches the browser or the log. Unlike the terminal app,
 `mantik web` does not add `--api-url`: a run calls the commands' default
 address, `http://127.0.0.1:40880`, unless its arguments name another.
+
+### `GET /api/book-actions?book=<id>`
+
+What each of a paper book's owner actions can act on now, for Paper book's
+keys. The server reads the book from the service and answers
+`web.BookActions`: `book`, `version` (the change an action is decided on) and
+`actions`, keyed by `pause_strategy`, `resume_strategy`, `retire_strategy`,
+`owner_clear_halt` and `deposit`. Each has:
+
+| Field | Meaning |
+|---|---|
+| `title`, `intro` | The form's title and first line, in the terminal app's words: the action's warning, or the deposit that is due. |
+| `strategies` | For pause, resume and retire: the strategies the action can change, in the book's order. |
+| `nothing` | Why there is nothing to act on, such as "The book is not halted." |
+| `error` | Why the action cannot be offered, such as a deposit schedule that cannot be read. |
+
+A missing or malformed `book` answers `400 {"code":"bad_book"}`, and a book
+the service cannot give `502 {"code":"book_unreadable"}`.
 
 ### `GET /api/jobs/{id}`
 

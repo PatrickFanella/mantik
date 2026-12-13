@@ -27,9 +27,7 @@ import (
 // webPending is what the terminal app has and the web app does not yet: a
 // section as "tab/section", an action as "tab/section key". Remove an entry
 // when its section or action is added to web/src/sections.json.
-var webPending = []string{
-	"portfolio/book p", "portfolio/book u", "portfolio/book x", "portfolio/book c", "portfolio/book d", "portfolio/book n",
-}
+var webPending = []string{}
 
 type webTab struct {
 	ID       string `json:"id"`

@@ -16,6 +16,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"git.subcult.tv/subculture-collective/mantik/internal/account"
+	"git.subcult.tv/subculture-collective/mantik/internal/bookaction"
 	"git.subcult.tv/subculture-collective/mantik/internal/commands"
 	"git.subcult.tv/subculture-collective/mantik/internal/domain"
 	"git.subcult.tv/subculture-collective/mantik/internal/hostinfo"
@@ -372,27 +373,29 @@ func recordActions() []tuiAction {
 
 // --- the paper book --------------------------------------------------------------
 
-// bookAction shows the exact terms of an owner action on the book they were
-// read from, then sends it.
-func (m *tuiModel) bookAction(book, title, warning string, terms account.OwnerBookAction, id string) tea.Cmd {
-	terms.Confirmation = terms.ConfirmationPin(book, id)
-	if err := terms.Validate(book, id); err != nil {
-		m.say(toneBad, err.Error())
+// bookAction shows the exact terms of an owner action on the book v they were
+// read from, then sends it. internal/bookaction builds the terms, as it does
+// for mantik web.
+func (m *tuiModel) bookAction(v *account.OwnerBookView, r bookaction.Request, id string) tea.Cmd {
+	t, err := bookaction.Build(*v, r, id, m.now())
+	if err != nil {
+		m.sayBook(err)
 		return nil
 	}
-	m.overlay = &confirmOverlay{title: title + "?", lines: []string{warning, "", "Paper book " + book + ", after change " + strconv.FormatInt(terms.ExpectedVersion, 10) + ". Nothing is recorded if the book changes first."}, yes: func(m *tuiModel) tea.Cmd {
-		args := []string{"book", "--api-url", m.env.base, "--id", book, "--action", terms.Action, "--action-id", id, "--expected-version", strconv.FormatInt(terms.ExpectedVersion, 10), "--confirm", terms.Confirmation}
-		for _, f := range [][2]string{{"--strategy-id", terms.StrategyID}, {"--amount", terms.Amount}, {"--source", terms.Source}} {
-			if f[1] != "" {
-				args = append(args, f[0], f[1])
-			}
-		}
-		if !terms.EffectiveAt.IsZero() {
-			args = append(args, "--effective-at", terms.EffectiveAt.Format(time.RFC3339Nano))
-		}
-		return m.startMantik(title, nil, args...)
+	m.overlay = &confirmOverlay{title: t.Title + "?", lines: []string{t.Warning, "", t.Note()}, yes: func(m *tuiModel) tea.Cmd {
+		return m.startMantik(t.Title, nil, t.Args(m.env.base)...)
 	}}
 	return nil
+}
+
+// sayBook says why a book action has nothing to do, or what is wrong with it.
+func (m *tuiModel) sayBook(err error) {
+	var nothing bookaction.Nothing
+	if errors.As(err, &nothing) {
+		m.say(toneNone, err.Error())
+		return
+	}
+	m.say(toneBad, err.Error())
 }
 
 // book is the paper book as last read.
@@ -405,45 +408,40 @@ func (m *tuiModel) book() *account.OwnerBookView {
 }
 
 func ownerActionID(action string, now time.Time) string {
-	return "tui-" + strings.ReplaceAll(action, "_", "-") + "-" + now.UTC().Format("20060102t150405")
+	return bookaction.ActionID("tui", action, now)
 }
 
 func bookActions() []tuiAction {
-	strategy := func(title, action, warning string, fits func(account.OwnerSleeveView) bool) func(*tuiModel, *tuiRow) tea.Cmd {
+	strategy := func(action string) func(*tuiModel, *tuiRow) tea.Cmd {
 		return func(m *tuiModel, _ *tuiRow) tea.Cmd {
 			v := m.book()
 			if v == nil {
 				return nil
 			}
-			var ids []string
-			for _, s := range v.Sleeves {
-				if fits(s) {
-					ids = append(ids, s.Sleeve.StrategyID)
-				}
-			}
-			if len(ids) == 0 {
-				m.say(toneNone, "No strategy in this book can be "+map[string]string{"pause_strategy": "paused", "resume_strategy": "resumed", "retire_strategy": "retired"}[action]+".")
+			ids, err := bookaction.Strategies(*v, action)
+			if err != nil {
+				m.sayBook(err)
 				return nil
 			}
-			return m.ask(&formOverlay{title: title, intro: warning, fields: []*formField{choiceField("Strategy", "Use ← and → to choose.", ids...)}, submit: func(m *tuiModel, values []string) (tea.Cmd, error) {
-				return m.bookAction(v.Config.ID, title+" "+values[0], warning, account.OwnerBookAction{ExpectedVersion: v.Version, Action: action, StrategyID: values[0]}, ownerActionID(action, m.now())), nil
+			return m.ask(&formOverlay{title: bookaction.Title(action), intro: bookaction.Warning(action), fields: []*formField{choiceField("Strategy", "Use ← and → to choose.", ids...)}, submit: func(m *tuiModel, values []string) (tea.Cmd, error) {
+				return m.bookAction(v, bookaction.Request{Action: action, Strategy: values[0]}, ownerActionID(action, m.now())), nil
 			}})
 		}
 	}
 	return []tuiAction{
-		{"p", "pause a strategy", strategy("Pause a strategy", "pause_strategy", "A paused strategy opens no new position. You can resume it.", func(s account.OwnerSleeveView) bool { return !s.Paused && !s.Retired })},
-		{"u", "resume", strategy("Resume a strategy", "resume_strategy", "The strategy may open new positions again.", func(s account.OwnerSleeveView) bool { return s.Paused && !s.Retired })},
-		{"x", "retire", strategy("Retire a strategy", "retire_strategy", "This is permanent. A retired strategy can never trade in this book again.", func(s account.OwnerSleeveView) bool { return !s.Retired })},
+		{"p", "pause a strategy", strategy(bookaction.Pause)},
+		{"u", "resume", strategy(bookaction.Resume)},
+		{"x", "retire", strategy(bookaction.Retire)},
 		{"c", "clear a halt", func(m *tuiModel, _ *tuiRow) tea.Cmd {
 			v := m.book()
-			switch {
-			case v == nil:
-			case !v.Halted:
-				m.say(toneNone, "The book is not halted.")
-			default:
-				return m.bookAction(v.Config.ID, "Clear the halt", "Trading may start again. Find out why it halted first.", account.OwnerBookAction{ExpectedVersion: v.Version, Action: "owner_clear_halt"}, ownerActionID("owner_clear_halt", m.now()))
+			if v == nil {
+				return nil
 			}
-			return nil
+			if err := bookaction.Halted(*v); err != nil {
+				m.sayBook(err)
+				return nil
+			}
+			return m.bookAction(v, bookaction.Request{Action: bookaction.ClearHalt}, ownerActionID(bookaction.ClearHalt, m.now()))
 		}},
 		{"n", "next book", func(m *tuiModel, _ *tuiRow) tea.Cmd {
 			if m.home == nil || len(m.home.Books) < 2 {
@@ -460,34 +458,20 @@ func bookActions() []tuiAction {
 			if v == nil {
 				return nil
 			}
-			if v.Config.FundingMode != account.OwnerReceipts {
-				m.say(toneNone, "This book adds its own scheduled deposits; there is nothing to record.")
-				return nil
-			}
-			due, err := v.Config.DueDeposits(m.now())
+			due, err := bookaction.DueDeposit(*v, m.now())
 			if err != nil {
-				m.say(toneBad, err.Error())
+				m.sayBook(err)
 				return nil
 			}
-			due = slices.DeleteFunc(due, func(d account.BookCommand) bool {
-				return slices.ContainsFunc(v.Deposits, func(have account.BookCommand) bool { return have.ID == d.ID })
-			})
-			if len(due) == 0 {
-				m.say(toneNone, "No deposit is due.")
-				return nil
-			}
-			return m.ask(&formOverlay{title: "Record a $500 deposit", intro: "For the deposit due on " + due[0].EffectiveAt.Local().Format("2 Jan 2006") + ".", fields: []*formField{
+			return m.ask(&formOverlay{title: bookaction.DepositTitle, intro: bookaction.DueLine(due), fields: []*formField{
 				textField("Received at", "When the money arrived, in UTC.", m.now().UTC().Format("2006-01-02T15:04:05Z")),
 				textField("Receipt", "A reference without anything secret. It is kept forever.", ""),
 			}, submit: func(m *tuiModel, values []string) (tea.Cmd, error) {
-				at, err := time.Parse(time.RFC3339, values[0])
+				at, err := bookaction.ReadDeposit(values[0], values[1])
 				if err != nil {
-					return nil, errors.New("write the time like 2026-12-11T15:04:05Z")
+					return nil, err
 				}
-				if values[1] == "" {
-					return nil, errors.New("name the receipt")
-				}
-				return m.bookAction(v.Config.ID, "Record a $500 deposit", "Received "+at.Local().Format("2 Jan 2006 15:04")+", "+values[1]+".", account.OwnerBookAction{ExpectedVersion: v.Version, Action: "deposit", Amount: "500", Source: values[1], EffectiveAt: at.UTC()}, due[0].ID), nil
+				return m.bookAction(v, bookaction.Request{Action: bookaction.Deposit, ReceivedAt: at, Receipt: values[1]}, due.ID), nil
 			}})
 		}},
 	}

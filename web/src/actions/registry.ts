@@ -11,6 +11,7 @@ import { stockLink } from "@/lib/stock";
 import { collectorUnit, collectorWarning } from "@/sections/collector";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
+import { bookActions } from "./book";
 import { askInvestigate } from "./investigate";
 import { runs } from "./runs";
 import { postActions, watchActions } from "./bluesky";
@@ -50,6 +51,7 @@ export const sectionActions: Record<string, Action[]> = {
   "stocks/all": stockActions,
   "portfolio/account": stockActions,
   "portfolio/orders": stockActions,
+  "portfolio/book": bookActions,
   "system/data": stockActions,
   "system/problems": problemActions,
   "system/services": serviceActions,

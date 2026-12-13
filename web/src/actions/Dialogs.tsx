@@ -172,11 +172,11 @@ function sentence(text: string): string {
 }
 
 /** FormDialog shows a Form, as the terminal app's formOverlay does: Enter in
- * a field moves to the next one and, in the last, submits; Esc cancels. While
- * submit runs the form waits; an error it throws is shown under the fields and
- * the form stays open. */
+ * a field moves to the next one and, in the last, submits; Esc cancels. A field
+ * with options is a list to pick from. While submit runs the form waits; an
+ * error it throws is shown under the fields and the form stays open. */
 export function FormDialog({ form, onDone, onClose }: { form: Form; onDone: () => void; onClose: () => void }) {
-  const [values, setValues] = useState(() => form.fields.map((f) => f.value ?? ""));
+  const [values, setValues] = useState(() => form.fields.map((f) => f.value ?? f.options?.[0] ?? ""));
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const id = useId();
@@ -217,26 +217,27 @@ export function FormDialog({ form, onDone, onClose }: { form: Form; onDone: () =
                 {f.label}
               </label>
               {f.options ? (
-                // A choice, like the terminal app's choiceField.
                 <select
                   id={`${id}-${i}`}
                   ref={(el) => {
                     inputs.current[i] = el;
                   }}
                   aria-describedby={f.hint ? `${id}-${i}-hint` : undefined}
+                  aria-invalid={error !== undefined}
                   value={values[i]}
                   onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && i < last) {
-                      e.preventDefault();
-                      inputs.current[i + 1]?.focus();
-                    }
+                    // A list does not send its form on Enter by itself.
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    if (i < last) inputs.current[i + 1]?.focus();
+                    else if (!busy) void submit();
                   }}
-                  className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+                  className="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2 py-1 font-mono text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
                 >
-                  {f.options.map((o) => (
-                    <option key={o} value={o}>
-                      {o}
+                  {f.options.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
                     </option>
                   ))}
                 </select>

@@ -3,12 +3,13 @@
 // useActions().
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { tabs } from "@/layout/tabs";
 import { toneClass } from "@/table/DataTable";
 import type { Row, Tone } from "@/table/pane";
 import { cn } from "@/lib/utils";
 import type { JobRequest } from "@/jobs/api";
+import type { TableView } from "@/layout/search";
 import { startJob, type StartOptions } from "@/jobs/start";
 import { AskDialog, ConfirmDialog, FormDialog, KeysDialog, StockDialog } from "./Dialogs";
 import { focusFilter, isControl, isTextField, keyName, layerOpen } from "./keys";
@@ -57,6 +58,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function ActionsProvider({ children }: { children: ReactNode }) {
   const { tab, section } = useParams({ strict: false }) as { tab?: string; section?: string };
+  const view = useSearch({ strict: false }) as TableView;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const actions = actionsFor(tab, section);
@@ -101,7 +103,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       perform: (action: Action) => performer.current?.(action),
     };
   }, [navigate, queryClient, say]);
-  const context = useCallback((row?: Row): ActionContext => ({ row, ...tools }), [tools]);
+  const context = useCallback((row?: Row): ActionContext => ({ row, view, ...tools }), [tools, view]);
 
   const run = useCallback(
     (action: Action, row?: Row) => {

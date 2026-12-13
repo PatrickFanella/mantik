@@ -31,7 +31,9 @@ import (
 //   - mantik recover --operation recheck of one recorded problem, against this
 //     server's service;
 //   - mantik investigate, research and daily-brief, which the server builds
-//     from a stock, a question and a writer (runs.go).
+//     from a stock, a question and a writer (runs.go);
+//   - mantik book with an owner action on a paper book, built by
+//     internal/bookaction from the book as the service has it (book.go).
 //
 // Everything else is refused with 400 before anything runs.
 
@@ -46,7 +48,7 @@ const helpTimeout = 10 * time.Second
 // must be left out.
 type JobRequest struct {
 	// Kind is "mantik", "systemctl", "journalctl", "recheck", "investigate",
-	// "research" or "daily-brief".
+	// "research", "daily-brief" or "book".
 	Kind string `json:"kind"`
 	// Command is a mantik command from GET /api/commands.
 	Command string `json:"command,omitempty"`
@@ -58,6 +60,9 @@ type JobRequest struct {
 	Settings string `json:"settings,omitempty"`
 	// Confirmed says the owner said yes to the warning a 409 answer gave.
 	Confirmed bool `json:"confirmed,omitempty"`
+	// Book, Version, Action, Strategy, ReceivedAt, Receipt, ActionID and Pin
+	// are an owner action on a paper book; see BookRequest.
+	BookRequest
 	// Verb is systemctl's start, restart or stop.
 	Verb string `json:"verb,omitempty"`
 	// Unit is one of Mantik's systemd user units, for systemctl and journalctl.
@@ -101,6 +106,12 @@ type Confirmation struct {
 	Code    string `json:"code"`
 	Title   string `json:"title"`
 	Warning string `json:"warning"`
+	// Terms are the exact terms a book action sends, as the terminal app
+	// shows them under its warning. ActionID and Pin identify them; the
+	// confirmed request sends both back.
+	Terms    string `json:"terms,omitempty"`
+	ActionID string `json:"action_id,omitempty"`
+	Pin      string `json:"pin,omitempty"`
 }
 
 // CommandList is what GET /api/commands answers.
@@ -153,12 +164,16 @@ func (s *Server) jobs() http.Handler {
 	})
 }
 
-// refusal is a request the server will not run, in the reader's words.
-type refusal struct{ message, code string }
+// refusal is a request the server will not run, in the reader's words. Its
+// status is 400 unless it says otherwise.
+type refusal struct {
+	message, code string
+	status        int
+}
 
 func (r refusal) Error() string { return r.message }
 
-func refuse(code, message string) error { return refusal{message, code} }
+func refuse(code, message string) error { return refusal{message, code, http.StatusBadRequest} }
 
 func (s *Server) startJob(w http.ResponseWriter, r *http.Request) {
 	if media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || media != "application/json" {
@@ -184,7 +199,7 @@ func (s *Server) startJob(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(ask.answer)
 		return
 	case errors.As(err, &no):
-		writeJSON(w, http.StatusBadRequest, no.message, no.code)
+		writeJSON(w, no.status, no.message, no.code)
 		return
 	case err != nil:
 		s.cfg.Log.Warn("a run cannot be checked", "error", err)
@@ -222,10 +237,18 @@ func (s *Server) jobArgv(ctx context.Context, req JobRequest) (title string, env
 		return "", nil, nil, refuse("not_allowed", req.Kind+" takes no stock, question or writer")
 	}
 	mantikOnly := req.Command != "" || req.Arguments != "" || req.Settings != "" || req.Confirmed
+	if req.Kind != "book" && req.BookRequest != (BookRequest{}) {
+		return "", nil, nil, refuse("not_allowed", "only a book action takes a book")
+	}
 	if req.Kind != "recheck" && req.Exception != "" {
 		return "", nil, nil, refuse("not_allowed", req.Kind+" takes no problem")
 	}
 	switch req.Kind {
+	case "book":
+		if req.Command != "" || req.Arguments != "" || req.Settings != "" || req.Verb != "" || req.Unit != "" {
+			return "", nil, nil, refuse("not_allowed", "a book action takes a book, its version and the action's terms only")
+		}
+		return s.bookArgv(ctx, req)
 	case "investigate", "research", "daily-brief":
 		title, argv, err = s.runArgv(ctx, req)
 		return title, nil, argv, err
@@ -288,7 +311,7 @@ func (s *Server) jobArgv(ctx context.Context, req JobRequest) (title string, env
 		}
 		return title, nil, []string{"systemctl", "--user", req.Verb, req.Unit}, nil
 	}
-	return "", nil, nil, refuse("not_allowed", "mantik web runs mantik, systemctl or journalctl only")
+	return "", nil, nil, refuse("not_allowed", "mantik web does not run that kind")
 }
 
 // mantikUnit accepts one of Mantik's own systemd user units that the services
