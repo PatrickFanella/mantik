@@ -29,6 +29,7 @@ type fakeHost struct{}
 func (fakeHost) Units(context.Context) ([]hostinfo.Unit, error) {
 	return []hostinfo.Unit{{Unit: hostinfo.SupervisorUnit, Active: "failed", Sub: "failed"}}, nil
 }
+func (fakeHost) Log(context.Context, hostinfo.Unit) ([]string, error) { return nil, nil }
 func (fakeHost) Safety(context.Context, hostinfo.Unit) overview.Safety {
 	return overview.Safety{Text: "the supervisor is not running"}
 }

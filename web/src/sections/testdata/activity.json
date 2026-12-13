@@ -1,0 +1,79 @@
+{
+  "mode": "paper",
+  "through": 90,
+  "next_after": 90,
+  "has_more": false,
+  "items": [
+    {
+      "sequence": 81,
+      "event": {
+        "id": "ev-81",
+        "kind": "exception.recorded",
+        "observation_id": "obs-81",
+        "at": "2026-12-12T20:40:00Z",
+        "exception": {
+          "id": "exc-1",
+          "code": "quote_stale",
+          "status": "open"
+        },
+        "exception_id": "exc-1"
+      }
+    },
+    {
+      "sequence": 83,
+      "event": {
+        "id": "ev-83",
+        "kind": "observation.received",
+        "observation_id": "0123456789abcdef0123456789abcdef0123456789abcdef",
+        "at": "2026-12-12T20:41:00.5Z"
+      }
+    },
+    {
+      "sequence": 84,
+      "event": {
+        "id": "ev-84",
+        "kind": "routing_state.changed",
+        "case_id": "case-7",
+        "observation_id": "obs-84",
+        "at": "2026-12-12T20:41:30Z"
+      }
+    },
+    {
+      "sequence": 85,
+      "event": {
+        "id": "ev-85",
+        "kind": "exception.resolved",
+        "observation_id": "",
+        "at": "2026-12-12T20:42:00Z",
+        "exception_id": "exc_closed_1"
+      }
+    },
+    {
+      "sequence": 87,
+      "event": {
+        "id": "ev-87",
+        "kind": "timer.fired",
+        "observation_id": "",
+        "at": "2026-12-12T20:43:00Z"
+      }
+    },
+    {
+      "sequence": 88,
+      "event": {
+        "id": "ev-88",
+        "kind": "decision.made",
+        "observation_id": "obs_88_spy",
+        "at": "0001-01-01T00:00:00Z"
+      }
+    },
+    {
+      "sequence": 90,
+      "event": {
+        "id": "ev-90",
+        "kind": "action.sent",
+        "observation_id": "obs-90",
+        "at": "2026-12-12T20:44:00.123456789Z"
+      }
+    }
+  ]
+}

@@ -28,6 +28,7 @@ import (
 	"git.subcult.tv/subculture-collective/mantik/internal/forwardtrial"
 	"git.subcult.tv/subculture-collective/mantik/internal/loopbacktest"
 	"git.subcult.tv/subculture-collective/mantik/internal/marketscan"
+	"git.subcult.tv/subculture-collective/mantik/internal/recordlists"
 	"git.subcult.tv/subculture-collective/mantik/internal/secfilings"
 	"git.subcult.tv/subculture-collective/mantik/internal/service"
 	"git.subcult.tv/subculture-collective/mantik/internal/socialwatch"
@@ -480,7 +481,7 @@ func TestTUITheories(t *testing.T) {
 	m.do(m.refresh(true))
 	wantOnScreen(t, m, "trial failed", "RECORD", "Forward trial", "ft-0123456789abcdef on trial-book", "Outcome", "failed on "+now.Format("2006-01-02"), "Checks", "1 of 3 attempts", "dropped as a repeat")
 	// The records list and a stock's action reach the records route.
-	if !slices.ContainsFunc(recordLists, func(l [2]string) bool { return l[1] == "/v1/theory-records" }) {
+	if !slices.ContainsFunc(recordlists.All(), func(l recordlists.List) bool { return l.Path == "/v1/theory-records" }) {
 		t.Error("the records list misses theory records")
 	}
 }
