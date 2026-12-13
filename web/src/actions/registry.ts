@@ -6,6 +6,7 @@
 // "tab/section key" entry comes off webPending.
 import { stockLink } from "@/lib/stock";
 import { servicePath } from "@/sections/records";
+import { stockActions } from "./stock";
 import type { Action, Destination } from "./types";
 
 /** openRecords shows a service path under Records › Opened, as openRecords in
@@ -35,6 +36,9 @@ const openAPath: Action = {
 };
 
 export const sectionActions: Record<string, Action[]> = {
+  "portfolio/account": stockActions,
+  "portfolio/orders": stockActions,
+  "system/data": stockActions,
   // noteActions: its "n" is not built yet.
   "research/notes": [
     {

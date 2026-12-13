@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -52,6 +52,15 @@ describe("the stock page", () => {
     // The Stocks tab's section bar stays, with no section open.
     const bar = screen.getByRole("navigation", { name: "Stocks sections" });
     expect(within(bar).getAllByRole("link").map((a) => a.getAttribute("aria-current"))).toEqual([null, null, null]);
+  });
+
+  it("links to the theories tried on the stock, in Records › Opened", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(200, answers.full)));
+    const router = renderAt("/stocks/NVDA");
+    const link = await screen.findByRole("link", { name: "Theories tried on NVDA" });
+    expect(link.getAttribute("href")).toBe("/records/list?path=%2Fv1%2Ftheory-records%2Fstocks%2FNVDA");
+    fireEvent.click(link);
+    await waitFor(() => expect(router.state.location.href).toBe("/records/list?path=%2Fv1%2Ftheory-records%2Fstocks%2FNVDA"));
   });
 
   it("says outside regular hours that the price is the last of all exchanges, 15 minutes late", async () => {

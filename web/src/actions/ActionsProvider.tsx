@@ -67,7 +67,9 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
 
   const openPage = useCallback((to: Destination) => void navigate({ to: "/$tab/$section", params: { tab: to.tab, section: to.section }, search: to.search }), [navigate]);
   const ask = useCallback((form: Ask) => setLayer({ kind: "ask", form }), []);
-  const context = useCallback((row?: Row): ActionContext => ({ row, say, go: openPage, ask }), [say, openPage, ask]);
+  // The path is in the URL, so Back returns to the section that opened it.
+  const openRecords = useCallback((path: string) => openPage({ tab: "records", section: "list", search: { path } }), [openPage]);
+  const context = useCallback((row?: Row): ActionContext => ({ row, say, go: openPage, ask, openRecords }), [say, openPage, ask, openRecords]);
 
   const run = useCallback(
     (action: Action, row?: Row) => {

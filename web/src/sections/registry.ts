@@ -16,6 +16,7 @@ import { OpenedSection, RecordListsSection } from "./Records";
 import { CasesSection, MethodsSection, NewsCasesSection, QuestionsSection, TrialsSection } from "./ResearchRecords";
 import { ServicesSection } from "./Services";
 import { AccountsSection, InsiderSection, PostsSection, ResearchStartedSection } from "./Social";
+import { TheoriesSection, TheoryOutcomesSection } from "./Theories";
 import { DecisionsSection, GatesSection, IdeasSection, WindowsSection } from "./Trading";
 import type { SectionProps } from "./types";
 
@@ -38,6 +39,8 @@ export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "trading/ideas": IdeasSection,
   "trading/decisions": DecisionsSection,
   "research/notes": InvestigationsSection,
+  "research/theories": TheoriesSection,
+  "research/theory-outcomes": TheoryOutcomesSection,
   "research/briefs": BriefsSection,
   "research/cases": CasesSection,
   "research/news": NewsCasesSection,

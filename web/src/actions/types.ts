@@ -28,6 +28,9 @@ export interface ActionContext {
   /** say shows a line at the foot of the page, like the terminal app's status
    * line. */
   say: (text: string, tone?: Tone) => void;
+  /** openRecords opens a service path in Records › Opened, as the terminal
+   * app's openRecords does. */
+  openRecords: (path: string) => void;
   /** go opens a page, as a link to it would. */
   go: (to: Destination) => void;
   /** ask shows a box that asks for one line of text. */

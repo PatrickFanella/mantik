@@ -1,0 +1,1829 @@
+{
+  "checks": [
+    {
+      "schema": "mantik-theory-check-v1",
+      "set_id": "20261212T041445Z-LEE",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "LEE",
+      "strategy_id": "",
+      "name": "n",
+      "status": "lead",
+      "reason": "it passed the filter",
+      "score": 0.9712345,
+      "inputs": {
+        "assets": null,
+        "from": "2021-12-13",
+        "to": "2026-12-11",
+        "sessions": 1255,
+        "warmup": 5,
+        "cash": "1000.00",
+        "account": "cash",
+        "unlevered": true,
+        "base_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "stress_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "bar_rule": "adjusted bars, known at the close",
+        "action_rule": "known on the ex date",
+        "splits": 1,
+        "dividends": 20,
+        "cutoff_note": "no cutoff published",
+        "data_sha256": "0123abcd",
+        "engine_version": "",
+        "family": "",
+        "trials": [
+          "trial-1"
+        ],
+        "requests": 0,
+        "bars_inserted": 0,
+        "bars_corrected": 0
+      },
+      "results": {
+        "base": {
+          "role": "base",
+          "slippage_bps": "5.00",
+          "sessions": 1255,
+          "net_return": "0.1234",
+          "sharpe": 0.0625,
+          "max_drawdown": "0.2",
+          "fills": 40,
+          "refusals": 0,
+          "cash_days": 300
+        },
+        "stress": {
+          "role": "stress",
+          "slippage_bps": "10",
+          "sessions": 1255,
+          "net_return": "-0.01",
+          "max_drawdown": "not a number",
+          "fills": 40,
+          "refusals": 0,
+          "cash_days": 0
+        },
+        "neighbours": [
+          {
+            "role": "neighbour",
+            "change": "windows halved",
+            "skipped": "the rule has no window",
+            "fills": 0,
+            "refusals": 0,
+            "cash_days": 0
+          },
+          {
+            "role": "",
+            "fills": 0,
+            "refusals": 0,
+            "cash_days": 0
+          }
+        ],
+        "years": [
+          {
+            "year": 2025,
+            "sessions": 250,
+            "net_return": "0.05"
+          },
+          {
+            "year": 2026,
+            "sessions": 1,
+            "net_return": "-0.001"
+          }
+        ],
+        "whole": {
+          "from": "2021-12-13",
+          "to": "2026-12-11",
+          "sessions": 1255,
+          "net_return": "0.1234",
+          "sharpe": 0.0625
+        },
+        "before_cutoff": {
+          "sessions": 0
+        },
+        "after_cutoff": {
+          "from": "2025-01-02",
+          "to": "2026-12-11",
+          "sessions": 3,
+          "net_return": "0.01",
+          "unavailable": "too few sessions"
+        },
+        "deflated": {
+          "value": 0.97,
+          "theories": 1,
+          "trial_sharpe_sd": 0.5,
+          "observations": 0
+        }
+      },
+      "started_at": "0001-01-01T00:00:00Z",
+      "checked_at": "2026-12-12T04:14:45Z"
+    },
+    {
+      "schema": "mantik-theory-check-v1",
+      "set_id": "20261212T041445Z-LEE",
+      "number": 3,
+      "attempt": 1,
+      "symbol": "LEE",
+      "strategy_id": "",
+      "name": "n",
+      "status": "lead",
+      "reason": "it passed the filter",
+      "inputs": {
+        "assets": null,
+        "warmup": 5,
+        "cash": "1000.00",
+        "account": "cash",
+        "unlevered": true,
+        "base_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "stress_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "bar_rule": "",
+        "action_rule": "",
+        "splits": 0,
+        "dividends": 0,
+        "cutoff_note": "no cutoff published",
+        "engine_version": "",
+        "family": "",
+        "trials": null,
+        "requests": 0,
+        "bars_inserted": 0,
+        "bars_corrected": 0
+      },
+      "started_at": "0001-01-01T00:00:00Z",
+      "checked_at": "2026-12-12T04:14:45Z"
+    },
+    {
+      "schema": "mantik-theory-check-v1",
+      "set_id": "20261211T150000Z-JOF",
+      "number": 1,
+      "attempt": 1,
+      "symbol": "LEE",
+      "strategy_id": "",
+      "name": "n",
+      "status": "dropped",
+      "reason": "it never traded",
+      "inputs": {
+        "assets": null,
+        "warmup": 5,
+        "cash": "1000.00",
+        "account": "cash",
+        "unlevered": true,
+        "base_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "stress_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "bar_rule": "",
+        "action_rule": "",
+        "splits": 0,
+        "dividends": 0,
+        "cutoff_note": "no cutoff published",
+        "engine_version": "",
+        "family": "",
+        "trials": null,
+        "requests": 0,
+        "bars_inserted": 0,
+        "bars_corrected": 0
+      },
+      "started_at": "0001-01-01T00:00:00Z",
+      "checked_at": "2026-12-12T04:14:45Z"
+    },
+    {
+      "schema": "mantik-theory-check-v1",
+      "set_id": "20261211T150000Z-JOF",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "LEE",
+      "strategy_id": "",
+      "name": "n",
+      "status": "failed",
+      "reason": "Alpaca timed out",
+      "inputs": {
+        "assets": null,
+        "warmup": 5,
+        "cash": "1000.00",
+        "account": "cash",
+        "unlevered": true,
+        "base_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "stress_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "bar_rule": "",
+        "action_rule": "",
+        "splits": 0,
+        "dividends": 0,
+        "cutoff_note": "no cutoff published",
+        "engine_version": "",
+        "family": "",
+        "trials": null,
+        "requests": 0,
+        "bars_inserted": 0,
+        "bars_corrected": 0
+      },
+      "started_at": "0001-01-01T00:00:00Z",
+      "checked_at": "2026-12-12T04:14:45Z"
+    },
+    {
+      "schema": "mantik-theory-check-v1",
+      "set_id": "20261211T150000Z-JOF",
+      "number": 3,
+      "attempt": 1,
+      "symbol": "LEE",
+      "strategy_id": "",
+      "name": "n",
+      "status": "failed",
+      "reason": "Alpaca timed out",
+      "inputs": {
+        "assets": null,
+        "warmup": 5,
+        "cash": "1000.00",
+        "account": "cash",
+        "unlevered": true,
+        "base_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "stress_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "bar_rule": "",
+        "action_rule": "",
+        "splits": 0,
+        "dividends": 0,
+        "cutoff_note": "no cutoff published",
+        "engine_version": "",
+        "family": "",
+        "trials": null,
+        "requests": 0,
+        "bars_inserted": 0,
+        "bars_corrected": 0
+      },
+      "started_at": "0001-01-01T00:00:00Z",
+      "checked_at": "2026-12-12T04:14:45Z"
+    },
+    {
+      "schema": "mantik-theory-check-v1",
+      "set_id": "20261211T150000Z-JOF",
+      "number": 3,
+      "attempt": 2,
+      "symbol": "LEE",
+      "strategy_id": "",
+      "name": "n",
+      "status": "failed",
+      "reason": "Alpaca timed out again",
+      "inputs": {
+        "assets": null,
+        "warmup": 5,
+        "cash": "1000.00",
+        "account": "cash",
+        "unlevered": true,
+        "base_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "stress_cost": {
+          "version": "",
+          "fee_bps": "",
+          "slippage_bps": ""
+        },
+        "bar_rule": "",
+        "action_rule": "",
+        "splits": 0,
+        "dividends": 0,
+        "cutoff_note": "no cutoff published",
+        "engine_version": "",
+        "family": "",
+        "trials": null,
+        "requests": 0,
+        "bars_inserted": 0,
+        "bars_corrected": 0
+      },
+      "started_at": "0001-01-01T00:00:00Z",
+      "checked_at": "2026-12-12T04:14:45Z"
+    }
+  ],
+  "empty_outcomes": {
+    "schema": "mantik-theory-outcomes-v1",
+    "as_of": "2026-12-12T04:14:45Z",
+    "investigations": 1,
+    "limited": false,
+    "proposed": 1,
+    "not_kept": 1,
+    "repeats": 0,
+    "kept": {
+      "tried": 0,
+      "waiting": 0,
+      "unchecked": 0,
+      "check_dropped": 0,
+      "leads": 0,
+      "in_trial": 0,
+      "trial_passed": 0,
+      "trial_failed": 0,
+      "trial_aborted": 0
+    },
+    "kinds": null,
+    "signals": null,
+    "cadences": null
+  },
+  "full": {
+    "20261211T150000Z-JOF": {
+      "id": "20261211T150000Z-JOF",
+      "schema": "mantik-theory-set-v1",
+      "symbol": "JOF",
+      "note_at": "2026-12-11T04:14:45Z",
+      "proposer": {
+        "provider": "codex",
+        "prompt_sha256": "cd34"
+      },
+      "summary": "A summary.",
+      "evidence": [
+        {
+          "id": "P1",
+          "kind": "price",
+          "at": "2026-12-11",
+          "source": "alpaca",
+          "text": "LEE closed down 4%."
+        },
+        {
+          "id": "N2",
+          "kind": "news",
+          "source": "benzinga",
+          "text": "Insiders bought $200,000 of LEE."
+        }
+      ],
+      "theories": [
+        {
+          "number": 1,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "JOF"
+          ],
+          "reason": "Falls after insider buying have reversed dropped_rule.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-dropped_rule",
+          "name": "dropped_rule",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 2,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "JOF"
+          ],
+          "reason": "Falls after insider buying have reversed failed_once.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-failed_once",
+          "name": "failed_once",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 3,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "JOF"
+          ],
+          "reason": "Falls after insider buying have reversed two_attempts.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-two_attempts",
+          "name": "two_attempts",
+          "kind": "expression",
+          "cadence": "daily",
+          "warmup": 5
+        },
+        {
+          "number": 4,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "JOF"
+          ],
+          "reason": "Same as before.",
+          "evidence": [
+            "P1"
+          ],
+          "status": "dropped",
+          "dropped": "it repeats theory 20261210T150000Z-LEE/1, the same rule on the same stocks",
+          "repeats": {
+            "set_id": "20261210T150000Z-LEE",
+            "number": 1
+          }
+        }
+      ],
+      "recorded_at": "2026-12-12T04:14:45Z"
+    },
+    "20261212T041445Z-LEE": {
+      "id": "20261212T041445Z-LEE",
+      "schema": "mantik-theory-set-v1",
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "summary": "A summary.",
+      "evidence": [
+        {
+          "id": "P1",
+          "kind": "price",
+          "at": "2026-12-11",
+          "source": "alpaca",
+          "text": "LEE closed down 4%."
+        },
+        {
+          "id": "N2",
+          "kind": "news",
+          "source": "benzinga",
+          "text": "Insiders bought $200,000 of LEE."
+        }
+      ],
+      "theories": [
+        {
+          "number": 1,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "Falls after insider buying have reversed waiting_rule.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-waiting_rule",
+          "name": "waiting_rule",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 2,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE",
+            "JOF"
+          ],
+          "reason": "Falls after insider buying have reversed lead_rule.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-lead_rule",
+          "name": "lead_rule",
+          "kind": "expression",
+          "cadence": "daily",
+          "warmup": 5
+        },
+        {
+          "number": 3,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEO"
+          ],
+          "reason": "Falls after insider buying have reversed lead_no_score.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-lead_no_score",
+          "name": "lead_no_score",
+          "kind": "expression",
+          "cadence": "monthly",
+          "warmup": 5
+        },
+        {
+          "number": 4,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "A guess.",
+          "evidence": [
+            "P1"
+          ],
+          "status": "dropped",
+          "dropped": "it gives no one-sentence reason"
+        }
+      ],
+      "recorded_at": "2026-12-12T04:14:45Z"
+    }
+  },
+  "outcomes": {
+    "schema": "mantik-theory-outcomes-v1",
+    "as_of": "2026-12-12T04:14:45Z",
+    "investigations": 4,
+    "limited": true,
+    "proposed": 18,
+    "not_kept": 2,
+    "repeats": 2,
+    "kept": {
+      "tried": 14,
+      "waiting": 4,
+      "unchecked": 2,
+      "check_dropped": 1,
+      "leads": 2,
+      "in_trial": 1,
+      "trial_passed": 2,
+      "trial_failed": 1,
+      "trial_aborted": 1
+    },
+    "kinds": [
+      {
+        "value": "expression",
+        "tried": 12,
+        "waiting": 4,
+        "unchecked": 0,
+        "check_dropped": 0,
+        "leads": 2,
+        "in_trial": 0,
+        "trial_passed": 0,
+        "trial_failed": 0,
+        "trial_aborted": 0
+      },
+      {
+        "value": "trend",
+        "tried": 2,
+        "waiting": 0,
+        "unchecked": 0,
+        "check_dropped": 0,
+        "leads": 0,
+        "in_trial": 0,
+        "trial_passed": 2,
+        "trial_failed": 0,
+        "trial_aborted": 0
+      }
+    ],
+    "signals": [
+      {
+        "value": "return",
+        "tried": 9,
+        "waiting": 3,
+        "unchecked": 0,
+        "check_dropped": 0,
+        "leads": 0,
+        "in_trial": 1,
+        "trial_passed": 0,
+        "trial_failed": 0,
+        "trial_aborted": 0
+      }
+    ],
+    "cadences": [
+      {
+        "value": "daily",
+        "tried": 5,
+        "waiting": 0,
+        "unchecked": 0,
+        "check_dropped": 0,
+        "leads": 0,
+        "in_trial": 0,
+        "trial_passed": 0,
+        "trial_failed": 1,
+        "trial_aborted": 0
+      },
+      {
+        "value": "weekly",
+        "tried": 9,
+        "waiting": 0,
+        "unchecked": 2,
+        "check_dropped": 0,
+        "leads": 0,
+        "in_trial": 0,
+        "trial_passed": 0,
+        "trial_failed": 0,
+        "trial_aborted": 0
+      }
+    ]
+  },
+  "records": [
+    {
+      "set_id": "20261210T150000Z-LEE",
+      "number": 1,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "stage": "repeat",
+      "failed": false,
+      "reason": "it repeats theory 20261209T150000Z-LEO/1",
+      "repeats": {
+        "set_id": "20261209T150000Z-LEO",
+        "number": 1
+      },
+      "checks": null
+    },
+    {
+      "set_id": "20261210T150000Z-LEE",
+      "number": 2,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "stage": "repeat",
+      "failed": false,
+      "reason": "it repeats an earlier theory",
+      "checks": null
+    },
+    {
+      "set_id": "20261210T150000Z-LEE",
+      "number": 3,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "rule": "rule-unchecked",
+      "stage": "unchecked",
+      "failed": false,
+      "reason": "every check failed",
+      "checks": [
+        {
+          "attempt": 1,
+          "status": "failed",
+          "reason": "",
+          "checked_at": "2026-12-12T04:14:45Z"
+        },
+        {
+          "attempt": 2,
+          "status": "failed",
+          "reason": "",
+          "checked_at": "2026-12-12T04:14:45Z"
+        },
+        {
+          "attempt": 3,
+          "status": "failed",
+          "reason": "",
+          "checked_at": "2026-12-12T04:14:45Z"
+        }
+      ]
+    },
+    {
+      "set_id": "20261210T150000Z-LEE",
+      "number": 4,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "rule": "rule-unchecked",
+      "stage": "unchecked",
+      "failed": false,
+      "reason": "the check dropped it for its data",
+      "checks": [
+        {
+          "attempt": 1,
+          "status": "dropped",
+          "reason": "",
+          "data_drop": true,
+          "checked_at": "2026-12-12T04:14:45Z"
+        }
+      ]
+    },
+    {
+      "set_id": "20261210T150000Z-LEE",
+      "number": 5,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "rule": "rule-trial",
+      "stage": "trial",
+      "failed": false,
+      "reason": "its forward trial is running",
+      "checks": [
+        {
+          "attempt": 1,
+          "status": "lead",
+          "reason": "",
+          "score": 1.2,
+          "checked_at": "2026-12-12T04:14:45Z"
+        }
+      ],
+      "trial": {
+        "id": "ftr-1/1",
+        "book_id": "trial-book",
+        "attempt": 1,
+        "window_start": "2026-12-15T04:14:45Z",
+        "window_end": "2027-06-20T04:14:45Z",
+        "outcome_deadline": "2027-07-04T04:14:45Z",
+        "admitted_at": "2026-12-12T04:14:45Z"
+      }
+    },
+    {
+      "set_id": "20261210T150000Z-LEE",
+      "number": 6,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "rule": "rule-passed",
+      "stage": "passed",
+      "failed": false,
+      "reason": "its forward trial passed",
+      "checks": [
+        {
+          "attempt": 1,
+          "status": "lead",
+          "reason": "",
+          "checked_at": "2026-12-12T04:14:45Z"
+        }
+      ],
+      "trial": {
+        "id": "ftr-1/1",
+        "book_id": "trial-book",
+        "attempt": 1,
+        "window_start": "2026-12-15T04:14:45Z",
+        "window_end": "2027-06-20T04:14:45Z",
+        "outcome_deadline": "2027-07-04T04:14:45Z",
+        "admitted_at": "2026-12-12T04:14:45Z"
+      },
+      "outcome": {
+        "status": "passed",
+        "reason": "forward t above the level",
+        "at": "2027-07-04T04:14:45Z"
+      }
+    },
+    {
+      "set_id": "20261209T150000Z-LEO",
+      "number": 1,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "rule": "rule-failed",
+      "stage": "failed",
+      "failed": false,
+      "reason": "its forward trial failed",
+      "checks": null,
+      "trial": {
+        "id": "ftr-1/1",
+        "book_id": "trial-book",
+        "attempt": 1,
+        "window_start": "2026-12-15T04:14:45Z",
+        "window_end": "2027-06-20T04:14:45Z",
+        "outcome_deadline": "2027-07-04T04:14:45Z",
+        "admitted_at": "2026-12-12T04:14:45Z"
+      },
+      "outcome": {
+        "status": "failed",
+        "reason": "forward t below the level",
+        "at": "2027-07-04T04:14:45Z"
+      }
+    },
+    {
+      "set_id": "20261209T150000Z-LEO",
+      "number": 2,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "rule": "rule-aborted",
+      "stage": "aborted",
+      "failed": false,
+      "reason": "an outage ended its trial",
+      "checks": null,
+      "trial": {
+        "id": "ftr-1/1",
+        "book_id": "trial-book",
+        "attempt": 1,
+        "window_start": "2026-12-15T04:14:45Z",
+        "window_end": "2027-06-20T04:14:45Z",
+        "outcome_deadline": "2027-07-04T04:14:45Z",
+        "admitted_at": "2026-12-12T04:14:45Z"
+      },
+      "outcome": {
+        "status": "aborted_operational",
+        "reason": "the service was down",
+        "at": "2026-12-22T04:14:45Z"
+      }
+    },
+    {
+      "set_id": "20261209T150000Z-LEO",
+      "number": 3,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "stage": "not_kept",
+      "failed": false,
+      "reason": "it was dropped when proposed",
+      "checks": null
+    },
+    {
+      "set_id": "20261209T150000Z-LEO",
+      "number": 4,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "rule": "rule-something_new",
+      "stage": "something_new",
+      "failed": false,
+      "reason": "a stage from a later release",
+      "checks": null
+    },
+    {
+      "set_id": "20261212T041445Z-LEE",
+      "number": 2,
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theory": {
+        "number": 0,
+        "symbols": null,
+        "reason": "",
+        "evidence": null,
+        "status": ""
+      },
+      "rule": "rule-lead",
+      "stage": "lead",
+      "failed": false,
+      "reason": "it passed the history check",
+      "checks": null
+    }
+  ],
+  "sets": [
+    {
+      "id": "20261212T041445Z-LEE",
+      "symbol": "LEE",
+      "note_at": "2026-12-12T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theories": [
+        {
+          "number": 1,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "Falls after insider buying have reversed waiting_rule.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-waiting_rule",
+          "name": "waiting_rule",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 2,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE",
+            "JOF"
+          ],
+          "reason": "Falls after insider buying have reversed lead_rule.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-lead_rule",
+          "name": "lead_rule",
+          "kind": "expression",
+          "cadence": "daily",
+          "warmup": 5
+        },
+        {
+          "number": 3,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEO"
+          ],
+          "reason": "Falls after insider buying have reversed lead_no_score.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-lead_no_score",
+          "name": "lead_no_score",
+          "kind": "expression",
+          "cadence": "monthly",
+          "warmup": 5
+        },
+        {
+          "number": 4,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "A guess.",
+          "evidence": [
+            "P1"
+          ],
+          "status": "dropped",
+          "dropped": "it gives no one-sentence reason"
+        }
+      ],
+      "recorded_at": "2026-12-12T04:14:45Z"
+    },
+    {
+      "id": "20261211T150000Z-JOF",
+      "symbol": "JOF",
+      "note_at": "2026-12-11T04:14:45Z",
+      "proposer": {
+        "provider": "codex",
+        "prompt_sha256": "cd34"
+      },
+      "theories": [
+        {
+          "number": 1,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "JOF"
+          ],
+          "reason": "Falls after insider buying have reversed dropped_rule.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-dropped_rule",
+          "name": "dropped_rule",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 2,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "JOF"
+          ],
+          "reason": "Falls after insider buying have reversed failed_once.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-failed_once",
+          "name": "failed_once",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 3,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "JOF"
+          ],
+          "reason": "Falls after insider buying have reversed two_attempts.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-two_attempts",
+          "name": "two_attempts",
+          "kind": "expression",
+          "cadence": "daily",
+          "warmup": 5
+        },
+        {
+          "number": 4,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "JOF"
+          ],
+          "reason": "Same as before.",
+          "evidence": [
+            "P1"
+          ],
+          "status": "dropped",
+          "dropped": "it repeats theory 20261210T150000Z-LEE/1, the same rule on the same stocks",
+          "repeats": {
+            "set_id": "20261210T150000Z-LEE",
+            "number": 1
+          }
+        }
+      ],
+      "recorded_at": "2026-12-12T04:14:45Z"
+    },
+    {
+      "id": "20261210T150000Z-LEE",
+      "symbol": "LEE",
+      "note_at": "2026-12-10T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theories": [
+        {
+          "number": 1,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "Falls after insider buying have reversed repeat_rule.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-repeat_rule",
+          "name": "repeat_rule",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 2,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "Falls after insider buying have reversed repeat_unnamed.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-repeat_unnamed",
+          "name": "repeat_unnamed",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 3,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "Falls after insider buying have reversed no_verdict.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-no_verdict",
+          "name": "no_verdict",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 4,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "Falls after insider buying have reversed data_drop.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-data_drop",
+          "name": "data_drop",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 5,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "Falls after insider buying have reversed in_trial.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-in_trial",
+          "name": "in_trial",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        },
+        {
+          "number": 6,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEE"
+          ],
+          "reason": "Falls after insider buying have reversed trial_passed.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-trial_passed",
+          "name": "trial_passed",
+          "kind": "expression",
+          "cadence": "weekly",
+          "warmup": 5
+        }
+      ],
+      "recorded_at": "2026-12-12T04:14:45Z"
+    },
+    {
+      "id": "20261209T150000Z-LEO",
+      "symbol": "LEO",
+      "note_at": "2026-12-09T04:14:45Z",
+      "proposer": {
+        "provider": "claude",
+        "model": "claude-sonnet-5-5",
+        "prompt_sha256": "ab12"
+      },
+      "theories": [
+        {
+          "number": 1,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEO"
+          ],
+          "reason": "Falls after insider buying have reversed trial_failed.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-trial_failed",
+          "name": "trial_failed",
+          "kind": "expression",
+          "cadence": "daily",
+          "warmup": 5
+        },
+        {
+          "number": 2,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEO"
+          ],
+          "reason": "Falls after insider buying have reversed trial_aborted.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-trial_aborted",
+          "name": "trial_aborted",
+          "kind": "expression",
+          "cadence": "daily",
+          "warmup": 5
+        },
+        {
+          "number": 3,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEO"
+          ],
+          "reason": "Falls after insider buying have reversed not_kept_record.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-not_kept_record",
+          "name": "not_kept_record",
+          "kind": "expression",
+          "cadence": "daily",
+          "warmup": 5
+        },
+        {
+          "number": 4,
+          "spec": {
+            "name": "lee_fall",
+            "score": {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "const",
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "window": 5
+                }
+              ]
+            },
+            "gross": 0.5,
+            "long_only": true,
+            "cadence": "weekly"
+          },
+          "symbols": [
+            "LEO"
+          ],
+          "reason": "Falls after insider buying have reversed odd_stage.",
+          "evidence": [
+            "P1",
+            "N2"
+          ],
+          "status": "kept",
+          "strategy_id": "strat-odd_stage",
+          "name": "odd_stage",
+          "kind": "expression",
+          "cadence": "daily",
+          "warmup": 5
+        }
+      ],
+      "recorded_at": "2026-12-12T04:14:45Z"
+    }
+  ]
+}

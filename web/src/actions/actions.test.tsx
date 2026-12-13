@@ -34,7 +34,8 @@ const press = (key: string, init: KeyboardEventInit = {}, target: Element = docu
 const rowOf = (n: number) => ran.mock.calls[n][1].row?.key;
 const notice = () => screen.getByRole("status").textContent;
 const sectionCount = tabs.flatMap((t) => t.sections).length;
-const realActions = Object.values(sectionActions).flat().length; // read before a test adds its own
+// The palette lists every action of every section: the test actions and the real ones.
+const choices = () => sectionCount + Object.values(sectionActions).reduce((n, a) => n + a.length, 0);
 
 describe("keys, the palette and actions", () => {
   const scrollIntoView = Element.prototype.scrollIntoView;
@@ -146,8 +147,8 @@ describe("keys, the palette and actions", () => {
     for (const open of [() => press(":"), () => press("k", { ctrlKey: true }), () => press("p", { ctrlKey: true }), () => fireEvent.click(screen.getByRole("button", { name: "Do anything" }))]) {
       open();
       const box = await screen.findByRole("dialog", { name: "What do you want to do?" });
-      expect(within(box).getAllByRole("option")).toHaveLength(sectionCount + realActions + testActions.length);
-      expect(within(box).getByText(`${sectionCount + realActions + testActions.length} choices · enter: go · esc: close`)).toBeTruthy();
+      expect(within(box).getAllByRole("option")).toHaveLength(choices());
+      expect(within(box).getByText(`${choices()} choices · enter: go · esc: close`)).toBeTruthy();
       press("Escape");
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     }
