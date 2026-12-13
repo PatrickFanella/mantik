@@ -35,6 +35,31 @@ loopback service on the port in that file. When output is not a terminal,
 `g`, `i` and `b` look up a stock, investigate one and follow a Bluesky account
 from anywhere.
 
+## Keys
+
+A section's own key wins over these: on a page with an action on `s`, `s` runs
+the action instead of sorting. The [web app](web-app.md#keys) has the same
+keys, except that Tab and Shift+Tab move the focus there.
+
+| Key | What it does |
+| --- | --- |
+| `1` to `9` | Opens that tab, on the section it showed last |
+| Tab, Shift+Tab | Opens the next or previous tab |
+| `h`, `l`, `[`, `]`, ←, → | Opens the previous or next section of the tab, wrapping round |
+| `j`, `k`, ↓, ↑ | Moves the cursor one row; on an opened row or a page of text, scrolls it |
+| PgDn, PgUp, Ctrl+D, Ctrl+U, Space | Moves a page |
+| Home, End, `G` | Goes to the first row, or the last |
+| Enter | Opens the row under the cursor |
+| Esc, Backspace | Closes the opened row; with none open, clears the filter |
+| `J`, `K`, Shift+↓, Shift+↑ | Scrolls the details beside the list, or the opened row |
+| `/` | Filters the list: every word must appear in the row. Enter keeps the filter, Esc clears it |
+| `s`, `S` | `s` sorts by the next column, and after the last column returns to the original order; `S` reverses the order |
+| `r` | Reads the section again now |
+| `g`, `i`, `b` | Goes to a stock, investigates one, follows a Bluesky account |
+| `:`, Ctrl+K, Ctrl+P | Opens the palette |
+| `?` | Lists the keys and the page's actions |
+| `q`, Ctrl+C | Quits; with runs still going, asks first |
+
 ## What it can change
 
 Everything but the stock watchlist changes through a `mantik` or

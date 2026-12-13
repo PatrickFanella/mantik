@@ -1,7 +1,8 @@
-import type { KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { appKeys } from "./keys";
+import { Input } from "@/components/ui/input";
+import { appKeys, oneStock } from "./keys";
 import type { Action, Confirmation } from "./types";
 
 function KeyList({ keys }: { keys: [string, string][] }) {
@@ -22,7 +23,7 @@ function KeyList({ keys }: { keys: [string, string][] }) {
 export function KeysDialog({ actions, onClose }: { actions: Action[]; onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent aria-describedby={undefined}>
+      <DialogContent aria-describedby={undefined} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogTitle className="text-tone-title">Keys</DialogTitle>
         <KeyList keys={appKeys} />
         {actions.length > 0 && (
@@ -31,6 +32,44 @@ export function KeysDialog({ actions, onClose }: { actions: Action[]; onClose: (
             <KeyList keys={actions.map((a) => [a.key, a.label])} />
           </section>
         )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** StockDialog is what g shows: it asks for a symbol, as the terminal app's
+ * "Go to a stock" form does, and refuses anything but one symbol. */
+export function StockDialog({ onGo, onClose }: { onGo: (symbol: string) => void; onClose: () => void }) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string>();
+  const id = useId();
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogTitle className="text-tone-title">Go to a stock</DialogTitle>
+        <form
+          className="grid gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const read = oneStock(text);
+            if ("error" in read) setError(read.error);
+            else onGo(read.symbol);
+          }}
+        >
+          <label htmlFor={id} className="font-semibold text-tone-label">
+            Stock
+          </label>
+          <Input id={id} autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-invalid={error !== undefined} value={text} onChange={(e) => setText(e.target.value)} />
+          <DialogDescription>Its symbol, for example AAPL.</DialogDescription>
+          {error && (
+            <p role="alert" className="text-tone-bad">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button type="submit">Go</Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

@@ -1,6 +1,6 @@
 // A section that reads one service path, refetches it on the section's
 // interval and shows it as a table whose rows open to their details.
-import { useEffect, useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { ActionMenu } from "@/actions/ActionMenu";
 import { useActions } from "@/actions/ActionsProvider";
 import { Button } from "@/components/ui/button";
@@ -30,12 +30,102 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
   const opened = view.row === undefined ? undefined : pane?.rows.find((r) => r.key === view.row);
   const close = () => setView({ row: undefined }, true);
 
-  // Keys and the palette act on the opened row.
-  const { actions, select } = useActions();
+  // The row cursor is the row that last had the focus; before any has, it is
+  // the opened row. Keys and the palette act on it, else on the opened row.
+  const [cursor, setCursor] = useState<string>();
+  const at = rows.findIndex((r) => r.key === (cursor ?? view.row));
+  const cursorRow = at < 0 ? undefined : rows[at];
+  const { actions, select, setKeys, say } = useActions();
   useEffect(() => {
-    select(opened);
+    select(cursorRow ?? opened);
     return () => select(undefined);
-  }, [opened, select]);
+  }, [cursorRow, opened, select]);
+
+  const list = useRef<HTMLDivElement>(null);
+  const detail = useRef<HTMLElement>(null);
+  // moveTo puts the cursor on row i of what is shown, focuses it and scrolls
+  // it into view.
+  const moveTo = (i: number) => {
+    if (rows.length === 0) return false;
+    const key = rows[Math.max(0, Math.min(rows.length - 1, i))].key;
+    setCursor(key);
+    const tr = Array.from(list.current?.querySelectorAll<HTMLElement>("tbody tr[data-key]") ?? []).find((el) => el.dataset.key === key);
+    tr?.focus({ preventScroll: true });
+    tr?.scrollIntoView?.({ block: "nearest" });
+    return true;
+  };
+  // The terminal app's movement keys (key in internal/cli/tui.go).
+  const onKey = useEffectEvent((name: string): boolean => {
+    switch (name) {
+      case "r":
+        void query.refetch();
+        return true;
+      case "esc":
+      case "backspace":
+        if (view.row !== undefined) close();
+        else if (view.q) setView({ q: undefined });
+        else return false;
+        return true;
+      case "J":
+      case "shift+down":
+      case "K":
+      case "shift+up": {
+        const el = detail.current;
+        if (!el) return false;
+        const line = parseFloat(getComputedStyle(el).lineHeight) || 20;
+        el.scrollBy?.({ top: (name === "J" || name === "shift+down" ? 3 : -3) * line });
+        return true;
+      }
+    }
+    if (!pane || pane.columns.length === 0) return false;
+    const from = at < 0 ? -1 : at; // with no cursor yet, a move down starts at the first row
+    switch (name) {
+      case "up":
+      case "k":
+        return moveTo(from - 1);
+      case "down":
+      case "j":
+        return moveTo(from + 1);
+      case "pgup":
+      case "ctrl+u":
+        return moveTo(from - pageRows(list.current));
+      case "pgdown":
+      case "ctrl+d":
+      case " ":
+        return moveTo(from + pageRows(list.current));
+      case "home":
+        return moveTo(0);
+      case "end":
+      case "G":
+        return moveTo(rows.length - 1);
+      case "enter":
+        if (!cursorRow) return false;
+        if (cursorRow.key !== view.row) setView({ row: cursorRow.key }, true);
+        return true;
+      case "s":
+      case "S": {
+        // s sorts by the next column, then back to the section's order; S
+        // reverses. The terminal app says which, and so does this.
+        const columns = pane.columns;
+        let i = columns.findIndex((c) => c.id === view.sort);
+        let desc = i >= 0 && view.desc === true;
+        if (name === "s") {
+          i = i + 1 < columns.length ? i + 1 : -1;
+          desc = false;
+        } else {
+          desc = !desc;
+        }
+        setView({ sort: i < 0 ? undefined : columns[i].id, desc: (i >= 0 && desc) || undefined });
+        say(i < 0 ? "In the original order." : `Sorted by ${columns[i].title.toLowerCase()}${desc ? ", largest first." : "."}`);
+        return true;
+      }
+    }
+    return false;
+  });
+  useEffect(() => {
+    setKeys((name) => onKey(name));
+    return () => setKeys(undefined);
+  }, [setKeys]);
   const rowMenu = (r: Row) => <ActionMenu actions={actions} row={r} label={`Actions for ${r.cells[0]?.text || r.key}`} />;
 
   let body;
@@ -55,7 +145,15 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
   } else {
     body = (
       <>
-        <DataTable table={table} pane={pane} opened={view.row} onOpen={(key) => setView({ row: key }, true)} rowMenu={actions.length > 0 ? rowMenu : undefined} />
+        <DataTable
+          table={table}
+          pane={pane}
+          opened={view.row}
+          onOpen={(key) => setView({ row: key }, true)}
+          cursor={cursorRow?.key}
+          onCursor={setCursor}
+          rowMenu={actions.length > 0 ? rowMenu : undefined}
+        />
         {rows.length === 0 && (
           <div className="flex items-center gap-2 p-3 text-tone-dim">
             No row matches “{view.q}”.
@@ -94,9 +192,11 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
         <ActionMenu actions={actions.filter((a) => !a.needsRow)} row={opened} label="Actions on this page" text="Actions" />
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className={cn("min-h-0 min-w-0 flex-1 overflow-auto", view.row !== undefined && "hidden lg:block")}>{body}</div>
+        <div ref={list} className={cn("min-h-0 min-w-0 flex-1 overflow-auto", view.row !== undefined && "hidden lg:block")}>
+          {body}
+        </div>
         {view.row !== undefined && (
-          <aside aria-label="Opened row" className="min-h-0 w-full overflow-auto p-3 lg:w-[32rem] lg:flex-none lg:border-l">
+          <aside ref={detail} aria-label="Opened row" className="min-h-0 w-full overflow-auto p-3 lg:w-[32rem] lg:flex-none lg:border-l">
             {opened?.detail ? (
               <RowDetail detail={opened.detail} onClose={close} menu={rowMenu(opened)} />
             ) : (
@@ -110,4 +210,12 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
       </div>
     </div>
   );
+}
+
+/** pageRows is how many rows a page key moves: the rows the list shows. */
+function pageRows(list: HTMLElement | null): number {
+  const row = list?.querySelector<HTMLElement>("tbody tr");
+  const head = list?.querySelector<HTMLElement>("thead")?.offsetHeight ?? 0;
+  if (!list || !row?.offsetHeight || !list.clientHeight) return 10; // not laid out
+  return Math.max(1, Math.floor((list.clientHeight - head) / row.offsetHeight));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isControl, isTextField, keyName } from "./keys";
+import { isControl, isTextField, keyName, oneStock } from "./keys";
 
 const press = (key: string, mods: KeyboardEventInit = {}) => keyName(new KeyboardEvent("keydown", { key, ...mods }));
 
@@ -46,5 +46,18 @@ describe("isTextField and isControl", () => {
     expect(isControl(el(`<button>Go</button>`))).toBe(true);
     expect(isControl(el(`<a href="/x">Go</a>`))).toBe(true);
     expect(isControl(el(`<tr tabindex="0"></tr>`))).toBe(false);
+  });
+});
+
+describe("oneStock", () => {
+  it("reads one symbol as the terminal app's oneStock does", () => {
+    expect(oneStock("achr")).toEqual({ symbol: "ACHR" });
+    expect(oneStock(" $brk.b ")).toEqual({ symbol: "BRK.B" });
+    expect(oneStock("spy, SPY")).toEqual({ symbol: "SPY" }); // the same symbol twice is one
+    expect(oneStock("")).toEqual({ error: "Type one stock symbol, for example AAPL." });
+    expect(oneStock("spy qqq")).toEqual({ error: "Type one stock symbol, for example AAPL." });
+    expect(oneStock("1abc")).toEqual({ error: "“1ABC” is not a stock symbol." });
+    expect(oneStock("$")).toEqual({ error: "“$” is not a stock symbol." });
+    expect(oneStock("ABCDEFGHIJKLMNOPQ")).toEqual({ error: "“ABCDEFGHIJKLMNOPQ” is not a stock symbol." });
   });
 });

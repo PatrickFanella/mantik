@@ -159,22 +159,51 @@ the choice is kept in that browser's local storage.
 
 ### Keys
 
-Keys are read in the terminal app's order (`key` in `internal/cli/tui.go`):
-an open box or menu takes every key; then a focused text field, where no
-single key works; then the open section's actions; then the app's own keys. A
-section's key therefore wins over an app key with the same letter. No key works
-with Alt or Meta (Cmd) held.
+The web app has the [terminal app's keys](terminal-app.md#keys) and reads them
+in the same order (`key` in `internal/cli/tui.go`): an open box or menu takes
+every key; then a focused text field, where no single key works; then the open
+section's actions; then the app's own keys. A section's key therefore wins over
+an app key with the same letter: on a page with an action on `s`, `s` runs the
+action instead of sorting. No key works with Alt or Meta (Cmd) held, and
+outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 
 | Key | What it does |
 |---|---|
-| `:`, Ctrl+K, Ctrl+P | Opens the palette. |
+| `1` to `9` | Opens that tab, from `1` Home to `9` Records. From another tab it opens the tab's first section, as the tab bar does; the terminal app returns to the section that tab showed last. On the open tab it does nothing. |
+| `h`, `l`, `[`, `]`, Left, Right | Opens the previous or next section of the tab, wrapping round. |
+| `j`, `k`, Down, Up | Moves the row cursor one row. |
+| PgDn, PgUp, Ctrl+D, Ctrl+U, Space | Moves the row cursor a page: as many rows as the table shows. |
+| Home, End, `G` | Moves the row cursor to the first row, or the last. |
+| Enter | Opens the row under the cursor. |
+| Esc, Backspace | Closes the opened row; with none open, clears the filter. Esc also closes a box or a menu. |
+| `J`, `K`, Shift+Down, Shift+Up | Scrolls the opened row three lines down or up. |
 | `/` | Puts the caret in the section's filter. In the filter, Enter leaves it and keeps the text; Esc clears the text and leaves. |
+| `s`, `S` | `s` sorts by the next column, and after the last column returns to the section's order; `S` reverses the order. The line at the foot of the page says which, as in the terminal app, and the URL keeps the sort. |
+| `r` | Reads the section again now. |
+| `g` | Asks for a stock and opens its page, `/stocks/<SYMBOL>`. It takes one symbol, in any case and with or without `$`, as the terminal app does. |
+| `:`, Ctrl+K, Ctrl+P | Opens the palette. |
 | `?` | Lists these keys, then the section's actions under "On this page". |
-| Esc | Closes a box or a menu. |
 | A section's key | Runs that action. |
 
+Tab and Shift+Tab are the one difference from the terminal app, where they step
+through the tabs. Here they keep their browser meaning and move the focus, so
+the app still works with a keyboard alone and with assistive technology; the
+numbers change tabs. The terminal app's `i` and `b` are not in the web app yet,
+and `q` has no counterpart: close the browser tab.
+
+**The row cursor** is the row with a bar at its left edge. It follows the
+focus: a key that moves the cursor focuses its row and scrolls it into view,
+and a row that gets the focus by Tab or a press becomes the cursor. It stays on
+its row when the focus moves elsewhere, such as into the filter. A table has no
+cursor until a key or the focus puts one there; a move down then starts at the
+first row. A page opened with a row starts with the cursor on that row. The
+terminal app starts every table with its cursor on the first row.
+
 Enter and Space on a focused button or link press it, as anywhere in a
-browser, rather than running a section's `enter` action.
+browser, rather than opening the row under the cursor, moving a page or
+running a section's `enter` action.
+Ctrl+D and Ctrl+U move the cursor only on a page with a table; elsewhere the
+browser's own shortcuts for them work.
 
 **The palette** ("What do you want to do?") lists the open section's actions,
 then every other section's actions, then every tab and section, built or not.
@@ -191,8 +220,8 @@ when no choice matches.
 **Actions.** Each section's actions are in `web/src/actions/registry.ts`, with
 the terminal app's key and label, whether the action needs a row, and the text
 of its confirmation when it changes something. An action that needs a row acts
-on the opened row; with no row open it says "Open a row first." (the terminal
-app acts on the row under its cursor). Every action can also be reached by
+on the row under the cursor, as in the terminal app, or on the opened row when
+the table has no cursor; with neither it says "Open a row first." Every action can also be reached by
 touch: the **Actions** menu above the table lists the section's actions that
 need no row, and the menu at the end of each row, and beside **Close** on an
 opened row, lists all of them for that row. Each menu item shows its key. No
@@ -412,5 +441,4 @@ before the host firewall sees it, so the sign-in is what limits access.
 ## Not yet
 
 - Every section but System › Health, and every action.
-- The terminal app's movement keys (#378).
 - Local routes for logs, private files and jobs.
