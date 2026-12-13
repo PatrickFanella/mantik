@@ -157,6 +157,50 @@ The theme follows the system's light or dark setting. The button beside
 **Sign out** switches to light, then dark, then back to the system setting;
 the choice is kept in that browser's local storage.
 
+### Trading › Windows
+
+The terminal app's Trading › Windows, from `GET /v1/trading-records`, read every
+minute. One row per declared window, in the order the service lists them:
+Window, State, Closes, and (hidden on a phone) Strategy, Opens and Kind
+(qualifying or rehearsal). The state is "opens in 2 days" (amber), "open"
+(green), "closing its holdings" (amber), "finished" or "replaced" (grey). A
+later window for the same book, strategy and share of the book replaces an
+earlier one. A row opens to the window's state, kind, strategy, paper book,
+benchmark, when it opens, until when it buys, when it ends and when everything
+must be sold, how long it holds each position, what it needs to qualify, then
+its assessment plan, if it has one, and its full record. The terminal app also
+asks the service whether a window may buy now when you open it; the web app
+does not yet.
+
+### Trading › Tests
+
+The terminal app's Trading › Tests, from `GET /v1/trading-records`, read every
+minute: Test, Result, Strategy, and (hidden on a phone) Declared and Stocks.
+The result is the gate's decision status with its underscores removed ("passed"
+green, "rejected" red, "not decided" amber). A row opens to the strategy,
+result, rules, stocks, benchmark and family, then each check with ✓ (passed),
+✗ (failed) or – (skipped) and its reason, then the full record.
+
+### Trading › Ideas
+
+The terminal app's Trading › Ideas: Idea, State and Claim. The registries of
+strategy ideas are built into `mantik`, so the page reads them from
+[`GET /api/ideas`](#get-apiideas), which pairs them with the runs in
+`/v1/trading-records`. The state is "not tested", "running" (amber), the gate's
+status once a run has finished, "tested" for an idea that ran before the
+registry, "replaced" or "on hold". A row opens to the claim, the registry,
+signal, stocks, benchmark and source, why it is in its state, and its run.
+Read every minute.
+
+### Trading › Decisions
+
+The terminal app's Trading › Decisions: the lists the service keeps at
+`/v1/paper-decisions`, `/v1/paper-outcomes` and `/v1/paper-attribution`,
+joined, newest first, read every minute. Columns: Record (decision, outcome
+or attribution), ID, Action (hidden on a phone) and When. A list the service
+does not offer (404) is left out; any other failure shows as an error. A row
+opens to the whole record.
+
 ### System › Health
 
 The same table as the terminal app's System › Health, from `GET
@@ -190,7 +234,9 @@ Three files keep the web app in step with the terminal app:
   `web/src/sections/testdata/`; `TestWebPhaseFixture` in
   `internal/exchangecalendar` writes `PhaseAt` for 276 instants around
   holidays, closures, weekends and clock changes to
-  `web/src/lib/testdata/market-phases.json`. Rewrite both with
+  `web/src/lib/testdata/market-phases.json`. `TestWebTradingFixture` does the same for
+  Trading's Windows, Tests, Ideas and Decisions (`trading-input.json` and
+  `trading.json`). Rewrite them with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
 
 A table section is a `TableSection` (`web/src/sections/TableSection.tsx`) with
@@ -233,6 +279,19 @@ What the terminal app's Home page shows, as data. Both apps get it from
 A part that could not be read is empty (or left out) and named in `failed`; the
 answer is still `200`. A list with nothing in it is `[]`, not `null`. The route
 shows the first paper book; picking another is not yet possible.
+
+### `GET /api/ideas`
+
+The strategy ideas registered in this build of `mantik`, and the runs the
+service has recorded for them. Trading › Ideas reads it.
+
+| Field | Meaning |
+|---|---|
+| `programmes` | Each registry, oldest first: `programme` and its `hypotheses`. A hypothesis has `name`, `registered`, `statement`, `source`, `proposer`, `signal`, `cadence`, `stocks`, `benchmark` and `test_window`, and `spent`, `replaced_by` and `hold` when it has them. The executable recipes in the registries are left out. |
+| `runs` | The `programme_runs` of `GET /v1/trading-records`, as the service sends them. |
+
+When the service cannot be read the answer is 404 with no message (an older
+service), or 502 with `service_unreachable` or `service_failed`.
 
 ## The app and its build
 

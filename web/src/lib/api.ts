@@ -3,7 +3,15 @@
 import { useQuery } from "@tanstack/react-query";
 
 /** ServiceError is a failed read, in the reader's words. */
-export class ServiceError extends Error {}
+export class ServiceError extends Error {
+  /** status is the HTTP status of a failed answer; none when no answer came. */
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+  }
+}
 
 /** browser holds what tests replace: leaving the app for the sign-in page. */
 export const browser = {
@@ -39,7 +47,7 @@ export async function readService<T>(path: string, signal?: AbortSignal): Promis
       browser.signIn();
       throw new ServiceError("The session has ended. Sign in again.");
     }
-    throw new ServiceError(readable(res.status, body));
+    throw new ServiceError(readable(res.status, body), res.status);
   }
   try {
     return (await res.json()) as T;

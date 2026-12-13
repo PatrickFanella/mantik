@@ -465,7 +465,13 @@ func loadWindows(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
-	now := time.Now()
+	return windowsPane(r, time.Now(), e), nil
+}
+
+// windowsPane lists the declared trading windows. The web app's Trading ›
+// Windows (web/src/sections/windows.ts) copies it; TestWebTradingFixture keeps
+// the two the same. e only loads a window's eligibility when its row is opened.
+func windowsPane(r storage.TradingRecords, now time.Time, e *tuiEnv) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Window"}, {title: "State", width: 20}, {title: "Closes", width: 12}, {title: "Strategy", width: 18, optional: true}, {title: "Opens", width: 12, optional: true}, {title: "Kind", width: 10, optional: true}}, empty: "No trading window is declared."}
 	for _, w := range r.Windows {
 		d := w.Declaration
@@ -498,7 +504,7 @@ func loadWindows(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			}, nil
 		}})
 	}
-	return pane, nil
+	return pane
 }
 
 // cycleState says what came of one collector run and why.
@@ -535,6 +541,12 @@ func loadGates(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return gatesPane(r), nil
+}
+
+// gatesPane lists the strategy tests. The web app's Trading › Tests
+// (web/src/sections/gates.ts) copies it.
+func gatesPane(r storage.TradingRecords) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Test"}, {title: "Result", width: 12}, {title: "Strategy", width: 18}, {title: "Declared", width: 13, optional: true}, {title: "Stocks", width: 12, optional: true}}, empty: "No strategy has been tested yet."}
 	for _, g := range r.Gates {
 		spec, _ := decodeOrdered(g.Spec)
@@ -568,7 +580,7 @@ func loadGates(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 		pane.rows = append(pane.rows, tuiRow{key: g.ID, value: g, detail: detail, cells: []tuiCell{textCell(g.ID), toneCell(result, t), textCell(name), timeCell(g.DeclaredAt), textCell(strings.Join(g.Assets, " "))}})
 	}
-	return pane, nil
+	return pane
 }
 
 // loadIdeas lists every registered strategy idea and what became of it.
@@ -577,18 +589,30 @@ func loadIdeas(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
-	pane := tuiPane{columns: []tuiColumn{{title: "Idea", width: 18}, {title: "State", width: 16}, {title: "Claim"}}, empty: "No strategy idea is registered."}
+	var registries []programme.Registry
 	for _, name := range programme.Programmes {
 		registry, err := programme.LoadProgramme(name)
 		if err != nil {
 			return tuiPane{}, err
 		}
+		registries = append(registries, registry)
+	}
+	return ideasPane(registries, r.Runs), nil
+}
+
+// ideasPane lists each registry's hypotheses and what became of them. The web
+// app's Trading › Ideas (web/src/sections/ideas.ts) copies it, reading the
+// registries from mantik web's /api/ideas; TestWebTradingFixture keeps the two
+// the same.
+func ideasPane(registries []programme.Registry, runs []storage.ProgrammeRun) tuiPane {
+	pane := tuiPane{columns: []tuiColumn{{title: "Idea", width: 18}, {title: "State", width: 16}, {title: "Claim"}}, empty: "No strategy idea is registered."}
+	for _, registry := range registries {
 		for _, h := range registry.Hypotheses {
 			state, t := "not tested", toneNone
 			var run *storage.ProgrammeRun
-			for i := range r.Runs {
-				if r.Runs[i].Programme == registry.Programme && r.Runs[i].Hypothesis == h.Name {
-					run = &r.Runs[i]
+			for i := range runs {
+				if runs[i].Programme == registry.Programme && runs[i].Hypothesis == h.Name {
+					run = &runs[i]
 				}
 			}
 			facts := [][2]string{{"Programme", registry.Programme}, {"Registered", h.Registered}, {"Idea from", h.Proposer.Kind}, {"Signal", h.Signal}, {"Trades", h.Cadence}, {"Stocks", h.Universe.Rule}, {"Compared with", h.Benchmark}, {"Tested over", h.TestWindow}, {"Source", h.Citation.Text}}
@@ -625,7 +649,7 @@ func loadIdeas(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			}})
 		}
 	}
-	return pane, nil
+	return pane
 }
 
 func loadTrials(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -642,9 +666,13 @@ func loadTrials(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	return pane, nil
 }
 
+// decisionParts are the three lists Decisions joins, with the paths that may
+// hold each one's records.
+var decisionParts = []struct{ kind, path, list string }{{"decision", "/v1/paper-decisions", "proposals|decisions|records|items"}, {"outcome", "/v1/paper-outcomes", "outcomes|records|items"}, {"attribution", "/v1/paper-attribution", "rows"}}
+
 func loadDecisions(ctx context.Context, e *tuiEnv) (tuiPane, error) {
-	items := []any{}
-	for _, part := range []struct{ kind, path, list string }{{"decision", "/v1/paper-decisions", "proposals|decisions|records|items"}, {"outcome", "/v1/paper-outcomes", "outcomes|records|items"}, {"attribution", "/v1/paper-attribution", "rows"}} {
+	answers := make([][]byte, len(decisionParts)) // nil: the service does not offer the list
+	for i, part := range decisionParts {
 		raw, err := e.raw(ctx, part.path, tuiSlower)
 		if isStatus(err, 404) {
 			continue
@@ -652,7 +680,20 @@ func loadDecisions(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		if err != nil {
 			return tuiPane{}, err
 		}
-		v, err := decodeOrdered(raw)
+		answers[i] = raw
+	}
+	return decisionsPane(answers), nil
+}
+
+// decisionsPane lists the records of decisionParts, newest first. The web
+// app's Trading › Decisions (web/src/sections/decisions.ts) copies it.
+func decisionsPane(answers [][]byte) tuiPane {
+	items := []any{}
+	for i, part := range decisionParts {
+		if answers[i] == nil {
+			continue
+		}
+		v, err := decodeOrdered(answers[i])
 		if err != nil {
 			continue
 		}
@@ -666,7 +707,7 @@ func loadDecisions(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 	}
 	columns := []recordColumn{{tuiColumn{title: "Record", width: 12}, "record"}, {tuiColumn{title: "ID"}, "id|decision_id|outcome_id|command.id"}, {tuiColumn{title: "Action", width: 14, optional: true}, "action|status|outcome|command.action"}, {tuiColumn{title: "When", width: 13}, "at|finalized_at|recorded_at|created_at|decided_at"}}
-	return recordPane(items, columns, true, "No decision is finalized yet. Open trading windows and their decisions appear here."), nil
+	return recordPane(items, columns, true, "No decision is finalized yet. Open trading windows and their decisions appear here.")
 }
 
 // --- research ----------------------------------------------------------------

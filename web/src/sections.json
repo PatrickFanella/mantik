@@ -1,3 +1,7 @@
 [
-  { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] }
+  { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] },
+  { "tab": "trading", "section": "windows", "everySeconds": 60, "actions": [] },
+  { "tab": "trading", "section": "strategies", "everySeconds": 60, "actions": [] },
+  { "tab": "trading", "section": "ideas", "everySeconds": 60, "actions": [] },
+  { "tab": "trading", "section": "decisions", "everySeconds": 60, "actions": [] }
 ]
