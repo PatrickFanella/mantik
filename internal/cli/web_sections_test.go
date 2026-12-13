@@ -39,8 +39,6 @@ var webPending = []string{
 	"system/services a", "system/services t", "system/services x",
 	"system/data i", "system/data w",
 	"runs/start", "runs/start enter",
-	"runs/jobs", "runs/jobs x",
-	"runs/commands", "runs/commands a",
 }
 
 type webTab struct {

@@ -14,6 +14,7 @@ import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSect
 import { ProblemsSection } from "./Problems";
 import { OpenedSection, RecordListsSection } from "./Records";
 import { CasesSection, MethodsSection, NewsCasesSection, QuestionsSection, TrialsSection } from "./ResearchRecords";
+import { CommandsSection, OutputSection } from "./Runs";
 import { ServicesSection } from "./Services";
 import { AccountsSection, InsiderSection, PostsSection, ResearchStartedSection } from "./Social";
 import { TheoriesSection, TheoryOutcomesSection } from "./Theories";
@@ -52,6 +53,8 @@ export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "system/services": ServicesSection,
   "system/data": DataSection,
   "system/activity": ActivitySection,
+  "runs/jobs": OutputSection,
+  "runs/commands": CommandsSection,
   "records/lists": RecordListsSection,
   "records/list": OpenedSection,
 };

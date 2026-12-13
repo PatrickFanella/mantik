@@ -256,6 +256,21 @@ and a tap outside the dialog all cancel, and the page says "Cancelled. Nothing
 was changed." **Yes** or `y` runs the action. In the terminal app, too, `y`
 says yes and any other key says no.
 
+**Forms.** An action that needs several values opens a form, as the terminal
+app's does: a title, a line about what it does, and text fields, each with a hint
+under it. The caret starts in the field the terminal app starts in. Enter in a
+field moves to the next one, and in the last one sends the form; Esc or
+**Cancel** closes it. When the server refuses what was typed, the form stays
+open and says why under the fields.
+
+**Runs.** An action that runs something on the host starts a run through
+[`POST /api/jobs`](#get-apijobs-post-apijobs) with `ctx.startJob`
+(`web/src/jobs/start.ts`). The page says "<title>… Its output is in Runs.",
+and when the run ends it says how, in the terminal app's words: the run's last
+line when it failed or printed only one line, else "<title> is done.". Then it
+reads the page again. A run the server will only start after a yes shows the
+server's question in the confirmation dialog first.
+
 What an action reports, and its errors, show in a line at the foot of the page
 for 12 seconds, like the terminal app's status line.
 
@@ -736,6 +751,51 @@ scrolls by the height of the new rows, so the rows in view do not move. A
 reader at the top sees the new rows arrive. An opened event that falls out of
 the 100 shown says so.
 
+### Runs › Output
+
+The runs started from the web app, newest first, as the terminal app's Runs ›
+Output lists its own: Started, Run, State and Took, from
+[`GET /api/jobs`](#get-apijobs-post-apijobs), read every second. State is amber
+"running", green "done" or red "failed"; a stopped run failed with the error
+"stopped". Took is how long the run took, or has taken so far, written as Go
+writes a duration (`1m15s`), and is hidden below 768 px. The list belongs to
+`mantik web`, not to the browser: every signed-in browser sees the same runs, a
+reload shows them again, and they end when `mantik web` stops. It keeps the
+newest 50. The terminal app's runs are its own and are not listed.
+
+A row opens to the command as a reader would type it, why it failed, and its
+output so far as plain text without colours. While the run runs, its output is
+read again every second and stays scrolled to the newest line unless the
+reader scrolls up. Once it has ended it is not read again. The terminal app
+shows only the newest 200 lines of a running run; the page shows them all.
+
+`x` stops the run under the cursor, or the opened one, after the terminal app's
+question "Stop this run?" with the run's title. The run gets an interrupt and
+is killed if it has not ended 5 seconds later. On a run that has ended, `x`
+says "This run has already ended." (the terminal app does nothing).
+
+### Runs › All commands
+
+Every command `mantik help` lists, by name, with what it does, from
+[`GET /api/commands`](#get-apicommands). The commands that would start an app
+or a server inside the app (`tui`, `web`, `supervise`, `serve`,
+`supervision-mcp`, `converse` and `observe`) are left out, as in the terminal
+app. A row opens to what the command's `--help` prints, read when it opens.
+
+`a` opens the terminal app's form for the command: a settings file and the
+arguments, with the caret in Arguments. The arguments are split as the
+terminal app splits them, at spaces except inside quotes, and a leading `~/`
+means the home directory; no shell reads them. The settings file holds
+`NAME=value` lines, such as the collector's
+`~/.config/mantik/qual-collect.env`, whose values the command gets in its
+environment. The page shows the file's path, never its values. When the
+server refuses the arguments or the settings file, the form says why and stays
+open. `alpaca-paper`, `incubation` and `qual-collect` can place or cancel paper
+orders, so before one of them runs the page asks "Run mantik <command>?" with
+"This command can place or cancel orders in the paper account.", unless its
+arguments only read (`--help`, or `--action show`). Once the run starts, the
+page opens Runs › Output on it.
+
 ### Records › All records
 
 The same list as the terminal app's Records › All records: each catalogue the
@@ -882,7 +942,9 @@ Three files keep the web app in step with the terminal app:
   same for Social's `watchesPane`, `postsPane`, `insiderPane` and Research
   started (`researchStartedColumns`), and writes the two limits for Limits.
   `TestWebTradingFixture` does the same for Trading's Windows, Tests, Ideas and
-  Decisions (`trading-input.json` and `trading.json`). Rewrite them all with
+  Decisions (`trading-input.json` and `trading.json`). `TestWebJobsFixture`
+  writes runs as `GET /api/jobs` lists them and the cells `jobCells` makes of
+  them, with their states, tones and run times (`jobs.json`, `jobs-rows.json`). Rewrite them all with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
   `TestWebNotesFixture` writes what the server answers for a few notes and
   briefs (`notes.json`, `briefs.json`) and what the terminal app shows of the
@@ -912,9 +974,9 @@ the history check and the record after the evidence.
 
 `mantik web` answers some questions itself, because the service does not
 publish them or because the page would otherwise make a dozen reads. Local
-routes are JSON and live under `/api/`. Like the forward, they need a session
-and answer only GET and HEAD (any other method gets
-`405 {"code":"method_not_allowed"}`); an unknown `/api/` path gets
+routes are JSON and live under `/api/`. Like the forward, they need a session.
+They answer GET and HEAD, and only the job routes also take POST; any other
+method gets `405 {"code":"method_not_allowed"}`. An unknown `/api/` path gets
 `404 {"code":"not_found"}`. The server reads the service with its own token and
 this machine with the same readers as the terminal app, so the token never
 reaches the browser.
@@ -972,8 +1034,9 @@ unit and `docker logs` for a container. The name must be one of the units
 `404 {"code":"unknown_unit"}` and no log is read; a name that could not be a
 Mantik unit or a container name (an option such as `-f`, a path, a space)
 runs no command at all. A log that cannot be read is `502 host_unreadable`.
-Neither service route runs a command that changes a unit; starting,
-restarting and stopping are not available in the web app yet.
+Neither service route runs a command that changes a unit.
+[`POST /api/jobs`](#get-apijobs-post-apijobs) starts, restarts or stops one of
+Mantik's units; System › Services has no keys for it yet.
 
 ### `GET /api/ideas`
 
@@ -1035,6 +1098,103 @@ reads. It does not read the service.
 
 `lists` is in the order the terminal app shows. Each `path` starts with
 `/v1/` and can be read through the `/v1` forward.
+
+### `GET /api/jobs`, `POST /api/jobs`
+
+The runs this `mantik web` started, and starting one. They run on the machine
+`mantik web` runs on, as the user it runs as.
+
+GET answers `{"jobs": [...]}`, newest first, at most 50 (`web.JobView`):
+
+| Field | Meaning |
+|---|---|
+| `id` | The run's number, counted from 1 since `mantik web` started. |
+| `title` | Its name, such as `mantik version`. |
+| `command` | The command as a reader would type it, with the program's base name. |
+| `state` | `running`, `done` or `failed`. |
+| `started`, `ended` | When it started and ended. `ended` is left out while it runs. |
+| `error` | Why it failed, such as `exit status 1` or `stopped`. Left out otherwise. |
+
+POST takes one JSON object (`web.JobRequest`, sent as `application/json`, at
+most 16 KiB) that names a kind of run and its fields. The server builds the
+program and its arguments from it and never starts a shell. It runs only:
+
+| `kind` | Fields | Runs |
+|---|---|---|
+| `mantik` | `command`, `arguments`, `settings`, `confirmed` | `mantik <command> <arguments>` with the running `mantik` binary. `command` must be one that `GET /api/commands` lists. `arguments` are as typed; they are split as the terminal app splits them (`internal/commands`). `settings` names a file of `NAME=value` lines (read by `hostjob.ReadEnvFile`) whose values go only into the run's environment. |
+| `systemctl` | `verb`, `unit` | `systemctl --user <verb> <unit>`, where `verb` is `start`, `restart` or `stop`. |
+| `journalctl` | `unit` | `journalctl --user --no-pager --lines=200 --unit <unit>`. |
+
+For `systemctl` and `journalctl`, `unit` must be one of Mantik's own systemd
+user units (`mantik-*.service` or `mantik-*.timer`) that `GET /api/services`
+lists at that moment. A container is not a unit here. Every kind takes an
+optional `title` of at most 80 characters; without one the run is called
+`mantik <command>`, `Start <unit>` (with its verb) or `Log of <unit>`.
+
+Answers:
+
+- `201` with the run and `Location: /api/jobs/<id>`. The run goes on after the
+  answer.
+- `400` with a `code`, before anything runs: `not_allowed` for a kind,
+  command, verb or unit outside the table, or a field that does not belong to
+  the kind; `bad_arguments` for a quote that is not closed; `bad_settings` for
+  a settings file that cannot be read or holds no settings; `bad_title`; and
+  `bad_request` for a body that is not one JSON object of these fields.
+- `409 {"code":"confirm_required","title":"Run mantik incubation?","warning":"…","error":"…"}`
+  for `alpaca-paper`, `incubation` and `qual-collect`, which can place or
+  cancel paper orders, unless `confirmed` is true or the arguments only read
+  (`--help`, or `--action show`). `title` and `warning` are the terminal app's
+  question and warning, kept in `internal/commands` so both apps say the same.
+  The page shows them in its confirmation dialog and, on yes, sends the request
+  again with `"confirmed": true`.
+- `415` when the body is not sent as JSON, and `502 host_unreadable` when the
+  services cannot be listed.
+
+A settings file's values never appear in an answer, an error or the log: an
+error names the file, never a line of it. A POST from another site (its
+`Sec-Fetch-Site` or `Origin` says so) is refused with `403` by the server's
+cross-origin protection, and one without a session gets `401`, as on every
+route.
+
+Runs belong to the `mantik web` process. They end when it stops, as the
+terminal app's end when it quits: each gets an interrupt, and `mantik web`
+waits up to 6 seconds for each before it exits. Without a runner
+(`Config.Jobs`) the job routes answer `503 {"code":"jobs_unavailable"}`.
+
+### `GET /api/jobs/{id}`
+
+One run with `lines`: what it has printed so far on standard output and error,
+as plain lines (`hostjob.PlainLine`: colours and control characters removed, a
+tab as four spaces, a progress bar at its last state). The newest 256 KiB are
+kept. `lines` is `[]` before the run prints anything. An unknown id answers
+`404 {"code":"unknown_job"}`.
+
+### `POST /api/jobs/{id}/stop`
+
+Asks the run to stop and answers with it at once. The run gets an interrupt
+and is killed if it has not ended 5 seconds later; it then has the state
+`failed` and the error `stopped`. Stopping a run that has ended does nothing.
+
+### `GET /api/commands`
+
+The commands Runs › All commands lists, from `internal/commands`, which the
+terminal app's list also reads:
+
+```json
+{"commands": [{"name": "bars-backfill", "about": "Retain daily price history for chosen stocks"}], "settings_file": "/home/me/.config/mantik/qual-collect.env", "settings_found": true}
+```
+
+`settings_file` is the collector's settings file, which the command form names
+as an example, and `settings_found` says whether it exists. When a form's
+arguments name `DATABASE_URL` and the file exists, the form starts with it, as
+the terminal app's does. Only the path is sent, never the values.
+
+### `GET /api/commands/{name}/help`
+
+What `mantik <name> --help` prints, as `{"lines": [...]}` of plain lines, with
+the terminal app's 10-second limit. A name that `GET /api/commands` does not
+list answers `404 {"code":"unknown_command"}` and runs nothing. A command that
+prints nothing and fails answers `502 host_unreadable`.
 
 ## The app and its build
 

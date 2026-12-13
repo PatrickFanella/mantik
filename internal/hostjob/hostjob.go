@@ -12,13 +12,17 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
+
+	"git.subcult.tv/subculture-collective/mantik/internal/words"
 )
 
 const (
@@ -170,6 +174,14 @@ func (j *Job) Stop() { j.cancel() }
 // Done is closed when the job has ended and its output is complete.
 func (j *Job) Done() <-chan struct{} { return j.done }
 
+// Result returns when the job ended (the zero time while it runs) and why it
+// failed, as State does, without reading its output.
+func (j *Job) Result() (ended time.Time, err error) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.ended, j.err
+}
+
 // State returns the job's output as plain lines, when it ended (the zero time
 // while it runs) and why it failed. A job that was stopped fails with
 // ErrStopped. A carriage return rewinds a line, so a progress bar shows only
@@ -184,6 +196,23 @@ func (j *Job) State() (lines []string, ended time.Time, err error) {
 		lines = append(lines, PlainLine(line))
 	}
 	return lines, j.ended, j.err
+}
+
+// CommandLine writes a command as a reader would type it: the program's base
+// name, then its arguments, quoting any that holds a space or a character a
+// shell would read.
+func CommandLine(argv []string) string {
+	if len(argv) == 0 {
+		return ""
+	}
+	parts := slices.Clone(argv)
+	parts[0] = filepath.Base(parts[0])
+	for i, p := range parts {
+		if p == "" || strings.ContainsAny(p, " \t'\"\\$&|;<>()*?") {
+			parts[i] = strconv.Quote(p)
+		}
+	}
+	return words.Plain(strings.Join(parts, " "))
 }
 
 // PlainLine removes colors and control characters from one line and turns each

@@ -1,8 +1,8 @@
-package cli
+package commands
 
-// commandHelp lists every command. The terminal app builds its command list
-// from it.
-const commandHelp = `Mantik — autonomous paper research bootstrap
+// Help is what `mantik help` prints. It lists every command; List reads the
+// commands the apps offer from it.
+const Help = `Mantik — autonomous paper research bootstrap
 
 Commands:
   book  Inspect capped paper equity, sleeves and refusals; confirm authenticated owner controls

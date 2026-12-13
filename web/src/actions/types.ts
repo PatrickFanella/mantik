@@ -1,3 +1,5 @@
+import type { JobRequest } from "@/jobs/api";
+import type { StartOptions } from "@/jobs/start";
 import type { TableView } from "@/layout/search";
 import type { Row, Tone } from "@/table/pane";
 
@@ -35,6 +37,36 @@ export interface ActionContext {
   go: (to: Destination) => void;
   /** ask shows a box that asks for one line of text. */
   ask: (form: Ask) => void;
+  /** form shows a form of several fields, like the terminal app's
+   * formOverlay. */
+  form: (form: Form) => void;
+  /** startJob starts a run on the host through mantik web and resolves its
+   * id, or undefined when the owner said no to its warning. See
+   * web/src/jobs/start.ts. */
+  startJob: (request: JobRequest, options?: StartOptions) => Promise<number | undefined>;
+}
+
+/** FormField is one text field of a form, like the terminal app's textField. */
+export interface FormField {
+  label: string;
+  /** hint is said under the field. */
+  hint?: string;
+  /** value is what the field starts with. */
+  value?: string;
+}
+
+/** Form is what form shows: a title, an introduction and text fields. */
+export interface Form {
+  title: string;
+  intro?: string;
+  fields: FormField[];
+  /** focus is the field that has the caret first; the first one when left
+   * out. */
+  focus?: number;
+  /** submit gets the values in field order. It may throw to keep the form
+   * open with the error shown, as the terminal app's form does; the form
+   * closes when it resolves. */
+  submit: (values: string[]) => void | Promise<void>;
 }
 
 /** Confirmation is what the dialog shows before an action runs. */

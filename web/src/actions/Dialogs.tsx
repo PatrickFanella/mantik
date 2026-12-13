@@ -1,9 +1,9 @@
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { appKeys, oneStock } from "./keys";
-import type { Action, Ask, Confirmation } from "./types";
+import type { Action, Ask, Confirmation, Form } from "./types";
 
 function KeyList({ keys }: { keys: [string, string][] }) {
   return (
@@ -157,6 +157,106 @@ export function ConfirmDialog({ confirmation, onYes, onNo }: ConfirmProps) {
           <Button onClick={onYes}>Yes</Button>
         </DialogFooter>
         <p className="text-xs text-tone-dim">y: yes · n or esc: no</p>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** sentence writes an error as the terminal app writes to its reader:
+ * capitalised, with a full stop (words.Sentence). */
+function sentence(text: string): string {
+  const t = text.trim();
+  if (t === "") return t;
+  const s = t[0].toUpperCase() + t.slice(1);
+  return /[.!?]$/.test(s) ? s : `${s}.`;
+}
+
+/** FormDialog shows a Form, as the terminal app's formOverlay does: Enter in
+ * a field moves to the next one and, in the last, submits; Esc cancels. While
+ * submit runs the form waits; an error it throws is shown under the fields and
+ * the form stays open. */
+export function FormDialog({ form, onDone, onClose }: { form: Form; onDone: () => void; onClose: () => void }) {
+  const [values, setValues] = useState(() => form.fields.map((f) => f.value ?? ""));
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const last = form.fields.length - 1;
+  const submit = async () => {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await form.submit(values);
+      onDone();
+    } catch (e) {
+      setError(sentence(e instanceof Error ? e.message : String(e)));
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        {...(form.intro ? {} : { "aria-describedby": undefined })}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          inputs.current[form.focus ?? 0]?.focus();
+        }}
+      >
+        <DialogTitle className="text-tone-title">{form.title}</DialogTitle>
+        {form.intro && <DialogDescription>{form.intro}</DialogDescription>}
+        <form
+          className="grid gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!busy) void submit();
+          }}
+        >
+          {form.fields.map((f, i) => (
+            <div key={i} className="grid gap-1">
+              <label htmlFor={`${id}-${i}`} className="font-semibold text-tone-label">
+                {f.label}
+              </label>
+              <Input
+                id={`${id}-${i}`}
+                ref={(el) => {
+                  inputs.current[i] = el;
+                }}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                aria-describedby={f.hint ? `${id}-${i}-hint` : undefined}
+                aria-invalid={error !== undefined}
+                value={values[i]}
+                onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && i < last) {
+                    e.preventDefault();
+                    inputs.current[i + 1]?.focus();
+                  }
+                }}
+                className="font-mono"
+              />
+              {f.hint && (
+                <p id={`${id}-${i}-hint`} className="text-sm text-tone-dim [overflow-wrap:anywhere]">
+                  {f.hint}
+                </p>
+              )}
+            </div>
+          ))}
+          {error && (
+            <p role="alert" className="text-tone-bad">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={busy}>
+              Go
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

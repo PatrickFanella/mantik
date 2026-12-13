@@ -61,8 +61,11 @@ export interface Detail {
   /** after follows what read gives, so a row can put parts it already has
    * after parts that are read when it opens. */
   after?: Part[];
-  /** log is read when the row is opened: path answers {"lines": string[]}. */
-  log?: { heading: string; path: string };
+  /** log is read when the row is opened: path answers {"lines": string[]}.
+   * With follow it is read again every second while the answer's state is
+   * "running", as Runs › Output follows a run. empty is said when it has no
+   * lines. */
+  log?: { heading: string; path: string; follow?: boolean; empty?: string };
 }
 
 /** lazy describes a record to read when its row opens. */

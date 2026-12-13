@@ -1,0 +1,45 @@
+{
+  "jobs": [
+    {
+      "id": 5,
+      "title": "mantik version",
+      "command": "mantik version --format json",
+      "state": "running",
+      "started": "2026-12-12T20:42:44.75Z"
+    },
+    {
+      "id": 4,
+      "title": "Stop mantik-supervisor.service",
+      "command": "systemctl --user stop mantik-supervisor.service",
+      "state": "failed",
+      "started": "2026-12-12T20:34:00Z",
+      "ended": "2026-12-12T20:39:00Z",
+      "error": "stopped"
+    },
+    {
+      "id": 3,
+      "title": "mantik incubation",
+      "command": "mantik incubation --action run",
+      "state": "failed",
+      "started": "2026-12-12T18:44:00Z",
+      "ended": "2026-12-12T18:44:00.4Z",
+      "error": "exit status 1"
+    },
+    {
+      "id": 2,
+      "title": "Collector\tlog",
+      "command": "journalctl --user --no-pager --lines=200 --unit mantik-qual-collect.service",
+      "state": "done",
+      "started": "2026-12-11T18:44:00Z",
+      "ended": "2026-12-11T19:46:03.6Z"
+    },
+    {
+      "id": 1,
+      "title": "mantik book",
+      "command": "mantik book",
+      "state": "done",
+      "started": "2026-12-10T20:44:00Z",
+      "ended": "2026-12-10T20:44:00Z"
+    }
+  ]
+}

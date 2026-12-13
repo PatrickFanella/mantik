@@ -4,8 +4,11 @@
 // TestWebSectionsManifest in internal/cli compares those with the terminal
 // app's. An action is added here and its key in sections.json, and its
 // "tab/section key" entry comes off webPending.
+import { stopJob } from "@/jobs/api";
+import { askCommand } from "@/jobs/command";
 import { stockLink } from "@/lib/stock";
 import { servicePath } from "@/sections/records";
+import { runState } from "@/sections/runs";
 import { stockActions } from "./stock";
 import type { Action, Destination } from "./types";
 
@@ -51,6 +54,21 @@ export const sectionActions: Record<string, Action[]> = {
       },
     },
   ],
+  "runs/jobs": [
+    {
+      key: "x",
+      label: "stop the run",
+      needsRow: true,
+      confirm: ({ row }) => {
+        if (runState(row) !== "running") throw new Error("This run has already ended.");
+        return { title: "Stop this run?", warning: row?.cells[1]?.text ?? "" };
+      },
+      run: async ({ row }) => {
+        if (row) await stopJob(Number(row.key));
+      },
+    },
+  ],
+  "runs/commands": [{ key: "a", label: "run it", needsRow: true, run: (ctx) => (ctx.row ? askCommand(ctx, ctx.row.key) : undefined) }],
   "records/lists": [
     {
       key: "enter",

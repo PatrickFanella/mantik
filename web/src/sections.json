@@ -30,6 +30,8 @@
   { "tab": "system", "section": "services", "everySeconds": 10, "actions": [] },
   { "tab": "system", "section": "data", "everySeconds": 60, "actions": ["t"] },
   { "tab": "system", "section": "activity", "everySeconds": 5, "actions": [] },
+  { "tab": "runs", "section": "jobs", "everySeconds": 1, "actions": ["x"] },
+  { "tab": "runs", "section": "commands", "everySeconds": 3600, "actions": ["a"] },
   { "tab": "records", "section": "lists", "everySeconds": 3600, "actions": ["enter", "o"] },
   { "tab": "records", "section": "list", "everySeconds": 60, "actions": ["o"] }
 ]

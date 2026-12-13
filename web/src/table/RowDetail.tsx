@@ -40,7 +40,7 @@ export function RowDetail({ detail, onClose, menu }: { detail: Detail; onClose: 
       <Parts parts={detail.parts} />
       {detail.read && <ReadParts read={detail.read} first={detail.parts.length === 0} />}
       {detail.after && <Parts parts={detail.after} first={detail.parts.length === 0 && !detail.read} />}
-      {detail.log && <LogLines key={detail.log.path} heading={detail.log.heading} path={detail.log.path} />}
+      {detail.log && <LogLines key={detail.log.path} {...detail.log} />}
     </section>
   );
 }
