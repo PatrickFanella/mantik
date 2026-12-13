@@ -57,7 +57,17 @@ cannot be economically simulated without this event evidence.
 `Client.FetchSimulationEvent` captures the public `/events/{ticker}` response
 in the existing private acquisition journal before returning its bytes, hash
 and observation clock. Simulation consumes that retained observation; it does
-not fetch data itself. This adds no SQL schema or background worker.
+not fetch data itself. `EventObservation.StorageRecord` turns it into a
+`storage.KalshiEvent`, which `RecordKalshiEvents` keeps append-only in
+`mantik_kalshi_events` (migration 0141), keyed by event ticker and observation
+time. Each row holds the raw bytes and SHA-256 plus the series ticker, the
+event's fee type and fee multiplier overrides (empty when the event sets none)
+and the mutually exclusive flag, which must match the bytes. An identical retry
+is a no-op, changed content at a stored identity is refused with its whole
+batch, and updates, deletes and truncation are refused by triggers.
+`KalshiEventAsOf(ctx, eventTicker, at)` returns the newest observation made at
+or before `at`, so later observations are invisible to earlier reads. No
+background worker fills the table yet.
 
 The model fee rounds upward to microdollars, then the balance change aligns
 downward to a centicent ($0.0001), following the direct-member precision. Each

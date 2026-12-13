@@ -479,3 +479,8 @@ var ForwardTrials string
 //
 //go:embed 0140_forward_trial_outcomes.sql
 var ForwardTrialOutcomes string
+
+// KalshiEvents records Kalshi event observations with their fee terms.
+//
+//go:embed 0141_kalshi_events.sql
+var KalshiEvents string

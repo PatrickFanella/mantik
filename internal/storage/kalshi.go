@@ -31,6 +31,7 @@ type KalshiReceipt struct{ Markets, Books, Unchanged int }
 type kalshiStore struct {
 	markets map[string][]KalshiMarket
 	books   map[string][]KalshiOrderBook
+	events  map[string][]KalshiEvent
 }
 
 func validKalshiTime(t time.Time) bool { return !t.IsZero() }
