@@ -34,18 +34,8 @@ export function RowDetail({ detail, onClose }: { detail: Detail; onClose: () => 
           <StockLinks symbols={detail.stocks} />
         </p>
       )}
-      {detail.facts && (
-        <div className="text-sm">
-          {detail.facts.map(([label, text]) => (
-            <div key={label} className="grid grid-cols-[7rem_1fr] sm:grid-cols-[minmax(6rem,11rem)_1fr] gap-x-3 py-px">
-              <span className="text-tone-dim">{label}</span>
-              <span className="[overflow-wrap:anywhere]">{text}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      <Parts parts={detail.parts} first={!detail.facts} />
-      {detail.read && <ReadParts read={detail.read} first={detail.parts.length === 0 && !detail.facts} />}
+      <Parts parts={detail.parts} />
+      {detail.read && <ReadParts read={detail.read} first={detail.parts.length === 0} />}
       {detail.log && <LogLines key={detail.log.path} heading={detail.log.heading} path={detail.log.path} />}
     </section>
   );

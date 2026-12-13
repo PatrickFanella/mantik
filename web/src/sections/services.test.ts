@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import expected from "./testdata/services-rows.json";
 import units from "./testdata/services.json";
+import type { Detail } from "@/table/pane";
 import { down, servicesPane, unitState, type Unit } from "./services";
 
 const all: Unit[] = units;
+
+// factsOf is the labelled facts an opened row starts with.
+function factsOf(detail: Detail) {
+  const part = detail.parts[0];
+  return part && "facts" in part ? part.facts : undefined;
+}
 
 describe("servicesPane", () => {
   it("gives the terminal app's rows, order and tones", () => {
@@ -39,12 +46,13 @@ describe("servicesPane", () => {
     const timer = all.find((u) => u.unit === "mantik-qual-collect.timer")!;
     const detail = servicesPane([timer], new Date()).rows[0].detail!;
     expect(detail.title).toBe("mantik-qual-collect.timer");
-    expect(detail.facts?.map(([label]) => label)).toEqual(["What it does", "State", "Next run", "Last run"]);
-    expect(detail.facts?.[0]).toEqual(["What it does", "Collector timer every weekday"]);
-    expect(detail.facts?.[2][1]).toMatch(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) 14 Dec 2026 \d\d:\d\d$/);
+    const facts = factsOf(detail);
+    expect(facts?.map(([label]) => label)).toEqual(["What it does", "State", "Next run", "Last run"]);
+    expect(facts?.[0]).toEqual(["What it does", "Collector timer every weekday"]);
+    expect(facts?.[2][1]).toMatch(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) 14 Dec 2026 \d\d:\d\d$/);
     expect(detail.log).toEqual({ heading: "Log, newest first", path: "/api/services/log?unit=mantik-qual-collect.timer" });
     const supervisor = servicesPane(all, new Date()).rows[0].detail!;
-    expect(supervisor.facts?.map(([label]) => label)).toEqual(["What it does", "State"]);
+    expect(factsOf(supervisor)?.map(([label]) => label)).toEqual(["What it does", "State"]);
   });
 
   it("asks for a container's log by its name, escaped", () => {

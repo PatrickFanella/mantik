@@ -45,13 +45,11 @@ export type Part =
   | { heading?: string; facts: [label: string, text: string][]; value?: never }
   | { heading?: string; lines: NoteLine[]; value?: never };
 
-/** Detail is what an opened row shows: a title, then labelled facts, then
- * parts, each under an optional heading, then, when the row has one, text
- * lines read from a local route. */
+/** Detail is what an opened row shows: a title, then parts, each under an
+ * optional heading, then, when the row has one, text lines read from a local
+ * route. */
 export interface Detail {
   title: string;
-  /** facts are label and text pairs, written as given. */
-  facts?: [label: string, text: string][];
   /** stocks are linked to their pages above the parts. */
   stocks?: string[];
   parts: Part[];

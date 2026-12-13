@@ -67,7 +67,7 @@ export function servicesPane(units: Unit[], now: Date): Pane {
     return {
       key: u.unit,
       cells: [{ text: plain(u.unit) }, { text: plain(state), tone }, next, { text: plain(u.description) }],
-      detail: { title: u.unit, facts, parts: [], log: { heading: "Log, newest first", path: `/api/services/log?unit=${encodeURIComponent(u.unit)}` } },
+      detail: { title: u.unit, parts: [{ facts }], log: { heading: "Log, newest first", path: `/api/services/log?unit=${encodeURIComponent(u.unit)}` } },
     };
   });
   return {
