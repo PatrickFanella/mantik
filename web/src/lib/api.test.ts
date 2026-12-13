@@ -44,7 +44,7 @@ describe("readService", () => {
 
   it("gives a local route's own words when this machine cannot be read", async () => {
     answer(502, { error: "systemctl does not answer", code: "host_unreadable" });
-    await expect(readService("/api/services")).rejects.toThrow(new ServiceError("systemctl does not answer"));
+    await expect(readService("/api/services")).rejects.toThrow(new ServiceError("systemctl does not answer", 502, "host_unreadable", "systemctl does not answer"));
     answer(404, { error: "that is not one of Mantik's services", code: "unknown_unit" });
     await expect(readService("/api/services/log?unit=x")).rejects.toThrow("That is not one of Mantik's services.");
   });
