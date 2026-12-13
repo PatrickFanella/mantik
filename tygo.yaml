@@ -1,6 +1,7 @@
 # tygo configuration for web/src/api/types.gen.ts. `make web-types` runs tygo
 # with it, then scripts/webtypes keeps the types the terminal app decodes from
-# /v1 (the tuiGet[...] type arguments in internal/cli and what they reach) and
+# /v1 (the tuiGet[...] type arguments in internal/cli, the answers of the web
+# app's own routes and what they reach) and
 # joins the per-package files into one. docs/reference/web-app.md explains it.
 #
 # Every Go type outside the generated set that a reached type uses, and every
@@ -39,8 +40,14 @@ packages:
   - path: git.subcult.tv/subculture-collective/mantik/internal/forwardtrial
     output_path: build/web-types/forwardtrial.ts
     preserve_comments: types
+  - path: git.subcult.tv/subculture-collective/mantik/internal/hostinfo
+    output_path: build/web-types/hostinfo.ts
+    preserve_comments: types
   - path: git.subcult.tv/subculture-collective/mantik/internal/marketscan
     output_path: build/web-types/marketscan.ts
+    preserve_comments: types
+  - path: git.subcult.tv/subculture-collective/mantik/internal/overview
+    output_path: build/web-types/overview.ts
     preserve_comments: types
   - path: git.subcult.tv/subculture-collective/mantik/internal/risk
     output_path: build/web-types/risk.ts

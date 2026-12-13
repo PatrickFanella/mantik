@@ -453,9 +453,12 @@ retried assessment cannot restore it.
   `<journal>/reviews/<sha256>.json` (mode 0600).
 - A failed review costs that sleeve's review, not the cycle.
 
-## In the terminal app and the daily brief
+## In the terminal app, the web app and the daily brief
 
-The Trading tab has two sections:
+The Trading tab has two sections, in the terminal app and in the
+[web app](web-app.md#trading--forward-trials), which reads both from `GET
+/v1/forward-trials`. The web app's trial detail has no "next cycle" part,
+because it does not read the trial's declaration.
 
 - **Forward trials** lists each trial with its state (`waiting`, `running`,
   `closing`, `finished`, or `qualified` once promoted), stocks, holdings and

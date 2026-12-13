@@ -75,7 +75,14 @@ func loadForwardTrials(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
-	now := time.Now()
+	return forwardTrialsPane(e, r, time.Now()), nil
+}
+
+// forwardTrialsPane lists the trials, newest admission first. e is used only
+// when a row's next-cycle detail loads. The web app's Trading › Forward trials
+// (web/src/sections/forwardTrials.ts) copies it; TestWebForwardTrialsFixture
+// keeps the two the same.
+func forwardTrialsPane(e *tuiEnv, r service.ForwardTrialListing, now time.Time) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Trial"}, {title: "State", width: 9}, {title: "Stocks", width: 18}, {title: "Holds", width: 20, optional: true}, {title: "Cycles", width: 7, right: true}, {title: "Opens", width: 12, optional: true}},
 		empty: "No forward trial is admitted. Admission takes history-check leads onto a trial book; see docs/reference/forward-trials.md."}
 	trials := slices.Clone(r.Trials)
@@ -142,7 +149,7 @@ func loadForwardTrials(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 				}, nil
 			}})
 	}
-	return pane, nil
+	return pane
 }
 
 // trialStandingFacts describes a trial's concluded assessment and what came
@@ -171,6 +178,12 @@ func loadTrialAdmissions(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return trialAdmissionsPane(r), nil
+}
+
+// trialAdmissionsPane lists each admission run. The web app's Trading › Trial
+// admissions (web/src/sections/forwardTrials.ts) copies it.
+func trialAdmissionsPane(r service.ForwardTrialListing) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Run", width: 13}, {title: "Book", width: 16, optional: true}, {title: "Admitted", width: 9, right: true}, {title: "Skipped", width: 8, right: true}, {title: "Running", width: 8, right: true}, {title: "Stocks", width: 7, right: true}},
 		empty: "Admission has not run. It runs once a weekday before the trial collector."}
 	for _, run := range r.Runs {
@@ -200,5 +213,5 @@ func loadTrialAdmissions(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			return append(out, headed("Decisions", lines)...)
 		}, cells: []tuiCell{timeCell(run.At), textCell(run.BookID), numCell(strconv.Itoa(admitted), float64(admitted)), numCell(strconv.Itoa(skipped), float64(skipped)), numCell(strconv.Itoa(run.Running), float64(run.Running)), numCell(strconv.Itoa(len(run.Symbols)), float64(len(run.Symbols)))}})
 	}
-	return pane, nil
+	return pane
 }
