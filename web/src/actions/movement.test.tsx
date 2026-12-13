@@ -48,7 +48,16 @@ describe("movement keys", () => {
   });
   beforeEach(() => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(operations), { headers: { "Content-Type": "application/json" } })));
+    // Only System › Health's read is answered. The other sections a key opens
+    // get a refusal, not an answer they would mistake for their own.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) =>
+        String(input) === "/v1/operations"
+          ? new Response(JSON.stringify(operations), { headers: { "Content-Type": "application/json" } })
+          : new Response(JSON.stringify({ error: "not in this test", code: "not_found" }), { status: 404, headers: { "Content-Type": "application/json" } }),
+      ),
+    );
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -69,10 +78,10 @@ describe("movement keys", () => {
   });
 
   it("opens a tab by its number, and keeps the open tab on its section", async () => {
-    const router = renderAt("/system/problems");
+    const router = renderAt("/research/theories");
     await screen.findByText(/is not in the web app yet/);
-    expect(press("7")).toBe(false); // System is the seventh tab
-    expect(router.state.location.pathname).toBe("/system/problems");
+    expect(press("6")).toBe(false); // Research is the sixth tab
+    expect(router.state.location.pathname).toBe("/research/theories");
     press("5");
     await waitFor(() => expect(router.state.location.pathname).toBe("/trading/windows"));
     press("9");
