@@ -1275,6 +1275,14 @@ terminal app's end when it quits: each gets an interrupt, and `mantik web`
 waits up to 6 seconds for each before it exits. Without a runner
 (`Config.Jobs`) the job routes answer `503 {"code":"jobs_unavailable"}`.
 
+A run inherits `mantik web`'s environment. Like the terminal app, `mantik web`
+puts the service token there at start (`MANTIK_API_TOKEN`, or the token
+`scripts/install.sh` wrote for this machine's service), so commands that call
+the service, such as `bluesky-watch`, `investigate` and `recover`, are let in.
+The token never reaches the browser or the log. Unlike the terminal app,
+`mantik web` does not add `--api-url`: a run calls the commands' default
+address, `http://127.0.0.1:40880`, unless its arguments name another.
+
 ### `GET /api/jobs/{id}`
 
 One run with `lines`: what it has printed so far on standard output and error,
