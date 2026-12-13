@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compact, fixed, percent, plain, plural, price, signedDollars, trimDecimal, until, usd } from "./format";
+import { price, until } from "./format";
+import { compact, fixed, percent, plainText, plural, signedDollars, trimDecimal, usd } from "./money";
 
 describe("format", () => {
   it("rounds a tie to the even digit, as Go's strconv does", () => {
@@ -46,7 +47,7 @@ describe("format", () => {
     expect(trimDecimal("1.500000000")).toBe("1.5");
     expect(trimDecimal("2.000000000")).toBe("2");
     expect(trimDecimal("100")).toBe("100");
-    expect(plain("a\tb\n\u001b[31mc‮  d")).toBe("a b [31mc d");
+    expect(plainText("a\tb\n\u001b[31mc‮  d")).toBe("a b [31mc d");
   });
 
   it("says how far away a time is", () => {

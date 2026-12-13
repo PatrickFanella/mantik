@@ -3,9 +3,10 @@
 // testdata/trading-input.json to testdata/trading.json, and windows.test.ts
 // expects the same rows here.
 import type { forward, storage } from "@/api/types.gen";
+import { until } from "@/lib/format";
 import { plainText, plural } from "@/lib/money";
 import { timeCell, type Pane, type Row, type Tone } from "@/table/pane";
-import { dateTime, textCell, until } from "./trading-words";
+import { dateTime, textCell } from "./trading-words";
 
 const ms = (iso: string) => Date.parse(iso);
 

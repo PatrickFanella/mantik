@@ -210,7 +210,8 @@ which the terminal app draws in columns and the web app copies in
 open, closed and overnight, an unreadable account, no account) and Go's answer
 for each to `web/src/sections/testdata/home.json`, in the UTC zone, and
 `home.test.ts` expects the same here. Number and money formats are ported in
-`web/src/lib/format.ts`, including Go's rounding of a tie to the even digit.
+`web/src/lib/money.ts` and `web/src/lib/format.ts`, including Go's rounding of
+a tie to the even digit.
 
 ### A stock's page
 

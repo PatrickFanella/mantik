@@ -4,7 +4,8 @@
 // home.test.ts expects the same here, in the UTC zone.
 import type { alpaca, hostinfo, overview } from "@/api/types.gen";
 import { tabs } from "@/layout/tabs";
-import { compact, decimal, known, percent, percentMove, plain, plural, price, signedDollars, trimDecimal, until, usd } from "@/lib/format";
+import { price, until } from "@/lib/format";
+import { compact, decimal, known, percent, percentMove, plainText, plural, signedDollars, trimDecimal, usd } from "@/lib/money";
 import { phaseAt, type Phase } from "@/lib/market";
 import { shortTime } from "@/lib/time";
 
@@ -194,7 +195,7 @@ export function homeModel(o: overview.Overview, now: Date): HomeModel {
     const holds = Object.keys(v.Positions ?? {})
       .sort()
       .map((symbol) => ({ symbol, shares: trimDecimal(v.Positions![symbol]) }));
-    const equity = v.EquityUnavailable ? `unknown (${plain(v.EquityUnavailable).replaceAll("_", " ")})` : usd(v.Equity);
+    const equity = v.EquityUnavailable ? `unknown (${plainText(v.EquityUnavailable).replaceAll("_", " ")})` : usd(v.Equity);
     m.book = {
       title: `Paper book ${v.Config.ID}`,
       holds,
