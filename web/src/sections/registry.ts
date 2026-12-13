@@ -14,12 +14,14 @@ import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSect
 import { ProblemsSection } from "./Problems";
 import { OpenedSection, RecordListsSection } from "./Records";
 import { ServicesSection } from "./Services";
+import { StocksSection } from "./Stocks";
 import { AccountsSection, InsiderSection, PostsSection, ResearchStartedSection } from "./Social";
 import { DecisionsSection, GatesSection, IdeasSection, WindowsSection } from "./Trading";
 import type { SectionProps } from "./types";
 
 export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "home/home": HomeSection,
+  "stocks/stocks": StocksSection,
   "portfolio/account": HoldingsSection,
   "portfolio/orders": OrdersSection,
   "portfolio/book": BookSection,

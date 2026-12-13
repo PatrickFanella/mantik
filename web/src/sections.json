@@ -1,7 +1,8 @@
 [
   { "tab": "home", "section": "home", "everySeconds": 15, "actions": [] },
-  { "tab": "portfolio", "section": "account", "everySeconds": 15, "actions": [] },
-  { "tab": "portfolio", "section": "orders", "everySeconds": 15, "actions": [] },
+  { "tab": "stocks", "section": "stocks", "everySeconds": 20, "actions": ["w"] },
+  { "tab": "portfolio", "section": "account", "everySeconds": 15, "actions": ["w"] },
+  { "tab": "portfolio", "section": "orders", "everySeconds": 15, "actions": ["w"] },
   { "tab": "portfolio", "section": "book", "everySeconds": 15, "actions": [] },
   { "tab": "portfolio", "section": "fills", "everySeconds": 60, "actions": [] },
   { "tab": "portfolio", "section": "deposits", "everySeconds": 60, "actions": [] },
@@ -21,7 +22,7 @@
   { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] },
   { "tab": "system", "section": "problems", "everySeconds": 15, "actions": [] },
   { "tab": "system", "section": "services", "everySeconds": 10, "actions": [] },
-  { "tab": "system", "section": "data", "everySeconds": 60, "actions": [] },
+  { "tab": "system", "section": "data", "everySeconds": 60, "actions": ["w"] },
   { "tab": "system", "section": "activity", "everySeconds": 5, "actions": [] },
   { "tab": "records", "section": "lists", "everySeconds": 3600, "actions": [] },
   { "tab": "records", "section": "list", "everySeconds": 60, "actions": [] }

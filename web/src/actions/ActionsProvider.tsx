@@ -2,6 +2,7 @@
 // the whole app. Sections read their actions and run them through
 // useActions().
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { tabs } from "@/layout/tabs";
 import { toneClass } from "@/table/DataTable";
@@ -47,6 +48,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export function ActionsProvider({ children }: { children: ReactNode }) {
   const { tab, section } = useParams({ strict: false }) as { tab?: string; section?: string };
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const actions = actionsFor(tab, section);
   const [selected, select] = useState<Row>();
   const [layer, setLayer] = useState<Layer>();
@@ -65,16 +67,19 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [notice]);
 
+  // Every read the open page has is read again.
+  const reload = useCallback(() => void queryClient.invalidateQueries(), [queryClient]);
+
   const run = useCallback(
     (action: Action, row?: Row) => {
       try {
-        const done = action.run({ row, say });
+        const done = action.run({ row, say, reload });
         if (done instanceof Promise) done.catch((e: unknown) => say(message(e), "bad"));
       } catch (e) {
         say(message(e), "bad");
       }
     },
-    [say],
+    [say, reload],
   );
 
   const perform = useCallback(
@@ -98,6 +103,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
 
   const pick = (c: PaletteChoice) => {
     setLayer(undefined);
+    if (c.kind === "stock") {
+      setLayer({ kind: "stock" });
+      return;
+    }
     if (c.kind === "action" && c.here) {
       perform(c.action, selected);
       return;

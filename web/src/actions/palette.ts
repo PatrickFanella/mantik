@@ -1,6 +1,6 @@
 // What the palette (:) offers and how it matches what is typed, as newPalette
 // and matches in internal/cli/tui_overlay.go do.
-import { tabs, type SectionInfo, type TabInfo } from "@/layout/tabs";
+import { findSection, tabs, type SectionInfo, type TabInfo } from "@/layout/tabs";
 import { actionsFor } from "./registry";
 import type { Action } from "./types";
 
@@ -14,7 +14,11 @@ interface Choice {
   section: string;
 }
 
-export type PaletteChoice = (Choice & { kind: "go" }) | (Choice & { kind: "action"; action: Action; here: boolean });
+export type PaletteChoice =
+  | (Choice & { kind: "go" })
+  | (Choice & { kind: "action"; action: Action; here: boolean })
+  // Go to a stock asks for its symbol, as g does.
+  | { kind: "stock"; id: string; title: string; hint: string };
 
 /** sectionTitle is how the terminal app's palette names a section: the tab
  * alone when it has one section. */
@@ -26,11 +30,17 @@ export function sectionTitle(t: TabInfo, s: SectionInfo): string {
 export const actionTitle = (a: Action) => a.label.charAt(0).toUpperCase() + a.label.slice(1);
 
 /** paletteChoices lists, in order: the open section's actions, every other
- * section's actions, and every tab and section, built or not. */
+ * section's actions, every tab and section, built or not, and Go to a stock. */
 export function paletteChoices(tab?: string, section?: string): PaletteChoice[] {
   const here: PaletteChoice[] = [];
   const elsewhere: PaletteChoice[] = [];
   const places: PaletteChoice[] = [];
+  // A stock's page is no section, but has actions of its own.
+  if (tab && section && !findSection(tab, section)) {
+    for (const a of actionsFor(tab, section)) {
+      here.push({ kind: "action", id: `do ${tab}/${section} ${a.key}`, title: actionTitle(a), hint: "this page", tab, section, action: a, here: true });
+    }
+  }
   for (const t of tabs) {
     for (const s of t.sections) {
       const open = t.id === tab && s.id === section;
@@ -49,6 +59,7 @@ export function paletteChoices(tab?: string, section?: string): PaletteChoice[] 
       places.push({ kind: "go", id: `go ${t.id}/${s.id}`, title: sectionTitle(t, s), hint: "go to", tab: t.id, section: s.id });
     }
   }
+  places.push({ kind: "stock", id: "ask stock", title: "Go to a stock", hint: "look up" });
   return [...here, ...elsewhere, ...places];
 }
 

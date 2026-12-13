@@ -196,7 +196,7 @@ outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 | `/` | Puts the caret in the section's filter. In the filter, Enter leaves it and keeps the text; Esc clears the text and leaves. |
 | `s`, `S` | `s` sorts by the next column, and after the last column returns to the section's order; `S` reverses the order. The line at the foot of the page says which, as in the terminal app, and the URL keeps the sort. |
 | `r` | Reads the section again now. |
-| `g` | Asks for a stock and opens its page, `/stocks/<SYMBOL>`. It takes one symbol, in any case and with or without `$`, as the terminal app does. |
+| `g` | Asks for a stock and opens its page, `/stocks/<SYMBOL>`. It takes one symbol, in any case and with or without `$`, as the terminal app does. It works on every page, and the stock is then listed in Stocks › Stocks (see there). |
 | `:`, Ctrl+K, Ctrl+P | Opens the palette. |
 | `?` | Lists these keys, then the section's actions under "On this page". |
 | A section's key | Runs that action. |
@@ -231,9 +231,10 @@ those that match only with the hint beside them ("go to", "this page", or the
 section an action belongs to). Up and Down (or Ctrl+N and Ctrl+P) move, Enter
 or a tap runs the choice, and Esc closes it. Picking another section's action
 opens that section first. The **Do anything** button beside the theme button
-opens the palette on a touch screen. Unlike the terminal app's palette, it does
-not list runs, commands, stocks or record paths yet, and Enter does nothing
-when no choice matches.
+opens the palette on a touch screen. **Go to a stock** is the last choice; it
+asks for a symbol as `g` does. Unlike the terminal app's palette, it does not
+list runs, commands, the listed stocks or record paths yet, and Enter does
+nothing when no choice matches.
 
 **Actions.** Each section's actions are in `web/src/actions/registry.ts`, with
 the terminal app's key and label, whether the action needs a row, and the text
@@ -242,8 +243,10 @@ on the opened row, the one the page shows, or on the row under the cursor when
 no row is open; with neither it says "Open a row first." Every action can also be reached by
 touch: the **Actions** menu above the table lists the section's actions that
 need no row, and the menu at the end of each row, and beside **Close** on an
-opened row, lists all of them for that row. Each menu item shows its key. No
-section has an action yet.
+opened row, lists all of them for that row. Each menu item shows its key. The
+Stocks tab's Stocks, Portfolio's Holdings and Orders, System › Data and a
+stock's page have `w` (see Stocks › Stocks); no other section has an action
+yet.
 
 **Confirmation.** An action that changes something asks first, in a dialog
 with its question, its warning and the exact terms it will send, such as the
@@ -297,6 +300,52 @@ for each to `web/src/sections/testdata/home.json`, in the UTC zone, and
 `web/src/lib/money.ts` and `web/src/lib/format.ts`, including Go's rounding of
 a tie to the even digit.
 
+### Stocks › Stocks
+
+The terminal app's Stocks list (`loadStocks` in `internal/cli/tui_stocks.go`),
+refreshed every 20 seconds. It lists, in this order and each stock once:
+
+1. the stocks looked up in this browser tab, oldest first;
+2. the stocks the paper account holds, by symbol;
+3. the watchlist;
+4. the daily-price universe, from `GET /v1/market/daily-universe`;
+5. SPY and QQQ.
+
+A name that is not a stock symbol is left out. Each row has the live price
+and today's move from `GET /v1/market/quotes`, then the closes' 3-month trend
+line, what you hold, the moves over 1 week, 1 month and 1 year, the RSI and the
+move against the 200-day average, from `GET /v1/market/history`. The terminal
+app's last six columns are the ones a phone hides. A watched stock has a `*`
+after its symbol. Pressing a row, or Enter on it, opens the stock's page.
+The quotes and closes are read 100 stocks a request, as in the terminal app. When prices cannot be read, the rows stay and an amber
+line says why above the table, in the terminal app's words.
+
+The section reads the account (no account, or an account the service cannot
+read, means nothing held), the watchlist (a file that cannot be read fails the
+section), the universe (left out when it cannot be read), then the quotes and
+the closes.
+
+**Looked-up stocks.** The terminal app keeps them in memory for the session. The
+web app keeps them in the tab's `sessionStorage` (`web/src/lib/lookups.ts`): a
+reload keeps them, a new tab starts without. `g` and opening any stock page add
+one; nothing removes one. They are not a server route.
+
+**`w` watches or unwatches** the stock on the row under the cursor or the
+opened row, on the Stocks list, Portfolio › Holdings, Portfolio › Orders,
+System › Data and a stock's page. It says "SYM is on your watchlist." (green)
+or "SYM is off your watchlist.", then reads the page again. A row without a
+stock, such as a multi-leg order, does nothing, as in the terminal app. The
+watchlist is the file the terminal app writes, `watchlist.json` in the private
+state directory, so a change in one app shows in the other when it next reads: within 20
+seconds, or at once with `r`.
+
+`web/src/sections/stocks.ts` copies `stockOrder` and `stocksPane`.
+`TestWebStocksFixture` writes the inputs and Go's order, cells and tones to
+`web/src/sections/testdata/stocks-input.json` and `stocks-rows.json`, and
+`stocks.test.ts` expects the same. Rewrite them with
+`UPDATE_WEB_FIXTURES=1 go test -run TestWebStocksFixture ./internal/cli`.
+Not yet: `i` (investigate) and `t` (theories tried).
+
 ### A stock's page
 
 `/stocks/<SYMBOL>` shows one stock as the terminal app's stock page does, from
@@ -333,12 +382,16 @@ capital letters, digits, dots or hyphens; the service is not asked) and a
 service with no market view (it says to start the service with
 `paper-account-credentials-file` and `paper-account-id`).
 
+The page has `w`, which watches or unwatches the stock (see Stocks › Stocks),
+and an **Actions** menu for touch. Opening the page lists the stock in
+Stocks › Stocks for the tab's session, as the terminal app's `openStock` does.
+
 Not on the page yet: what you hold, investigations and posts by followed
-accounts, which come from other routes, and the investigate, watch and
+accounts, which come from other routes, and the investigate and
 theories-tried actions.
 
-`web/src/stock/measures.ts` copies `measureStock` and `stockFacts`, with
-TA-Lib's RSI and ATR. `TestWebStockFixture` writes service answers and Go's
+`web/src/stock/measures.ts` copies `measureStock` and `stockFacts`, with the Go
+TA-Lib port's RSI (a flat series reads 50) and ATR. `TestWebStockFixture` writes service answers and Go's
 numbers for them to `web/src/stock/testdata/`, and the web tests expect the
 same. Rewrite them with
 `UPDATE_WEB_FIXTURES=1 go test -run TestWebStockFixture ./internal/cli`.
@@ -765,7 +818,8 @@ Three files keep the web app in step with the terminal app:
   same for Social's `watchesPane`, `postsPane`, `insiderPane` and Research
   started (`researchStartedColumns`), and writes the two limits for Limits.
   `TestWebTradingFixture` does the same for Trading's Windows, Tests, Ideas and
-  Decisions (`trading-input.json` and `trading.json`). Rewrite them all with
+  Decisions (`trading-input.json` and `trading.json`). `TestWebStocksFixture` does the
+  same for Stocks › Stocks (`stockOrder` and `stocksPane`). Rewrite them all with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
   `TestWebNotesFixture` writes what the server answers for a few notes and
   briefs (`notes.json`, `briefs.json`) and what the terminal app shows of the
@@ -789,7 +843,8 @@ to send with every refresh; Investigations and Daily briefs do.
 publish them or because the page would otherwise make a dozen reads. Local
 routes are JSON and live under `/api/`. Like the forward, they need a session
 and answer only GET and HEAD (any other method gets
-`405 {"code":"method_not_allowed"}`); an unknown `/api/` path gets
+`405 {"code":"method_not_allowed"}`), except a route that changes something,
+which says so below and takes POST; an unknown `/api/` path gets
 `404 {"code":"not_found"}`. The server reads the service with its own token and
 this machine with the same readers as the terminal app, so the token never
 reaches the browser.
@@ -910,6 +965,36 @@ reads. It does not read the service.
 
 `lists` is in the order the terminal app shows. Each `path` starts with
 `/v1/` and can be read through the `/v1` forward.
+
+### `GET /api/watchlist`, `POST /api/watchlist`
+
+The stocks you watch: the file `watchlist.json` in the private state
+directory, which the terminal app reads and writes through the same code
+(`hostinfo.Watchlist` and `hostinfo.ToggleWatch`). Without a state directory
+both answer `503 {"code":"no_state_directory"}`. A file that cannot be read is
+`500 {"code":"unreadable"}`, and a POST then leaves it alone.
+
+`GET` answers the list, sorted:
+
+```json
+{"symbols": ["AAPL", "NVDA"]}
+```
+
+`POST` takes one symbol and watches it when it is not on the list, or unwatches
+it when it is, as the terminal app's `w` does, so repeating a request undoes it:
+
+```json
+{"symbol": "AAPL"}
+```
+
+It answers `{"symbol": "AAPL", "watched": true}`, where `watched` says whether
+the stock is on the list now. The symbol must match `hostinfo.StockSymbol`
+(capitals, digits and dots, starting with a letter, 16 characters at most), and
+the body must hold nothing else; otherwise the answer is
+`400 {"code":"bad_symbol"}` and the file is untouched. The file is replaced
+whole through a temporary file, with mode 600, as the terminal app writes it.
+Like every change, the route refuses a request that does not come from the
+app's own origin, and the server handles one POST at a time.
 
 ## The app and its build
 
