@@ -38,6 +38,8 @@ const openAPath: Action = {
 
 export const sectionActions: Record<string, Action[]> = {
   "stocks/stocks": stockActions,
+  "stocks/scan": stockActions,
+  "stocks/all": stockActions,
   "portfolio/account": stockActions,
   "portfolio/orders": stockActions,
   "system/data": stockActions,

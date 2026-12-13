@@ -1,6 +1,8 @@
 [
   { "tab": "home", "section": "home", "everySeconds": 15, "actions": [] },
   { "tab": "stocks", "section": "stocks", "everySeconds": 20, "actions": ["w", "t"] },
+  { "tab": "stocks", "section": "scan", "everySeconds": 60, "actions": ["w", "t"] },
+  { "tab": "stocks", "section": "all", "everySeconds": 600, "actions": ["w", "t"] },
   { "tab": "portfolio", "section": "account", "everySeconds": 15, "actions": ["w", "t"] },
   { "tab": "portfolio", "section": "orders", "everySeconds": 15, "actions": ["w", "t"] },
   { "tab": "portfolio", "section": "book", "everySeconds": 15, "actions": [] },

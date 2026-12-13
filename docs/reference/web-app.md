@@ -150,8 +150,13 @@ Tables:
 - When a read brings rows above the ones the reader is looking at, the table
   scrolls by their height so the rows in view stay put (`web/src/table/keepPlace.ts`;
   the browser's own scroll anchoring is off on the table).
-- The table draws every row. All stocks (about 13,200 rows) will need TanStack
-  Virtual when it is added.
+- A table of up to 300 rows draws every row. A longer one (All stocks has about
+  13,200) draws only the rows in view and ten more each side, through TanStack
+  Virtual (`useRowWindow` in `web/src/table/DataTable.tsx`), with a blank row
+  above and below for the rest, so the scroll bar is true. The cursor row is
+  always drawn. When a key moves the cursor to a row that is not drawn, the
+  list scrolls to it and the row takes the focus. Filtering and sorting work on
+  all rows, not on those drawn.
 
 Each section reads its service route through the `/v1` forward when it opens
 and again every interval the terminal app uses for it (15 seconds for Health),
@@ -334,8 +339,8 @@ reload keeps them, a new tab starts without. `g` and opening any stock page add
 one; nothing removes one. They are not a server route.
 
 **`w` watches or unwatches** the stock on the row under the cursor or the
-opened row, on the Stocks list, Portfolio › Holdings, Portfolio › Orders,
-System › Data and a stock's page. It says "SYM is on your watchlist." (green)
+opened row, on Stocks › Stocks, Market scan and All stocks, Portfolio ›
+Holdings and Orders, System › Data and a stock's page. It says "SYM is on your watchlist." (green)
 or "SYM is off your watchlist.", then reads the page again. A row without a
 stock, such as a multi-leg order, does nothing, as in the terminal app. The
 watchlist is the file the terminal app writes, `watchlist.json` in the private
@@ -402,6 +407,52 @@ numbers for them to `web/src/stock/testdata/`, and the web tests expect the
 same. Rewrite them with
 `UPDATE_WEB_FIXTURES=1 go test -run TestWebStockFixture ./internal/cli`.
 
+### Stocks › Market scan
+
+The latest scan of the whole market, from `GET /v1/market/scan` every 60
+seconds. A service with no scan yet answers 404, and the section says so, as the
+terminal app does. The line above the table gives the session, when it was
+scanned and how the market narrowed: listed, traded, passed the liquidity
+screen, ranked, and how many stocks had a split or a distribution in the window.
+
+One row for each stock and list, in the terminal app's order: picks, movers,
+volume, gaps, 52-week highs, then 52-week lows. The columns are Stock, List,
+Move, Gap, Volume (the ratio to the usual volume, such as `3.5×`), Close and
+Why. Move and Gap are green, red or grey; Gap, Volume, Close and Why are hidden
+on a narrow screen. A stock can appear in more than one list, and the row key is
+the list and the symbol.
+
+Pressing a row, or Enter on it, opens the stock's page. The terminal app opens
+the scan's figures and the live view; here the page is the live view, and the
+scan's figures (session, close, previous close, open, move, gap, volume, usual
+volume, 52-week range, splits and distributions) are the row's details, which
+`?row=<list> <symbol>` shows. `w` and `t` work on its rows (see Stocks › Stocks
+and [The stock key `t`](#the-stock-key-t)); `i` is not in the web app yet.
+
+`scanPane` in `web/src/sections/market.ts` copies the terminal app's
+`scanPane`. `TestWebMarketFixture` writes a scan and Go's rows and head line for
+it to `web/src/sections/testdata/` (`market-scan.json` and `market.json`), and
+`market.test.ts` expects the same.
+
+### Stocks › All stocks
+
+Every stock with a stored daily price, from `GET /v1/market/closes` every 10
+minutes (it changes once a session). About 13,200 rows, in the service's order.
+The columns are Stock, Close, Move (from the previous close), Volume and
+Session; a stock whose newest stored day is older than the newest session has
+its Session dim. The line above the table says closes are as traded, not
+adjusted for splits, so a split shows as a move.
+
+The filter finds a stock by symbol (type `/` to reach it) among all rows at
+once; 13,000 rows filter in about 20 ms. Pressing a row, or Enter on it, opens
+the stock's page. `w` and `t` work on its rows, as on Stocks › Stocks; `i` is not
+in the web app yet.
+
+The pane is built once for each answer (`closesPane` in `web/src/sections/Market.tsx`),
+so a read that finds the same data does not build 13,000 rows again.
+`allStocksPane` copies the terminal app's, except that its last sentence names
+the web app's keys. The same fixture, `market-closes.json`, checks it.
+
 ### Portfolio
 
 Five sections, as in the terminal app's Portfolio tab. Holdings and Orders read
@@ -437,9 +488,10 @@ px). Rows keep the order the service sends. The market's state is worked out
 when the account was read, in the browser's zone. Without a paper account the
 section says "The service was started without an Alpaca paper account." If
 Alpaca refuses the read, the section says "Mantik HTTP 502: ..." with Alpaca's
-reason and offers **Try again**. Add to watchlist and Investigate (`w`, `i`) are
-not in the web app yet; the key `t` is described under
-[The stock key `t`](#the-stock-key-t).
+reason and offers **Try again**. `w` watches or unwatches the row's stock (see
+Stocks › Stocks) and `t` opens the theories tried on it
+([The stock key `t`](#the-stock-key-t)); Investigate (`i`) is not in the web app
+yet.
 
 ### Portfolio › Orders
 
@@ -717,8 +769,8 @@ stronger evidence to pass. Empty, it says "No strategy trial is registered."
 `t` ("theories tried") opens Records › Opened on
 `/v1/theory-records/stocks/<SYMBOL>` for the stock of the opened row, or of the
 row under the cursor. The path is in the URL, so Back returns to the section.
-It works on Stocks › Stocks, Portfolio › Holdings and Orders, System › Data and
-a stock's page. A row that is not a stock, such as `BTC/USD`, says "This row is
+It works on Stocks › Stocks, Market scan and All stocks, Portfolio › Holdings
+and Orders, System › Data and a stock's page. A row that is not a stock, such as `BTC/USD`, says "This row is
 not a stock." The list is in `web/src/actions/stock.ts`; a stock row carries
 its symbol in `row.detail.stock`, or links to the stock's page. The stock key
 `i` is not built yet.
@@ -769,8 +821,8 @@ interest-rate series (`Cash rate DTB3: 3.6% on 2026-12-10 (1.3K days)`). The
 table lists each stock with retained daily prices: Stock, Days, From and To.
 The stock is a link to its page, `/stocks/<SYMBOL>`, and pressing anywhere on
 the row follows it. Rows do not open details. `t` opens the theories tried on
-the row's stock ([The stock key `t`](#the-stock-key-t)); Add to watchlist and
-Investigate (`w`, `i`) are not in the web app yet.
+the row's stock ([The stock key `t`](#the-stock-key-t)) and `w` watches or
+unwatches it (see Stocks › Stocks); Investigate (`i`) is not in the web app yet.
 
 ### System › Activity
 

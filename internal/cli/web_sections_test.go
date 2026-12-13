@@ -26,8 +26,8 @@ import (
 // when its section or action is added to web/src/sections.json.
 var webPending = []string{
 	"stocks/stocks i",
-	"stocks/scan", "stocks/scan i", "stocks/scan w", "stocks/scan t",
-	"stocks/all", "stocks/all i", "stocks/all w", "stocks/all t",
+	"stocks/scan i",
+	"stocks/all i",
 	"portfolio/account i",
 	"portfolio/orders i",
 	"portfolio/book p", "portfolio/book u", "portfolio/book x", "portfolio/book c", "portfolio/book d", "portfolio/book n",
