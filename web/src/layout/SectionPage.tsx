@@ -29,7 +29,7 @@ export function SectionPage() {
   if (!found) return tab === "stocks" ? <StockPage symbol={section} /> : null;
   return (
     <>
-      <SectionBar tab={found.tab} current={section} />
+      <SectionBar tab={found.tab} current={section} book={view.book} />
       {View && built ? (
         <View key={`${tab}/${section}`} everySeconds={built.everySeconds} view={view} setView={setView} />
       ) : (
