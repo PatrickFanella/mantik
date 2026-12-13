@@ -2,8 +2,9 @@
 // testdata/trading.json holds Go's rows for the same records (windows.ts).
 import type { storage } from "@/api/types.gen";
 import { scalarText } from "@/lib/fields";
-import type { Pane, Row, Tone } from "@/table/pane";
-import { jsonPath, plainText, textCell, timeCell, wordTone } from "./trading-words";
+import { plainText, wordTone } from "@/lib/money";
+import { timeCell, type Pane, type Row, type Tone } from "@/table/pane";
+import { jsonPath, textCell } from "./trading-words";
 
 const words = (s: string) => plainText(s).replaceAll("_", " ");
 

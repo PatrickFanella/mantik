@@ -3,9 +3,10 @@
 // app reads them; a list the service does not offer (a 404) is null.
 // testdata/trading.json holds Go's rows for the same answers (windows.ts).
 import { jsonTime, scalarText } from "@/lib/fields";
+import { wordTone } from "@/lib/money";
 import { shortTime } from "@/lib/time";
 import type { Cell, Column, Pane, Row } from "@/table/pane";
-import { jsonPath, wordTone } from "./trading-words";
+import { jsonPath } from "./trading-words";
 
 /** decisionPaths are the service routes Decisions reads, in the terminal app's
  * order, with the names a list of that kind's records may be kept under. */

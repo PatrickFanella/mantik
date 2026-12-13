@@ -3,8 +3,9 @@
 // GET /api/ideas (internal/web/ideas.go), with the runs the service recorded.
 // testdata/trading.json holds Go's rows for the same answer (windows.ts).
 import type { storage } from "@/api/types.gen";
+import { plainText, wordTone } from "@/lib/money";
 import type { Pane, Row, Tone } from "@/table/pane";
-import { plainText, textCell, wordTone } from "./trading-words";
+import { textCell } from "./trading-words";
 
 /** IdeasAnswer is web.Ideas in internal/web/ideas.go. */
 export interface IdeasAnswer {

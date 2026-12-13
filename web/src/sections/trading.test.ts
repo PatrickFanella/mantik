@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { storage } from "@/api/types.gen";
+import { compact, plainText, plural, wordTone } from "@/lib/money";
 import type { Pane } from "@/table/pane";
 import { decisionsPane } from "./decisions";
 import { gatesPane } from "./gates";
 import { type IdeasAnswer, ideasPane } from "./ideas";
 import expected from "./testdata/trading.json";
 import input from "./testdata/trading-input.json";
-import { compact, jsonPath, plainText, plural, until, wordTone } from "./trading-words";
+import { jsonPath, until } from "./trading-words";
 import { entryEnd, windowsPane, windowState } from "./windows";
 
 const now = new Date(input.now);
