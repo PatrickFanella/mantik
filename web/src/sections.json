@@ -1,4 +1,5 @@
 [
+  { "tab": "home", "section": "home", "everySeconds": 15, "actions": [] },
   { "tab": "portfolio", "section": "account", "everySeconds": 15, "actions": [] },
   { "tab": "portfolio", "section": "orders", "everySeconds": 15, "actions": [] },
   { "tab": "portfolio", "section": "book", "everySeconds": 15, "actions": [] },

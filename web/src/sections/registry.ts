@@ -6,6 +6,7 @@ import { ActivitySection } from "./Activity";
 import { DataSection } from "./Data";
 import { ForwardTrialsSection, TrialAdmissionsSection } from "./ForwardTrials";
 import { HealthSection } from "./Health";
+import { HomeSection } from "./Home";
 import { LimitsSection } from "./Limits";
 import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSection } from "./Portfolio";
 import { ProblemsSection } from "./Problems";
@@ -14,6 +15,7 @@ import { DecisionsSection, GatesSection, IdeasSection, WindowsSection } from "./
 import type { SectionProps } from "./types";
 
 export const sectionViews: Record<string, ComponentType<SectionProps>> = {
+  "home/home": HomeSection,
   "portfolio/account": HoldingsSection,
   "portfolio/orders": OrdersSection,
   "portfolio/book": BookSection,

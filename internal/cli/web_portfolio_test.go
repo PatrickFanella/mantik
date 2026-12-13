@@ -152,16 +152,15 @@ func TestWebPortfolioFixture(t *testing.T) {
 		}
 		out := webPane(p, -1)
 		if a.Configured {
-			facts, move := accountFactList(a, at)
-			for i, f := range facts {
-				tn := "none"
-				if i == 1 {
-					tn = webToneNames[moveTone(move)]
+			for _, f := range accountText(a, at).Facts {
+				tn, text := "none", f.Text
+				if f.Tone != "" {
+					tn = string(f.Tone)
 				}
-				if f[0] == "Market" {
-					f[1] = "" // written in each side's own zone
+				if f.Label == "Market" {
+					text = "" // written in each side's own zone
 				}
-				out.Head = append(out.Head, [3]string{f[0], f[1], tn})
+				out.Head = append(out.Head, [3]string{f.Label, text, tn})
 			}
 		}
 		return out

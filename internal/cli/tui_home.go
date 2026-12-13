@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -26,21 +24,14 @@ import (
 // homeData is what the home page and the line at the top of every page show.
 // internal/overview gathers it, for this app and the web app alike; what
 // follows here only lays it out.
-type homeData struct {
-	overview.Overview
-	account brokerAccount
-	units   []tuiUnit
-}
+type homeData struct{ overview.Overview }
 
 func loadHome(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	e.mu.Lock()
 	lookups := slices.Clone(e.lookups)
 	e.mu.Unlock()
 	o := overview.Gather(ctx, homeSource{e}, overview.Options{Book: e.bookID(), Extra: lookups})
-	h := &homeData{Overview: o, account: brokerAccount(o.Account)}
-	for _, u := range o.Services {
-		h.units = append(h.units, tuiUnit(u))
-	}
+	h := &homeData{Overview: o}
 	return tuiPane{home: h, page: h.page}, nil
 }
 
@@ -96,12 +87,8 @@ func toneOf(t overview.Tone) tone {
 }
 
 // quoteText is one line of the markets and largest moves cards.
-func quoteText(q overview.Quote) string {
-	move := math.NaN()
-	if q.Move != nil {
-		move = *q.Move
-	}
-	return clip(q.Symbol, 8) + rightText(price(q.Price), 12) + paint(moveTone(move), rightText(percent(move), 10))
+func quoteText(q homeQuote) string {
+	return clip(q.Symbol, 8) + rightText(q.Price, 12) + paint(toneOf(q.Tone), rightText(q.Move, 10))
 }
 
 // uniqueSymbols drops repeated and unreadable names and keeps the order.
@@ -115,23 +102,7 @@ func uniqueSymbols(list []string) []string {
 	return out
 }
 
-func (h *homeData) headline(long bool) []string {
-	var out []string
-	if a := h.account; a.Configured && a.Failure == "" {
-		text := usd(a.Status.Equity)
-		if _, move := dayMove(a.Status); long && known(move) {
-			text += " " + percent(move)
-		}
-		out = append(out, text)
-		if long {
-			out = append(out, marketWord(a.phase(h.At)))
-		}
-	}
-	if n := len(h.Attention); n > 0 {
-		out = append(out, "⚠ "+compact(float64(n)))
-	}
-	return out
-}
+func (h *homeData) headline(long bool) []string { return headlineOf(h.Overview, long) }
 
 // marketWord is the market's state for the line at the top of every page.
 func marketWord(p exchangecalendar.Phase) string {
@@ -160,7 +131,8 @@ func (h *homeData) page(width int) []string {
 	}
 	const gap = 3
 	w := (width - gap*(columns-1)) / columns
-	cards := [][]string{h.accountCard(w), h.marketCard(w), h.bookCard(w), h.windowCard(w), h.socialCard(w), h.moverCard(w), h.feedCard(w), h.unitCard(w), h.noteCard(w)}
+	m := homeModelOf(h.Overview, time.Now())
+	cards := [][]string{m.accountCard(w), m.marketCard(), m.bookCard(w), m.windowCard(w), m.socialCard(w), m.moverCard(), m.feedCard(w), m.unitCard(), m.noteCard(w)}
 	stacks := make([][]string, columns)
 	for _, card := range cards {
 		if len(card) == 0 {
@@ -217,39 +189,34 @@ func card(title string, lines []string) []string {
 	return append([]string{titleLine(title)}, lines...)
 }
 
-func (h *homeData) accountCard(width int) []string {
-	if !h.account.Configured {
-		return card("Paper account", paragraph(toneDim, "The service was started without an Alpaca paper account.", width))
+func (m homeModel) accountCard(width int) []string {
+	a := m.Account
+	if a.Note != "" {
+		return card(a.Title, paragraph(toneOf(a.NoteTone), a.Note, width))
 	}
-	return card("Alpaca paper account", accountFacts(h.account, width))
+	return card(a.Title, factsText(a.Facts, width))
+}
+
+// factsText draws aligned facts, painting the values that have a tone.
+func factsText(facts []homeFact, width int) []string {
+	pairs := make([][2]string, len(facts))
+	for i, f := range facts {
+		pairs[i] = [2]string{f.Label, f.Text}
+	}
+	out := factLines(pairs, width)
+	for i, f := range facts {
+		if f.Tone != "" && i < len(out) {
+			out[i] = strings.Replace(out[i], f.Text, paint(toneOf(f.Tone), f.Text), 1)
+		}
+	}
+	return out
 }
 
 func accountFacts(a brokerAccount, width int) []string {
 	if a.Failure != "" {
 		return paragraph(toneBad, a.Failure, width)
 	}
-	facts, move := accountFactList(a, time.Now())
-	out := factLines(facts, width)
-	out[1] = strings.Replace(out[1], facts[1][1], paint(moveTone(move), facts[1][1]), 1)
-	return out
-}
-
-// accountFactList is the account's labelled facts for a readable account, and
-// the day's move that colours the second. The web app's Portfolio › Holdings
-// (web/src/sections/portfolio.ts) copies it; TestWebPortfolioFixture keeps the
-// two the same.
-func accountFactList(a brokerAccount, now time.Time) ([][2]string, float64) {
-	s := a.Status
-	dollars, move := dayMove(s)
-	status := strings.ToLower(s.Status)
-	if s.Blocked {
-		status += ", trading blocked"
-	}
-	today := "—"
-	if known(move) {
-		today = signedDollars(dollars) + " (" + percent(move) + ")"
-	}
-	return [][2]string{{"Equity", usd(s.Equity)}, {"Last move", today}, {"Cash", usd(s.Cash)}, {"Buying power", usd(s.BuyingPower)}, {"Holdings", compact(float64(len(s.Positions)))}, {"Market", a.marketState(now)}, {"Status", status}}, move
+	return factsText(accountText(a, time.Now()).Facts, width)
 }
 
 func signedDollars(v float64) string {
@@ -263,25 +230,20 @@ func signedDollars(v float64) string {
 	return text
 }
 
-func (h *homeData) marketCard(int) []string {
+func (m homeModel) marketCard() []string {
 	var lines []string
-	for i, q := range h.Markets.Quotes {
-		if i == 10 {
-			lines = append(lines, paint(toneDim, fmt.Sprintf("and %d more in Stocks", len(h.Markets.Quotes)-i)))
-			break
-		}
+	for _, q := range m.Markets.Quotes {
 		lines = append(lines, quoteText(q))
+	}
+	if m.Markets.More != "" {
+		lines = append(lines, paint(toneDim, m.Markets.More))
 	}
 	return card("Markets", lines)
 }
 
-func (h *homeData) moverCard(int) []string {
-	n := len(h.Markets.Movers)
-	if n < 10 {
-		return nil
-	}
+func (m homeModel) moverCard() []string {
 	var lines []string
-	for _, q := range append(slices.Clone(h.Markets.Movers[:4]), h.Markets.Movers[n-4:]...) {
+	for _, q := range m.Movers {
 		lines = append(lines, quoteText(q))
 	}
 	return card("Largest moves", lines)
@@ -297,26 +259,14 @@ func bookState(v account.OwnerBookView) (string, tone) {
 	return state, toneOf(t)
 }
 
-func (h *homeData) bookCard(width int) []string {
-	if h.Book == nil {
+func (m homeModel) bookCard(width int) []string {
+	b := m.Book
+	if b == nil {
 		return nil
 	}
-	v, state, t := h.Book.View, h.Book.State, toneOf(h.Book.Tone)
-	equity := usd(v.Equity)
-	if v.EquityUnavailable != "" {
-		equity = "unknown (" + strings.ReplaceAll(plainText(v.EquityUnavailable), "_", " ") + ")"
-	}
-	var holdings []string
-	for _, s := range sortedKeys(v.Positions) {
-		holdings = append(holdings, s+" "+trimDecimal(v.Positions[s]))
-	}
-	held := strings.Join(holdings, ", ")
-	if held == "" {
-		held = "nothing"
-	}
-	lines := factLines([][2]string{{"Equity", equity}, {"Cash", usd(v.Cash)}, {"Holds", held}, {"Strategies", compact(float64(len(v.Sleeves)))}}, width)
-	lines = append(lines, paint(toneDim, clip("State", 10))+"  "+paint(t, state))
-	return card("Paper book "+v.Config.ID, lines)
+	lines := factsText(b.Facts, width)
+	lines = append(lines, paint(toneDim, clip("State", 10))+"  "+paint(toneOf(b.StateTone), b.State))
+	return card(b.Title, lines)
 }
 
 // trimDecimal drops the zeros a stored decimal ends with.
@@ -344,76 +294,61 @@ func holdingText(d forward.Declaration) string {
 	return "at most " + plural(int(d.MaxHoldingSeconds/86400), "day")
 }
 
-func (h *homeData) windowCard(width int) []string {
+func (m homeModel) windowCard(width int) []string {
 	var lines []string
-	for _, w := range h.Windows {
-		kind := "Window"
-		if w.Rehearsal {
-			kind = "Rehearsal"
-		}
-		lines = append(lines, kind+" "+w.ID+"  "+paint(toneOf(w.Tone), w.State))
-		lines = append(lines, factLines([][2]string{{"Strategy", w.Strategy}, {"Trades", w.Start.Local().Format("2 Jan 2006") + " to " + w.EntryEnd.Local().Format("2 Jan 2006")}}, width)...)
+	for _, w := range m.Windows.Windows {
+		lines = append(lines, w.Head+"  "+paint(toneOf(w.Tone), w.State))
+		lines = append(lines, factsText(w.Facts, width)...)
 	}
-	for _, u := range h.units {
-		if !u.Next.IsZero() && u.Unit == "mantik-qual-collect.timer" {
-			lines = append(lines, factLines([][2]string{{"Next run", u.Next.Local().Format("Mon 2 Jan 15:04") + ", " + until(u.Next.Sub(h.At))}}, width)...)
-		}
+	if t := m.Windows.NextRun; t != "" {
+		lines = append(lines, factsText([]homeFact{{Label: "Next run", Text: t}}, width)...)
 	}
-	switch {
-	case h.Safety.Current:
-		lines = append(lines, paint(toneDim, clip("Safety", 8))+"  "+paint(toneGood, "checks pass"))
-	case h.Safety.Text != "" && h.account.marketClosed(): // there are no prices to check with
-		lines = append(lines, paint(toneDim, clip("Safety", 8))+"  waits for regular hours")
-	case h.Safety.Text != "":
-		lines = append(lines, paint(toneDim, clip("Safety", 8))+"  "+paint(toneBad, h.Safety.Text))
+	if t := m.Windows.Safety; t != "" {
+		lines = append(lines, paint(toneDim, clip("Safety", 8))+"  "+paint(toneOf(m.Windows.SafetyTone), t))
 	}
-	if c := h.LastRun; c != nil {
-		lines = append(lines, factLines([][2]string{{"Last run", c.State + " at " + shortTime(c.At)}}, width)...)
+	if t := m.Windows.LastRun; t != "" {
+		lines = append(lines, factsText([]homeFact{{Label: "Last run", Text: t}}, width)...)
 	}
 	return card("Trading windows", lines)
 }
 
-func (h *homeData) socialCard(width int) []string {
-	if h.Posts == nil {
+func (m homeModel) socialCard(width int) []string {
+	if m.Posts == nil {
 		return nil
 	}
-	lines := []string{paint(toneDim, "Following "+plural(h.Posts.Following, "account"))}
-	for _, p := range h.Posts.Latest {
-		lines = append(lines, truncateRunes(shortTime(p.At)+"  "+p.Account+": "+p.Text, width))
+	lines := []string{paint(toneDim, m.Posts.Following)}
+	for _, p := range m.Posts.Latest {
+		lines = append(lines, truncateRunes(p, width))
 	}
 	return card("Latest posts", lines)
 }
 
-func (h *homeData) feedCard(width int) []string {
-	if h.Data == nil {
+func (m homeModel) feedCard(width int) []string {
+	if m.Data == nil {
 		return nil
 	}
 	var lines []string
-	for _, f := range h.Data.Feeds {
-		lines = append(lines, clip(f.Label, 22)+paint(toneOf(f.Tone), f.State))
+	for _, f := range m.Data.Feeds {
+		lines = append(lines, clip(f.Label, 22)+paint(toneOf(f.Tone), f.Text))
 	}
-	if p := h.Data.Prices; p != nil {
-		lines = append(lines, paint(toneDim, plural(p.Stocks, "stock")+" with daily prices, to "+p.Last))
-	}
-	for _, r := range h.Data.CashRates {
-		lines = append(lines, paint(toneDim, "Cash rate "+trimDecimal(r.Percent)+"% on "+r.Last))
+	for _, l := range m.Data.Lines {
+		lines = append(lines, paint(toneDim, l))
 	}
 	return card("Live data", lines)
 }
 
-func (h *homeData) unitCard(width int) []string {
+func (m homeModel) unitCard() []string {
 	var lines []string
-	for _, u := range h.units {
-		state, t := u.state()
-		lines = append(lines, clip(strings.TrimPrefix(u.Unit, "mantik-"), 24)+" "+paint(t, state))
+	for _, u := range m.Services {
+		lines = append(lines, clip(u.Label, 24)+" "+paint(toneOf(u.Tone), u.Text))
 	}
 	return card("Background services", lines)
 }
 
-func (h *homeData) noteCard(width int) []string {
+func (m homeModel) noteCard(width int) []string {
 	var lines []string
-	for _, n := range h.Notes {
-		lines = append(lines, truncateRunes(shortTime(n.At)+"  "+n.Symbol+"  "+n.Text, width))
+	for _, n := range m.Notes {
+		lines = append(lines, truncateRunes(n.At+"  "+n.Symbol+"  "+n.Text, width))
 	}
 	if len(lines) == 0 {
 		lines = paragraph(toneDim, "None yet. Press i to investigate a stock.", width)

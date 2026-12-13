@@ -6,7 +6,7 @@ browser signs in to `mantik web`, and `mantik web` adds the token when it
 forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
-sections; so far the Portfolio and Social tabs, every Trading section but
+sections; so far Home, the Portfolio and Social tabs, every Trading section but
 Collector, and System › Health, Problems, Data and Activity show data, and each
 stock has a page. The other sections say they are not in the web app yet.
 
@@ -170,6 +170,48 @@ session ended) sends the browser to `/sign-in` with a full page load.
 The theme follows the system's light or dark setting. The button beside
 **Sign out** switches to light, then dark, then back to the system setting;
 the choice is kept in that browser's local storage.
+
+### Home › Overview
+
+The terminal app's Home, from the local route [`GET /api/home`](#get-apihome),
+read every 15 seconds. The line at the top says the account's equity and its
+move since the last close, which session the market is in (market open, market
+closed, overnight trading, pre-market or after hours) and how many things need
+attention. It is the terminal app's top line, and when the account cannot be
+read the web page still adds the session, taken from the exchange calendar.
+
+Under it, in the terminal app's order:
+
+- **Needs your attention**, or "✓ Nothing needs your attention.". The items
+  are the overview's, bad ones first, in red or amber. An item that names a
+  section ends in "See System, Services." with the section's name as a link to
+  `/system/services`. The overview names sections by their titles, so
+  `placeLink` in `web/src/sections/home.ts` looks the title up in `tabs.json`.
+  Go and Vitest tests check that every section an alert names resolves.
+- **Cards**: Alpaca paper account, Markets (the first ten quotes, then "and N
+  more in Stocks"), the paper book, Trading windows, Latest posts, Largest
+  moves, Live data, Background services and Investigations. A card with
+  nothing to say is left out, as in the terminal app. A stock named on a card
+  links to its page, `/stocks/<SYMBOL>`.
+
+The terminal app has two differences on the web. An empty Investigations card
+says "None yet." and leaves out "Press i to investigate a stock", because the
+web app has no actions yet. Times are written in the browser's time zone, not
+the host's.
+
+A part the overview could not read is left out of the cards, and its reason is
+an item in red under Needs your attention ("Cannot read the paper account. ...");
+the other cards stay. A read of `/api/home` that fails keeps the last overview
+on screen and says "Not updated: ..." as other sections do.
+
+The words on the cards are made by `homeModelOf` in `internal/cli/home_model.go`,
+which the terminal app draws in columns and the web app copies in
+`web/src/sections/home.ts`. `TestWebHomeFixture` writes five overviews (market
+open, closed and overnight, an unreadable account, no account) and Go's answer
+for each to `web/src/sections/testdata/home.json`, in the UTC zone, and
+`home.test.ts` expects the same here. Number and money formats are ported in
+`web/src/lib/money.ts` and `web/src/lib/format.ts`, including Go's rounding of
+a tie to the even digit.
 
 ### A stock's page
 
@@ -473,7 +515,8 @@ Three files keep the web app in step with the terminal app:
 - Go writes test fixtures that the web tests read, so a ported mapping cannot
   drift from the Go one. `TestWebHealthFixture` writes an operations snapshot
   and the rows `healthPane` makes of it, in and outside regular hours, to
-  `web/src/sections/testdata/`; `TestWebPhaseFixture` in
+  `web/src/sections/testdata/`, and `TestWebHomeFixture` the overviews of Home
+  and the cards `homeModelOf` makes of them; `TestWebPhaseFixture` in
   `internal/exchangecalendar` writes `PhaseAt` for 276 instants around
   holidays, closures, weekends and clock changes to
   `web/src/lib/testdata/market-phases.json`; `TestWebPortfolioFixture` writes a
@@ -594,7 +637,9 @@ make web-types-check  # what make verify runs: regenerate to a temporary file an
 What the file holds, and how it is made:
 
 - **Which types.** The type arguments of every `tuiGet[...]` call in
-  `internal/cli`, and every Go type they reach through a field that
+  `internal/cli`, the answer of each local route (`webRouteTypes` in
+  `scripts/webtypes`; today `overview.Overview` for `GET /api/home`), and every
+  Go type they reach through a field that
   `encoding/json` writes. `brokerAccountStatus` is an alias, so the file has
   `alpaca.PaperAccountStatus`. A new `tuiGet[T]` adds `T` the next time you run
   `make web-types`.
@@ -648,8 +693,9 @@ Not generated:
   anonymous types in `tuiGet[...]`. The Records tab reads generic records
   (`recordsOf`) and stays generic. The types they hold are generated when a
   named type reaches them.
-- Anything the terminal app does not decode from `/v1`, including the local
-  routes that `mantik web` adds.
+- Anything the terminal app does not decode from `/v1` and no local route
+  answers with. The cards' text (`homeModel`) is the terminal app's own type
+  and is written out by hand in `web/src/sections/home.ts`.
 
 `web/src/api/types.test.ts` checks two real Go values, marshalled by
 `encoding/json` into `web/src/api/testdata`, against their generated types: a
@@ -667,7 +713,8 @@ before the host firewall sees it, so the sign-in is what limits access.
 
 ## Not yet
 
-- Every section but the Portfolio and Social tabs, every Trading section but
-  Collector, and System › Health, Problems, Data and Activity, and every action.
+- Every section but Home, the Portfolio and Social tabs, every Trading section
+  but Collector, and System › Health, Problems, Data and Activity, and every
+  action.
 - The command palette and the terminal app's key bindings.
 - Local routes for logs, private files and jobs.
