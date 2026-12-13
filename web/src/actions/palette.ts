@@ -18,7 +18,9 @@ export type PaletteChoice =
   | (Choice & { kind: "go" })
   | (Choice & { kind: "action"; action: Action; here: boolean })
   // Go to a stock asks for its symbol, as g does.
-  | { kind: "stock"; id: string; title: string; hint: string };
+  | { kind: "stock"; id: string; title: string; hint: string }
+  // Follow a Bluesky account asks for one, as b does.
+  | { kind: "follow"; id: string; title: string; hint: string };
 
 /** sectionTitle is how the terminal app's palette names a section: the tab
  * alone when it has one section. */
@@ -30,7 +32,8 @@ export function sectionTitle(t: TabInfo, s: SectionInfo): string {
 export const actionTitle = (a: Action) => a.label.charAt(0).toUpperCase() + a.label.slice(1);
 
 /** paletteChoices lists, in order: the open section's actions, every other
- * section's actions, every tab and section, built or not, and Go to a stock. */
+ * section's actions, every tab and section, built or not, Go to a stock and
+ * Follow a Bluesky account. */
 export function paletteChoices(tab?: string, section?: string): PaletteChoice[] {
   const here: PaletteChoice[] = [];
   const elsewhere: PaletteChoice[] = [];
@@ -60,6 +63,7 @@ export function paletteChoices(tab?: string, section?: string): PaletteChoice[] 
     }
   }
   places.push({ kind: "stock", id: "ask stock", title: "Go to a stock", hint: "look up" });
+  places.push({ kind: "follow", id: "ask bluesky", title: "Follow a Bluesky account", hint: "start" });
   return [...here, ...elsewhere, ...places];
 }
 

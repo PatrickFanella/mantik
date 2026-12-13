@@ -35,8 +35,8 @@ const rowOf = (n: number) => ran.mock.calls[n][1].row?.key;
 const notice = () => screen.getByRole("status").textContent;
 const sectionCount = tabs.flatMap((t) => t.sections).length;
 // The palette lists every section, every action of every section (the test
-// actions and the real ones), and Go to a stock.
-const choices = () => sectionCount + Object.values(sectionActions).reduce((n, a) => n + a.length, 0) + 1;
+// actions and the real ones), Go to a stock and Follow a Bluesky account.
+const choices = () => sectionCount + Object.values(sectionActions).reduce((n, a) => n + a.length, 0) + 2;
 
 describe("keys, the palette and actions", () => {
   const scrollIntoView = Element.prototype.scrollIntoView;

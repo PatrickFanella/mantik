@@ -55,7 +55,11 @@ export function watchesPane(c: socialwatch.Catalog, now: Date): Pane {
     return {
       key: p.id,
       cells: [{ text: name }, { text: plain(watchStocks(p)) }, { text: String(n), num: n }, { text: plain(state), tone }, timeCell(w.last_checked_at, now)],
-      detail: { title: name, parts },
+      detail: {
+        title: name,
+        parts,
+        watch: { provider: p.provider, accountId: p.account_id, name, enabled: p.enabled, anyStock: p.any_stock ?? false, symbols: p.symbols ?? [] },
+      },
     };
   });
   return {
@@ -67,7 +71,6 @@ export function watchesPane(c: socialwatch.Catalog, now: Date): Pane {
       { id: "read", title: "Last read", width: 13, optional: true },
     ],
     rows,
-    // The terminal app adds "Press b to add one."; the web app cannot follow an account yet.
-    empty: "You follow no accounts.",
+    empty: "You follow no accounts. Press b to add one.",
   };
 }

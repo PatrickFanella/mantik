@@ -214,6 +214,26 @@ func TestWebJobsRunAMantikCommand(t *testing.T) {
 	}
 }
 
+// The Social keys start `mantik bluesky-watch` with the arguments the terminal
+// app builds (internal/cli watchActions), minus --api-url.
+func TestWebJobsRunBlueskyWatch(t *testing.T) {
+	h := newJobsHarness(t)
+	for i, c := range []struct{ arguments, want string }{
+		{"--account carl.bsky.social --any-stock --resume", "ran bluesky-watch --account carl.bsky.social --any-stock --resume"},
+		{"--account did:plc:abc --symbols AAPL,SPY", "ran bluesky-watch --account did:plc:abc --symbols AAPL,SPY"},
+		{"--account did:plc:abc --pause", "ran bluesky-watch --account did:plc:abc --pause"},
+	} {
+		body, _ := json.Marshal(map[string]string{"kind": "mantik", "command": "bluesky-watch", "arguments": c.arguments, "title": "Changing carl"})
+		started := h.start(string(body))
+		if started["title"] != "Changing carl" {
+			t.Errorf("%v", started)
+		}
+		if got := lines(h.wait(float64(i + 1))); !slices.Equal(got, []string{c.want}) {
+			t.Errorf("lines %q", got)
+		}
+	}
+}
+
 func TestWebJobsRefuseWhatIsNotAllowed(t *testing.T) {
 	h := newJobsHarness(t)
 	for _, body := range []string{

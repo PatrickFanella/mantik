@@ -45,6 +45,18 @@ export type Part =
   | { heading?: string; facts: [label: string, text: string][]; value?: never }
   | { heading?: string; lines: NoteLine[]; value?: never };
 
+/** WatchTarget is what the actions of a followed account's row need: the
+ * terminal app's socialwatch.WatchView policy. */
+export interface WatchTarget {
+  provider: string;
+  /** accountId is what bluesky-watch's --account takes. */
+  accountId: string;
+  name: string;
+  enabled: boolean;
+  anyStock: boolean;
+  symbols: string[];
+}
+
 /** Detail is what an opened row shows: a title, then parts, each under an
  * optional heading, then, when the row has one, text lines read from a local
  * route. */
@@ -55,6 +67,9 @@ export interface Detail {
   parts: Part[];
   /** stock is a symbol whose page (/stocks/<symbol>) the row opens to. */
   stock?: string;
+  /** watch is the followed account a Social › Accounts row stands for, which
+   * its actions change. */
+  watch?: WatchTarget;
   /** read is a record the row's own route answers. It is read once when the
    * row opens, and what toParts makes of it follows the parts. */
   read?: { path: string; toParts: (data: unknown) => Part[] };

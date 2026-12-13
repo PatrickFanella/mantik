@@ -12,6 +12,7 @@ import type { JobRequest } from "@/jobs/api";
 import { startJob, type StartOptions } from "@/jobs/start";
 import { AskDialog, ConfirmDialog, FormDialog, KeysDialog, StockDialog } from "./Dialogs";
 import { focusFilter, isControl, isTextField, keyName, layerOpen } from "./keys";
+import { askBluesky } from "./bluesky";
 import { Palette } from "./Palette";
 import type { PaletteChoice } from "./palette";
 import { actionsFor } from "./registry";
@@ -136,6 +137,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       setLayer({ kind: "stock" });
       return;
     }
+    if (c.kind === "follow") {
+      askBluesky(context());
+      return;
+    }
     if (c.kind === "action" && c.here) {
       perform(c.action, selected);
       return;
@@ -183,6 +188,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       case "g":
         handled();
         setLayer({ kind: "stock" });
+        return;
+      case "b":
+        handled();
+        askBluesky(context());
         return;
       case "right":
       case "l":

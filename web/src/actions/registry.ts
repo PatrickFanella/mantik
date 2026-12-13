@@ -10,6 +10,7 @@ import { findSection } from "@/layout/tabs";
 import { stockLink } from "@/lib/stock";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
+import { postActions, watchActions } from "./bluesky";
 import { stockActions } from "./stock";
 import type { Action, Destination } from "./types";
 
@@ -58,6 +59,8 @@ export const sectionActions: Record<string, Action[]> = {
       },
     },
   ],
+  "social/accounts": watchActions,
+  "social/posts": postActions,
   "runs/jobs": [
     {
       key: "x",

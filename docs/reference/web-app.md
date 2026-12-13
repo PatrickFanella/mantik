@@ -202,6 +202,7 @@ outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 | `s`, `S` | `s` sorts by the next column, and after the last column returns to the section's order; `S` reverses the order. The line at the foot of the page says which, as in the terminal app, and the URL keeps the sort. |
 | `r` | Reads the section again now. |
 | `g` | Asks for a stock and opens its page, `/stocks/<SYMBOL>`. It takes one symbol, in any case and with or without `$`, as the terminal app does. It works on every page, and the stock is then listed in Stocks › Stocks (see there). |
+| `b` | Asks for a Bluesky account to follow, as Social › Accounts `b` does (see there). It works on every page. |
 | `:`, Ctrl+K, Ctrl+P | Opens the palette. |
 | `?` | Lists these keys, then the section's actions under "On this page". |
 | A section's key | Runs that action. |
@@ -209,7 +210,7 @@ outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 Tab and Shift+Tab are the one difference from the terminal app, where they step
 through the tabs. Here they keep their browser meaning and move the focus, so
 the app still works with a keyboard alone and with assistive technology; the
-numbers change tabs. The terminal app's `i` and `b` are not in the web app yet,
+numbers change tabs. The terminal app's `i` is not in the web app yet,
 and `q` has no counterpart: close the browser tab.
 
 **The row cursor** is the row with a bar at its left edge. It follows the
@@ -236,8 +237,8 @@ those that match only with the hint beside them ("go to", "this page", or the
 section an action belongs to). Up and Down (or Ctrl+N and Ctrl+P) move, Enter
 or a tap runs the choice, and Esc closes it. Picking another section's action
 opens that section first. The **Do anything** button beside the theme button
-opens the palette on a touch screen. **Go to a stock** is the last choice; it
-asks for a symbol as `g` does. Unlike the terminal app's palette, it does not
+opens the palette on a touch screen. **Go to a stock** and **Follow a Bluesky
+account** are the last choices; they ask as `g` and `b` do. Unlike the terminal app's palette, it does not
 list runs, commands, the listed stocks or record paths yet, and Enter does
 nothing when no choice matches.
 
@@ -547,8 +548,24 @@ its stocks or "any stock". State is green for reading, amber for waiting (never
 read), red for failing (the connector reported an error), grey for paused, and
 the provider's name for one that is not Bluesky. A row opens to the watch's
 facts, the connector's problem when it has one, and its newest 60 posts.
-Following, editing, pausing and adding accounts (`b`, `e`, `a`, `p`) are not in
-the web app yet, so an empty list says only "You follow no accounts."
+
+Keys, each as the terminal app's, running `mantik bluesky-watch` through
+[`POST /api/jobs`](#get-apijobs-post-apijobs) and reading the section again
+when the run ends:
+
+| Key | What it does |
+|---|---|
+| `b` | "Follow a Bluesky account": a form with Account (a handle, an @handle, a profile address or a DID; a bare name gets `.bsky.social`) and Stocks. It runs `--account <account> <stocks> --resume`. `b` also works on every page and from the palette. |
+| `e` | "Stocks to look for in posts by <account>": one Stocks field that starts with the account's stocks. It runs `--account <account id> <stocks>`. |
+| `a` | Asks "Look for any stock in posts by <account>?", then runs `--account <account id> --any-stock`. An account that already looks for any stock says so and asks nothing. |
+| `p` | Asks "Pause <account>?" or "Resume <account>?" ("Posts already kept stay."), then runs `--account <account id> --pause` or `--resume`. |
+
+`<stocks>` is `--symbols A,B` for the listed stocks (at most 16, any case, with
+or without `$`, sorted and without repeats), or `--any-stock` when the field is
+empty. A wrong symbol or an empty account keeps the form open with the reason,
+as does a refusal from the server. The run's output is in Runs; the
+`--api-url` option is left out, so the run uses the command's default service
+address. A row that is not a Bluesky account refuses `e`, `a` and `p`.
 
 ### Social › Posts
 
@@ -559,8 +576,8 @@ every 15 seconds and, when the journal has archived entries, the newest page of
 failed read of the archive leaves it out. Each stock a post names is a link to
 the stock's page, in the Stocks column and above the details. A row opens to
 the post's text, when it was posted and read, its kind, whether it started
-research, its status and where to read it. Investigate and Open (`i`, `o`) are
-not in the web app yet.
+research, its status and where to read it. `o` opens the first stock the post
+names, as the terminal app does. Investigate (`i`) is not in the web app yet.
 
 ### Social › Research started
 
