@@ -6,6 +6,8 @@ import (
 	"errors"
 	"net/url"
 	"time"
+
+	"git.subcult.tv/subculture-collective/mantik/internal/storage"
 )
 
 // EventObservation is a retained public event response and its acquisition
@@ -34,4 +36,14 @@ func (c *Client) FetchSimulationEvent(ctx context.Context, ticker string) (Event
 		return EventObservation{}, errors.New("invalid event response")
 	}
 	return EventObservation{ticker, string(raw), digest(raw), at}, nil
+}
+
+// StorageRecord returns the observation as an append-only event record for
+// storage.RecordKalshiEvents, with the fee terms and flags read from its bytes.
+func (e EventObservation) StorageRecord() (storage.KalshiEvent, error) {
+	v, err := storage.NewKalshiEvent(e.Original, e.SHA256, e.ObservedAt)
+	if err == nil && v.EventTicker != e.Ticker {
+		return storage.KalshiEvent{}, errors.New("event response does not match its ticker")
+	}
+	return v, err
 }

@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"git.subcult.tv/subculture-collective/mantik/internal/loopbacktest"
 )
@@ -39,5 +40,17 @@ func TestSimulationEventIsCapturedBeforeUse(t *testing.T) {
 	}
 	if _, e := client.FetchSimulationEvent(context.Background(), "bad/path"); e == nil {
 		t.Fatal("invalid event ticker accepted")
+	}
+}
+
+func TestEventObservationStorageRecord(t *testing.T) {
+	raw := `{"event":{"event_ticker":"KXTEST-EVENT","series_ticker":"KXTEST","mutually_exclusive":true,"fee_multiplier_override":0.5}}`
+	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	got, e := EventObservation{"KXTEST-EVENT", raw, simHash(raw), at}.StorageRecord()
+	if e != nil || got.SeriesTicker != "KXTEST" || got.FeeMultiplier != "0.5" || got.FeeType != "" || !got.MutuallyExclusive {
+		t.Fatal(got, e)
+	}
+	if _, e := (EventObservation{"KXOTHER", raw, simHash(raw), at}).StorageRecord(); e == nil {
+		t.Fatal("mismatched ticker accepted")
 	}
 }
