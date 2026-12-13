@@ -1877,6 +1877,45 @@ export namespace socialwatch {
     financial_effect_available: boolean;
   }
   /**
+   * DelayStats summarizes whole-millisecond truncated durations.
+   */
+  export interface DelayStats {
+    min_ms: number /* int64 */;
+    median_ms: number /* int64 */;
+    mean_ms: number /* int64 */;
+    max_ms: number /* int64 */;
+  }
+  /**
+   * DelayProfileGroup aggregates source delays for one provider/kind/activity/
+   * evidence-class slice of retained captures.
+   */
+  export interface DelayProfileGroup {
+    provider: string;
+    kind: string;
+    activity_kind?: string;
+    evidence_class: string;
+    captures: number /* int */;
+    accepted: number /* int */;
+    observation: DelayStats;
+    ingestion: DelayStats;
+    availability: DelayStats;
+  }
+  /**
+   * DelayProfile is a read-time aggregation over a replayed catalog. It
+   * describes retained latency evidence only: observation times are recording
+   * claims, and no delay statistic verifies a provider, a decision input, or
+   * any economic outcome.
+   */
+  export interface DelayProfile {
+    schema: string;
+    receiver_id: string;
+    groups: DelayProfileGroup[] | null;
+    total_captures: number /* int */;
+    excluded_captures: number /* int */;
+    qualification_credit: boolean;
+    sha256: string;
+  }
+  /**
    * A follow proposal derives bounded paper-follow intent from one retained
    * copy capture under a bounded_paper_follow watch. Sizing comes only from
    * the watch's independent FollowBounds — never from the source quantity —

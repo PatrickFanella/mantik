@@ -193,7 +193,8 @@ func homeModelOf(o overview.Overview, now time.Time) homeModel {
 }
 
 // accountText is the account card's words, and Portfolio's Holdings uses the
-// same facts.
+// same facts. The web app's Portfolio › Holdings (web/src/sections/portfolio.ts)
+// copies them; TestWebPortfolioFixture keeps the two the same.
 func accountText(a brokerAccount, now time.Time) homeAccount {
 	switch {
 	case !a.Configured:

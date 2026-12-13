@@ -1,0 +1,76 @@
+{
+  "mode": "paper",
+  "scope": "service",
+  "next_after": "exc-open-old",
+  "has_more": true,
+  "items": [
+    {
+      "id": "exc-resolved-new",
+      "case_id": "case-exc-resolved-new",
+      "definition_id": "protect-exc-resolved-new",
+      "code": "quote_stale",
+      "capability": "protective_monitoring",
+      "terminal_outcome": "recovered",
+      "status": "resolved",
+      "at": "2026-12-12T19:44:00.123456789Z",
+      "resolved_at": "2026-12-12T20:14:00.123456789Z"
+    },
+    {
+      "id": "exc-open-old",
+      "case_id": "case-exc-open-old",
+      "definition_id": "protect-exc-open-old",
+      "code": "worker_stopped",
+      "capability": "action_delivery",
+      "severity": "high",
+      "evidence_refs": [
+        "worker:action_delivery"
+      ],
+      "status": "open",
+      "at": "2026-12-10T20:44:00.123456789Z"
+    },
+    {
+      "id": "exc-open-same-a",
+      "case_id": "case-exc-open-same-a",
+      "definition_id": "protect-exc-open-same-a",
+      "code": "daily_bars_stale",
+      "capability": "daily_bars",
+      "status": "open",
+      "at": "2026-12-12T20:43:00.123456789Z"
+    },
+    {
+      "id": "exc-open-same-b",
+      "case_id": "case-exc-open-same-b",
+      "definition_id": "protect-exc-open-same-b",
+      "code": "connector_unavailable",
+      "capability": "social_bluesky_intake",
+      "status": "open",
+      "at": "2026-12-12T20:43:00.123456712Z"
+    },
+    {
+      "id": "exc-failed",
+      "case_id": "case-exc-failed",
+      "definition_id": "protect-exc-failed",
+      "code": "alpaca_unavailable",
+      "status": "failed",
+      "at": "2026-12-12T18:44:00.123456789Z"
+    },
+    {
+      "id": "exc-degraded",
+      "case_id": "case-exc-degraded",
+      "definition_id": "protect-exc-degraded",
+      "code": "market_scan_slow",
+      "capability": "market_scan",
+      "status": "degraded",
+      "at": "2026-12-12T17:44:00.123456789Z"
+    },
+    {
+      "id": "exc-pending",
+      "case_id": "case-exc-pending",
+      "definition_id": "protect-exc-pending",
+      "code": "recovery_pending",
+      "capability": "theory_check",
+      "status": "pending",
+      "at": "2026-12-12T16:44:00.123456789Z"
+    }
+  ]
+}

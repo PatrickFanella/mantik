@@ -1,0 +1,418 @@
+{
+  "trials": [
+    {
+      "schema": "mantik-forward-trial-v1",
+      "id": "t-wait",
+      "run_id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "trial-book",
+      "set_id": "set-t-wait",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "NVDA",
+      "strategy_id": "strat-t-wait",
+      "name": "Momentum",
+      "symbols": [
+        "NVDA"
+      ],
+      "definition": {
+        "kind": "fixture"
+      },
+      "family": "fam",
+      "sleeve_id": "s-wait",
+      "gate_id": "gate-t-wait",
+      "declaration_id": "decl-t-wait",
+      "plan_id": "plan-t-wait",
+      "window_start": "2026-12-15T15:00:00Z",
+      "window_end": "2027-06-12T15:00:00Z",
+      "outcome_deadline": "2027-06-26T15:00:00Z",
+      "admitted_at": "2026-12-13T15:00:00Z"
+    },
+    {
+      "schema": "mantik-forward-trial-v1",
+      "id": "t-run",
+      "run_id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "trial-book",
+      "set_id": "set-t-run",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "AAPL",
+      "strategy_id": "strat-t-run",
+      "name": "  Dip\tbuyer ",
+      "symbols": [
+        "AAPL",
+        "MSFT"
+      ],
+      "definition": {
+        "kind": "fixture"
+      },
+      "score": 0.0625,
+      "family": "fam",
+      "sleeve_id": "s-run",
+      "gate_id": "gate-t-run",
+      "declaration_id": "decl-t-run",
+      "plan_id": "plan-t-run",
+      "window_start": "2026-12-08T15:00:00Z",
+      "window_end": "2027-06-02T15:00:00Z",
+      "outcome_deadline": "2027-06-16T15:00:00Z",
+      "admitted_at": "2026-12-07T15:00:00Z"
+    },
+    {
+      "schema": "mantik-forward-trial-v1",
+      "id": "t-close",
+      "run_id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "trial-book",
+      "set_id": "set-t-close",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "TSLA",
+      "strategy_id": "strat-t-close",
+      "name": "Breakout",
+      "symbols": [
+        "TSLA"
+      ],
+      "definition": {
+        "kind": "fixture"
+      },
+      "score": 1.5,
+      "family": "fam",
+      "sleeve_id": "s-close",
+      "gate_id": "gate-t-close",
+      "declaration_id": "decl-t-close",
+      "plan_id": "plan-t-close",
+      "window_start": "2026-06-07T15:00:00Z",
+      "window_end": "2026-12-09T15:00:00Z",
+      "outcome_deadline": "2026-12-23T15:00:00Z",
+      "admitted_at": "2026-05-28T15:00:00Z"
+    },
+    {
+      "schema": "mantik-forward-trial-v1",
+      "id": "t-open-orders",
+      "run_id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "trial-book",
+      "set_id": "set-t-open-orders",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "AMD",
+      "strategy_id": "strat-t-open-orders",
+      "name": "Pullback",
+      "symbols": [
+        "AMD"
+      ],
+      "definition": {
+        "kind": "fixture"
+      },
+      "family": "fam",
+      "sleeve_id": "s-orders",
+      "gate_id": "gate-t-open-orders",
+      "declaration_id": "decl-t-open-orders",
+      "plan_id": "plan-t-open-orders",
+      "window_start": "2026-08-26T15:00:00Z",
+      "window_end": "2026-11-24T15:00:00Z",
+      "outcome_deadline": "2026-12-08T15:00:00Z",
+      "admitted_at": "2026-08-16T15:00:00Z"
+    },
+    {
+      "schema": "mantik-forward-trial-v1",
+      "id": "t-fin",
+      "run_id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "trial-book",
+      "set_id": "set-t-fin",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "KO",
+      "strategy_id": "strat-t-fin",
+      "name": "Mean reversion",
+      "symbols": [
+        "KO",
+        "PEP",
+        "PG"
+      ],
+      "definition": {
+        "kind": "fixture"
+      },
+      "score": -0.25,
+      "family": "fam",
+      "sleeve_id": "s-fin",
+      "gate_id": "gate-t-fin",
+      "declaration_id": "decl-t-fin",
+      "plan_id": "plan-t-fin",
+      "window_start": "2026-02-27T15:00:00Z",
+      "window_end": "2026-08-26T15:00:00Z",
+      "outcome_deadline": "2026-09-09T15:00:00Z",
+      "admitted_at": "2026-02-17T15:00:00Z"
+    },
+    {
+      "schema": "mantik-forward-trial-v1",
+      "id": "t-qual",
+      "run_id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "trial-book",
+      "set_id": "set-t-qual",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "SPY",
+      "strategy_id": "strat-t-qual",
+      "name": "Golden cross",
+      "symbols": [
+        "SPY"
+      ],
+      "definition": {
+        "kind": "fixture"
+      },
+      "score": 3.1415926,
+      "family": "fam",
+      "sleeve_id": "s-qual",
+      "gate_id": "gate-t-qual",
+      "declaration_id": "decl-t-qual",
+      "plan_id": "plan-t-qual",
+      "window_start": "2026-10-16T15:00:00Z",
+      "window_end": "2027-04-13T15:00:00Z",
+      "outcome_deadline": "2027-04-27T15:00:00Z",
+      "admitted_at": "2026-10-15T15:00:00Z"
+    },
+    {
+      "schema": "mantik-forward-trial-v1",
+      "id": "t-unknown",
+      "run_id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "gone-book",
+      "set_id": "set-t-unknown",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "QQQ",
+      "strategy_id": "strat-t-unknown",
+      "name": "Gap fade",
+      "symbols": [
+        "QQQ"
+      ],
+      "definition": {
+        "kind": "fixture"
+      },
+      "score": 0.5,
+      "family": "fam",
+      "sleeve_id": "s-unknown",
+      "gate_id": "gate-t-unknown",
+      "declaration_id": "decl-t-unknown",
+      "plan_id": "plan-t-unknown",
+      "window_start": "2026-11-15T15:00:00Z",
+      "window_end": "2027-05-13T15:00:00Z",
+      "outcome_deadline": "2027-05-27T15:00:00Z",
+      "admitted_at": "2026-11-14T15:00:00Z"
+    },
+    {
+      "schema": "mantik-forward-trial-v1",
+      "id": "t-nobook",
+      "run_id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "unlisted-book",
+      "set_id": "set-t-nobook",
+      "number": 2,
+      "attempt": 1,
+      "symbol": "IWM",
+      "strategy_id": "strat-t-nobook",
+      "name": "Orphan",
+      "symbols": [
+        "IWM"
+      ],
+      "definition": {
+        "kind": "fixture"
+      },
+      "family": "fam",
+      "sleeve_id": "s-nobook",
+      "gate_id": "gate-t-nobook",
+      "declaration_id": "decl-t-nobook",
+      "plan_id": "plan-t-nobook",
+      "window_start": "2025-11-19T15:00:00Z",
+      "window_end": "2026-05-18T15:00:00Z",
+      "outcome_deadline": "2026-06-01T15:00:00Z",
+      "admitted_at": "2025-11-09T15:00:00Z"
+    }
+  ],
+  "runs": [
+    {
+      "schema": "mantik-forward-trial-run-v1",
+      "id": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "book_id": "trial-book",
+      "at": "2026-12-13T15:00:00Z",
+      "window_start": "2026-12-15T15:00:00Z",
+      "calendar_sha256": "",
+      "leads": 3,
+      "running": 2,
+      "symbols": [
+        "AAPL",
+        "MSFT",
+        "NVDA"
+      ],
+      "decisions": [
+        {
+          "set_id": "set-t-wait",
+          "number": 2,
+          "attempt": 1,
+          "strategy_id": "strat-t-wait",
+          "symbols": [
+            "NVDA"
+          ],
+          "score": 2.5,
+          "status": "admitted",
+          "reason": "highest-ranked waiting lead",
+          "trial_id": "t-wait"
+        },
+        {
+          "set_id": "set-other",
+          "number": 1,
+          "attempt": 2,
+          "strategy_id": "strat-other",
+          "symbols": [
+            "AMZN"
+          ],
+          "status": "skipped",
+          "reason": "no room for 1 more stock"
+        },
+        {
+          "set_id": "set-third",
+          "number": 3,
+          "attempt": 1,
+          "strategy_id": "strat-third",
+          "symbols": [
+            "GOOG",
+            "META"
+          ],
+          "score": 0.0625,
+          "status": "skipped",
+          "reason": "book at 8 running trials"
+        }
+      ]
+    },
+    {
+      "schema": "mantik-forward-trial-run-v1",
+      "id": "ftr-2026-12-12-bbbbbbbbbbbb",
+      "book_id": "trial-book",
+      "at": "2026-12-12T15:00:00Z",
+      "window_start": "2026-12-14T15:00:00Z",
+      "calendar_sha256": "",
+      "leads": 0,
+      "running": 1,
+      "symbols": null,
+      "decisions": null
+    }
+  ],
+  "decisions": null,
+  "books": {
+    "gone-book": {
+      "sleeves": null,
+      "observed_at": "0001-01-01T00:00:00Z",
+      "unavailable": "book_unreadable"
+    },
+    "trial-book": {
+      "sleeves": {
+        "s-close": {
+          "cycles": 120,
+          "first_cycle": "2026-06-07T15:00:00Z",
+          "last_cycle": "2026-12-12T15:00:00Z",
+          "orders": 80,
+          "open_orders": 0,
+          "fills": 1250,
+          "holdings": {
+            "TSLA": "0.000"
+          },
+          "target": {
+            "Targets": null,
+            "KeepPositions": false,
+            "HoldExposure": true
+          }
+        },
+        "s-fin": {
+          "cycles": 70,
+          "first_cycle": "0001-01-01T00:00:00Z",
+          "last_cycle": "0001-01-01T00:00:00Z",
+          "orders": 50,
+          "open_orders": 0,
+          "fills": 50,
+          "holdings": null
+        },
+        "s-orders": {
+          "cycles": 90,
+          "first_cycle": "0001-01-01T00:00:00Z",
+          "last_cycle": "0001-01-01T00:00:00Z",
+          "orders": 70,
+          "open_orders": 2,
+          "fills": 68,
+          "holdings": null,
+          "target": {
+            "Targets": null,
+            "KeepPositions": false
+          }
+        },
+        "s-qual": {
+          "cycles": 40,
+          "first_cycle": "0001-01-01T00:00:00Z",
+          "last_cycle": "0001-01-01T00:00:00Z",
+          "orders": 20,
+          "open_orders": 0,
+          "fills": 20,
+          "holdings": {
+            "SPY": "12"
+          },
+          "target": {
+            "Targets": [
+              {
+                "Asset": "SPY",
+                "Weight": "1"
+              }
+            ],
+            "KeepPositions": true
+          }
+        },
+        "s-run": {
+          "cycles": 4,
+          "first_cycle": "2026-12-08T15:00:00Z",
+          "last_cycle": "2026-12-13T15:00:00Z",
+          "orders": 6,
+          "open_orders": 1,
+          "fills": 5,
+          "holdings": {
+            "AAPL": "3.50",
+            "MSFT": "1.0"
+          },
+          "target": {
+            "Targets": [
+              {
+                "Asset": "AAPL",
+                "Weight": "0.50"
+              },
+              {
+                "Asset": "MSFT",
+                "Weight": "0.5"
+              }
+            ],
+            "KeepPositions": false
+          },
+          "allocation": {
+            "SleeveID": "",
+            "StrategyID": "",
+            "Budget": "1000",
+            "Status": "funded",
+            "Reason": ""
+          }
+        }
+      },
+      "standings": {
+        "s-fin": {
+          "status": "failed",
+          "reason": "forward t below the level",
+          "at": "2026-09-10T15:00:00Z",
+          "alpha_t": "0.8",
+          "critical_t": "2.9",
+          "programme_total": 5
+        },
+        "s-qual": {
+          "status": "passed",
+          "reason": "forward t above the level",
+          "at": "2026-12-13T15:00:00Z",
+          "alpha_t": "3.5",
+          "critical_t": "2.9",
+          "programme_total": 5,
+          "promotion": "promoted"
+        }
+      },
+      "observed_at": "2026-12-14T15:00:00Z"
+    }
+  }
+}

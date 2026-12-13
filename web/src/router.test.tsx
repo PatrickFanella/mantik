@@ -3,6 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { builtSection } from "./layout/tabs";
 import { makeRouter } from "./router";
 import home from "./sections/testdata/home.json";
 import operations from "./sections/testdata/operations.json";
@@ -44,13 +45,21 @@ describe("routes", () => {
   });
 
   it("has every tab and section of the terminal app, in its order", async () => {
-    renderAt("/system/problems");
+    renderAt("/system/health");
     const tabBar = await screen.findByRole("navigation", { name: "Tabs" });
     expect(within(tabBar).getAllByRole("link").map((a) => a.textContent)).toEqual(tabs.map((t) => t.title));
     expect(within(tabBar).getByRole("link", { name: "System" }).getAttribute("aria-current")).toBe("page");
     const sections = screen.getByRole("navigation", { name: "System sections" });
     expect(within(sections).getAllByRole("link").map((a) => a.textContent)).toEqual(["Health", "Problems", "Services", "Data", "Activity"]);
-    expect(screen.getByText("System › Problems is not in the web app yet.")).toBeTruthy();
+  });
+
+  // The first section not built yet, wherever it is, so the test survives
+  // each section PR; it is skipped once every section is built.
+  const unbuilt = tabs.flatMap((tab) => tab.sections.map((section) => ({ tab, section }))).find(({ tab, section }) => !builtSection(tab.id, section.id));
+  it.skipIf(!unbuilt)("says when a section is not in the web app yet", async () => {
+    const { tab, section } = unbuilt!;
+    renderAt(`/${tab.id}/${section.id}`);
+    expect(await screen.findByText(`${tab.title} › ${section.title} is not in the web app yet.`)).toBeTruthy();
   });
 
   it("refuses a tab or section the terminal app does not have", async () => {
