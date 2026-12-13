@@ -1,6 +1,7 @@
 // Key names and the app's own keys. The terminal app's handler (key in
 // internal/cli/tui.go) matches keys by Bubble Tea's names, and so does the
 // web app's, so a section's action keys mean the same in both.
+import { tabs } from "@/layout/tabs";
 
 const named: Record<string, string> = {
   Enter: "enter",
@@ -31,14 +32,40 @@ export function keyName(e: KeyboardEvent): string | undefined {
   return e.key.length === 1 ? e.key : undefined; // Shift is in the character: "S", "?"
 }
 
-/** appKeys are the app's own keys, as ? lists them, after a section's
- * actions in the order the handler tries them. #378 adds the movement keys. */
+/** appKeys are the app's own keys, as ? lists them. The handler tries them
+ * after a section's actions, so an action's key wins over a key here. */
 export const appKeys: [keys: string, meaning: string][] = [
-  [":  ctrl+k  ctrl+p", "do anything: go somewhere or run an action"],
+  [`1 to ${tabs.length}`, "open a tab"],
+  ["h l  ← →  [ ]", "change the section of a tab"],
+  ["j k  ↑ ↓", "move the row cursor"],
+  ["pgup pgdn  ctrl+u ctrl+d  space", "move a page"],
+  ["home  end G", "go to the first or the last row"],
+  ["enter", "open the row under the cursor"],
+  ["esc  backspace", "close the row, or clear the filter; esc also closes a box or a menu"],
+  ["J K  shift+↓ shift+↑", "scroll the opened row"],
   ["/", "filter the list"],
+  ["s  S", "sort by the next column, reverse the order"],
+  ["r", "read again now"],
+  ["g", "go to a stock"],
+  [":  ctrl+k  ctrl+p", "do anything: go somewhere or run an action"],
   ["?", "show these keys"],
-  ["esc", "close a box or a menu"],
+  ["tab  shift+tab", "move the focus, as in any web page"],
 ];
+
+const stockSymbol = /^[A-Z][A-Z0-9.]{0,15}$/; // hostinfo.StockSymbol
+
+/** oneStock reads the symbol typed after g, as the terminal app's oneStock
+ * does: capitals, an optional $, and exactly one symbol. */
+export function oneStock(text: string): { symbol: string } | { error: string } {
+  const list = new Set<string>();
+  for (const word of text.toUpperCase().split(/[ ,;]/).filter(Boolean)) {
+    const symbol = word.replace(/^\$/, "");
+    if (!stockSymbol.test(symbol)) return { error: `“${word}” is not a stock symbol.` };
+    list.add(symbol);
+  }
+  if (list.size !== 1) return { error: "Type one stock symbol, for example AAPL." };
+  return { symbol: [...list][0] };
+}
 
 const nonText = new Set(["button", "checkbox", "color", "file", "image", "radio", "range", "reset", "submit"]);
 

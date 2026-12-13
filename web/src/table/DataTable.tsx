@@ -89,11 +89,15 @@ interface DataTableProps {
   pane: Pane;
   opened?: string;
   onOpen: (key: string) => void;
+  /** cursor is the key of the row under the cursor. A row that gets the
+   * focus, by a key, Tab or a press, becomes the cursor through onCursor. */
+  cursor?: string;
+  onCursor?: (key: string) => void;
   /** rowMenu, when given, adds a last column with each row's menu. */
   rowMenu?: (row: Row) => ReactNode;
 }
 
-export function DataTable({ table, pane, opened, onOpen, rowMenu }: DataTableProps) {
+export function DataTable({ table, pane, opened, onOpen, cursor, onCursor, rowMenu }: DataTableProps) {
   const sorted = table.state.sorting[0];
   // Only a row with a link needs the router, so sections without one render
   // outside it.
@@ -142,9 +146,12 @@ export function DataTable({ table, pane, opened, onOpen, rowMenu }: DataTablePro
               key={tr.id}
               data-key={r.key}
               data-state={r.key === opened ? "selected" : undefined}
+              data-cursor={r.key === cursor || undefined}
               tabIndex={0}
-              className="cursor-pointer focus-visible:bg-accent focus-visible:outline-none"
+              // scroll-mt keeps a row scrolled to from under the sticky heading.
+              className="cursor-pointer scroll-mt-8 focus-visible:bg-accent focus-visible:outline-none data-cursor:bg-accent data-cursor:[&>td:first-child]:shadow-[inset_3px_0_0_var(--color-primary)]"
               onClick={open}
+              onFocus={() => onCursor?.(r.key)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && e.target === e.currentTarget) open();
               }}
