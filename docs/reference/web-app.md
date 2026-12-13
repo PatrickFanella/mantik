@@ -157,6 +157,29 @@ The theme follows the system's light or dark setting. The button beside
 **Sign out** switches to light, then dark, then back to the system setting;
 the choice is kept in that browser's local storage.
 
+### Trading › Forward trials
+
+The same table as the terminal app's Trading › Forward trials, from `GET
+/v1/forward-trials` every 60 seconds: Trial, State, Stocks, Holds, Cycles and
+Opens, with the newest admission first. State is `waiting`, `running`,
+`closing`, `finished`, or `qualified` once the trial is promoted, and `unknown`
+(red) when the trial book could not be read. Holds and Opens are hidden on a
+phone. A row opens to the trial's theory and history score, its window (opens,
+ends, all sold by), its forward record (holdings, last target, cycles, orders,
+fills and budget), its assessment once concluded, and the records that
+declared it (gate, window, assessment plan and admission run). The terminal
+app's detail also shows a "Next cycle" part, which it reads from the trial's
+declaration; the web app does not show it yet. Read-only: trials are admitted
+and collected by timers.
+
+### Trading › Trial admissions
+
+The same table as the terminal app's Trading › Trial admissions, from the same
+route and interval: one row per admission run with its time, book, and the
+number admitted, skipped, still running and covered stocks. A row opens to the
+run's facts and each decision with its status, theory, stocks, score and
+reason. Both sections read the same route, each when it is opened.
+
 ### System › Health
 
 The same table as the terminal app's System › Health, from `GET

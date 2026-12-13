@@ -39,8 +39,6 @@ var webPending = []string{
 	"social/insider",
 	"social/limits",
 	"trading/windows",
-	"trading/forward-trials",
-	"trading/trial-admissions",
 	"trading/collector", "trading/collector a", "trading/collector v",
 	"trading/strategies",
 	"trading/ideas",

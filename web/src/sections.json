@@ -1,3 +1,5 @@
 [
-  { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] }
+  { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] },
+  { "tab": "trading", "section": "forward-trials", "everySeconds": 60, "actions": [] },
+  { "tab": "trading", "section": "trial-admissions", "everySeconds": 60, "actions": [] }
 ]

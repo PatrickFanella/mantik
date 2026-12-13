@@ -2,9 +2,12 @@
 // list exactly these (registry.test.ts), and the Go parity test compares
 // sections.json with the terminal app.
 import type { ComponentType } from "react";
+import { ForwardTrialsSection, TrialAdmissionsSection } from "./ForwardTrials";
 import { HealthSection } from "./Health";
 import type { SectionProps } from "./types";
 
 export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "system/health": HealthSection,
+  "trading/forward-trials": ForwardTrialsSection,
+  "trading/trial-admissions": TrialAdmissionsSection,
 };
