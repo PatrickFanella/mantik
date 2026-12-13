@@ -1,0 +1,81 @@
+{
+  "configured": true,
+  "settings_file": "/home/x/.config/mantik/qual-collect.env",
+  "runs": [
+    {
+      "number": 5,
+      "at": "2026-12-16T14:45:00Z",
+      "state": "collected",
+      "why": "cycle-9",
+      "tone": "good",
+      "window": "window-1",
+      "record": {
+        "at": "2026-12-16T14:45:00Z",
+        "status": "collected",
+        "declaration_id": "window-1",
+        "plan_id": "plan-1",
+        "cycle_id": "cycle-9"
+      }
+    },
+    {
+      "number": 4,
+      "at": "2026-12-15T14:45:00Z",
+      "state": "failed",
+      "why": "the quote feed is down",
+      "tone": "bad",
+      "window": "window-1",
+      "record": {
+        "at": "2026-12-15T14:45:00Z",
+        "status": "failed",
+        "reason": "the quote feed\tis  down​",
+        "declaration_id": "window-1",
+        "plan_id": "plan-1"
+      }
+    },
+    {
+      "number": 3,
+      "at": "2026-12-14T14:45:00Z",
+      "state": "missed",
+      "why": "no quote",
+      "tone": "warn",
+      "window": "window-1",
+      "record": {
+        "at": "2026-12-14T14:45:00Z",
+        "status": "missed",
+        "reason": "no quote",
+        "declaration_id": "window-1",
+        "plan_id": "plan-1"
+      }
+    },
+    {
+      "number": 2,
+      "at": "2026-12-13T14:45:00Z",
+      "state": "missed",
+      "why": "window closed",
+      "tone": "warn",
+      "window": "window-2",
+      "record": {
+        "at": "2026-12-13T14:45:00Z",
+        "status": "missed",
+        "reason": "window closed",
+        "declaration_id": "window-2",
+        "plan_id": "plan-2"
+      }
+    },
+    {
+      "number": 1,
+      "at": "2026-12-12T14:45:00Z",
+      "state": "too early",
+      "why": "The window was not open yet, so there was nothing to collect.",
+      "tone": "dim",
+      "window": "window-1",
+      "record": {
+        "at": "2026-12-12T14:45:00Z",
+        "status": "missed",
+        "reason": "window closed",
+        "declaration_id": "window-1",
+        "plan_id": "plan-1"
+      }
+    }
+  ]
+}

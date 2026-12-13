@@ -4,6 +4,7 @@
 import type { ComponentType } from "react";
 import { ActivitySection } from "./Activity";
 import { BriefsSection } from "./Briefs";
+import { CollectorSection } from "./Collector";
 import { DataSection } from "./Data";
 import { ForwardTrialsSection, TrialAdmissionsSection } from "./ForwardTrials";
 import { HealthSection } from "./Health";
@@ -41,6 +42,7 @@ export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "trading/windows": WindowsSection,
   "trading/forward-trials": ForwardTrialsSection,
   "trading/trial-admissions": TrialAdmissionsSection,
+  "trading/collector": CollectorSection,
   "trading/strategies": GatesSection,
   "trading/ideas": IdeasSection,
   "trading/decisions": DecisionsSection,

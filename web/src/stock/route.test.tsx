@@ -65,9 +65,9 @@ describe("/stocks/<SYMBOL> and the Stocks tab's sections", () => {
 
   it("is what stockLink opens", async () => {
     // Start on a section that reads nothing, so the stub answers only the stock.
-    const router = makeRouter(createMemoryHistory({ initialEntries: ["/trading/collector"] }));
+    const router = makeRouter(createMemoryHistory({ initialEntries: ["/runs/start"] }));
     render(<App router={router} queryClient={new QueryClient()} />);
-    await screen.findByText("Trading › Collector is not in the web app yet.");
+    await screen.findByText("Runs › Start a run is not in the web app yet.");
     await router.navigate(stockLink("nvda"));
     expect(await screen.findByRole("article", { name: "NVDA" })).toBeTruthy();
     expect(router.state.location.href).toBe("/stocks/NVDA");

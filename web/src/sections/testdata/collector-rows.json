@@ -1,0 +1,138 @@
+{
+  "columns": [
+    {
+      "optional": false,
+      "title": "Run",
+      "width": 13
+    },
+    {
+      "optional": false,
+      "title": "Result",
+      "width": 10
+    },
+    {
+      "optional": true,
+      "title": "Window",
+      "width": 24
+    },
+    {
+      "optional": false,
+      "title": "Why",
+      "width": 0
+    }
+  ],
+  "empty": "The collector has not run on this machine yet.",
+  "empty_unconfigured": "No collector is set up on this machine. It is configured in /home/x/.config/mantik/qual-collect.env.",
+  "rows": [
+    {
+      "key": "5",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797432300
+        },
+        {
+          "text": "collected",
+          "tone": "good"
+        },
+        {
+          "text": "window-1",
+          "tone": "none"
+        },
+        {
+          "text": "cycle-9",
+          "tone": "none"
+        }
+      ]
+    },
+    {
+      "key": "4",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797345900
+        },
+        {
+          "text": "failed",
+          "tone": "bad"
+        },
+        {
+          "text": "window-1",
+          "tone": "none"
+        },
+        {
+          "text": "the quote feed is down",
+          "tone": "none"
+        }
+      ]
+    },
+    {
+      "key": "3",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797259500
+        },
+        {
+          "text": "missed",
+          "tone": "warn"
+        },
+        {
+          "text": "window-1",
+          "tone": "none"
+        },
+        {
+          "text": "no quote",
+          "tone": "none"
+        }
+      ]
+    },
+    {
+      "key": "2",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797173100
+        },
+        {
+          "text": "missed",
+          "tone": "warn"
+        },
+        {
+          "text": "window-2",
+          "tone": "none"
+        },
+        {
+          "text": "window closed",
+          "tone": "none"
+        }
+      ]
+    },
+    {
+      "key": "1",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797086700
+        },
+        {
+          "text": "too early",
+          "tone": "dim"
+        },
+        {
+          "text": "window-1",
+          "tone": "none"
+        },
+        {
+          "text": "The window was not open yet, so there was nothing to collect.",
+          "tone": "none"
+        }
+      ]
+    }
+  ]
+}

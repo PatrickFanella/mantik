@@ -7,7 +7,7 @@ forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
 sections; so far Home, the Portfolio, Social, System and Records tabs, every
-Trading section but Collector, and Research › Investigations and Daily briefs
+Trading section, and Research › Investigations and Daily briefs
 show data, and each stock has a page. The other sections say they are not in
 the web app yet.
 
@@ -632,6 +632,34 @@ number admitted, skipped, still running and covered stocks. A row opens to the
 run's facts and each decision with its status, theory, stocks, score and
 reason. Both sections read the same route, each when it is opened.
 
+### Trading › Collector
+
+The terminal app's Trading › Collector: the runs of the paper rehearsal's
+collector, from its journal, newest first, read every 15 seconds from
+[`GET /api/collector`](#get-apicollector). The columns are Run (when it ran),
+Result, Window (hidden on a phone) and Why. The result is `collected` (green;
+Why gives the cycle), `missed` (amber) or `failed` (red), each with its reason,
+or `too early` (grey) for a run before its window opened, which missed
+nothing. A row opens to the whole journal entry under "Collector run".
+
+With no runs the page says "The collector has not run on this machine yet.", or
+"No collector is set up on this machine. It is configured in <file>." when the
+collector's settings file names none.
+
+Key `a` ("run it now") asks "Start mantik-qual-collect.service?" with the
+terminal app's warning: "The collector reads prices now and hands them to the
+supervisor, as it does on its schedule. It records a real run in the open
+trading window, and the supervisor may trade paper money from it." On yes it
+starts the unit as a run (`systemctl --user start mantik-qual-collect.service`,
+kind `systemctl`), and the section and Home are read again when the run ends.
+Key `v` ("its log") starts `journalctl --user --no-pager --lines=200 --unit
+mantik-qual-collect.service` as a run called "Collector log" (kind
+`journalctl`), with no question. Like the terminal app's, both say "… Its
+output is in Runs." and stay on the page; the output is in Runs › Output. The
+server accepts the unit only while System › Services lists it. When the
+collector is not installed, the page shows the server's reason ("that is not
+one of Mantik's services"). Neither key needs a row.
+
 ### Trading › Tests
 
 The terminal app's Trading › Tests, from `GET /v1/trading-records`, read every
@@ -1051,7 +1079,9 @@ Three files keep the web app in step with the terminal app:
   writes runs as `GET /api/jobs` lists them and the cells `jobCells` makes of
   them, with their states, tones and run times (`jobs.json`, `jobs-rows.json`).
   `TestWebStocksFixture` does the same for Stocks › Stocks (`stockOrder` and
-  `stocksPane`). Rewrite them all with
+  `stocksPane`). `TestWebCollectorFixture` writes a collector journal, its
+  windows and the rows `collectorPane` makes of them (`collector.json`,
+  `collector-rows.json`). Rewrite them all with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
   `TestWebNotesFixture` writes what the server answers for a few notes and
   briefs (`notes.json`, `briefs.json`) and what the terminal app shows of the
@@ -1144,6 +1174,29 @@ runs no command at all. A log that cannot be read is `502 host_unreadable`.
 Neither service route runs a command that changes a unit.
 [`POST /api/jobs`](#get-apijobs-post-apijobs) starts, restarts or stops one of
 Mantik's units; System › Services has no keys for it yet.
+
+### `GET /api/collector`
+
+The collector's runs, the list the terminal app's Trading › Collector shows,
+newest first. The journal is `qual-cycles.jsonl` in the directory the
+collector's settings file names as `QUAL_JOURNAL`
+(`hostinfo.CollectorCycles`); the file is `~/.config/mantik/qual-collect.env`.
+The answer is `{"configured", "settings_file", "runs"}` (`web.Collector`):
+`configured` says whether the settings file names a collector, and
+`settings_file` is where it is kept. Each run has:
+
+| Field | Meaning |
+|---|---|
+| `number` | The run's place counted from the oldest, which is 1. It names the row. |
+| `at` | When it ran. |
+| `state`, `why`, `tone` | What came of it, as `overview.CycleState` says it: `collected`, `missed`, `failed` or `too early`, with the reason and `good`, `warn`, `bad` or `dim`. |
+| `window` | The declaration it collected for. |
+| `record` | The whole journal entry. |
+
+A run that missed before its window opened is `too early`, so the route reads
+`/v1/trading-records` for the windows; when the service cannot answer, the
+status is `502` with the code `service_failed`, and when the journal cannot be
+read `502 host_unreadable`. It only reads.
 
 ### `GET /api/ideas`
 
