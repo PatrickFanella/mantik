@@ -1,6 +1,6 @@
 // The table every section uses: TanStack Table sorts and filters the rows of
 // a Pane, and the URL holds the filter, the sort and the opened row.
-import { useMemo, type CSSProperties } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -89,9 +89,11 @@ interface DataTableProps {
   pane: Pane;
   opened?: string;
   onOpen: (key: string) => void;
+  /** rowMenu, when given, adds a last column with each row's menu. */
+  rowMenu?: (row: Row) => ReactNode;
 }
 
-export function DataTable({ table, pane, opened, onOpen }: DataTableProps) {
+export function DataTable({ table, pane, opened, onOpen, rowMenu }: DataTableProps) {
   const sorted = table.state.sorting[0];
   // Only a row with a link needs the router, so sections without one render
   // outside it.
@@ -123,6 +125,11 @@ export function DataTable({ table, pane, opened, onOpen }: DataTableProps) {
               </TableHead>
             );
           })}
+          {rowMenu && (
+            <TableHead className="w-0 border-b px-1">
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -167,6 +174,12 @@ export function DataTable({ table, pane, opened, onOpen }: DataTableProps) {
                   </TableCell>
                 );
               })}
+              {rowMenu && (
+                // The menu acts on the row; pressing it, or keys in it, must not open the row.
+                <TableCell className="w-0 border-b px-1 py-0" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                  {rowMenu(r)}
+                </TableCell>
+              )}
             </TableRow>
           );
         })}
