@@ -35,6 +35,8 @@ source inspection do not establish reproduction or performance.
 - [Pre-2016 daily history source](pre-2016-daily-history-source.md) — #159
   chooses Tiingo's free tier; source checks, known issues and a proposed
   publication rule.
+- [Kalshi economic-release source](kalshi-economic-source.md) — #400 recommends weekly
+  jobless claims; waiting on the owner.
 - [Non-price data source](non-price-data-source.md) — #195 recommends the
   Philadelphia Fed's real-time data set over FRED/ALFRED, SEC EDGAR and
   Shiller's file; licence checks, owner decisions and a proposed publication

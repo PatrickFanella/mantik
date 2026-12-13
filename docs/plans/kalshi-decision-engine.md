@@ -211,7 +211,7 @@ economic source is still chosen by the spike in Epic PE.
 | 3 | Paper size | $10,000 book; $1,000 per trial; at most 8 trials at once; a promoted sleeve at most 20% of the book. |
 | 4 | Assessment | `prospective-kalshi-event-v1` as above: 60 events, t at α / K, drawdown within 30%, 126-session window. |
 | 5 | Shared programme | Kalshi trials count in the same `K` as stock trials. |
-| 6 | Economic source | Not yet decided: the spike in Epic PE proposes one and the owner approves it. |
+| 6 | Economic source | Recommended; waiting on the owner (#400): weekly initial jobless claims (`KXJOBLESSCLAIMS`), forecast from DOL data, publication rule `dol-claims-advance-thursday-0830-ny-v1`. Runner-up: the Cleveland Fed CPI nowcast. See [the research note](../research/kalshi-economic-source.md). |
 
 ## Build order
 
