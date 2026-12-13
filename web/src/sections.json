@@ -1,3 +1,6 @@
 [
-  { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] }
+  { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] },
+  { "tab": "system", "section": "problems", "everySeconds": 15, "actions": [] },
+  { "tab": "system", "section": "data", "everySeconds": 60, "actions": [] },
+  { "tab": "system", "section": "activity", "everySeconds": 5, "actions": [] }
 ]

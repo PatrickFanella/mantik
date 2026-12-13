@@ -12,6 +12,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
+import { Link, useRouter } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { TableView } from "@/layout/search";
@@ -91,6 +92,9 @@ interface DataTableProps {
 
 export function DataTable({ table, pane, opened, onOpen }: DataTableProps) {
   const sorted = table.state.sorting[0];
+  // Only a row with a link needs the router, so sections without one render
+  // outside it.
+  const router = useRouter({ warn: false });
   return (
     <Table className="border-separate border-spacing-0">
       <TableHeader className="sticky top-0 z-10 bg-background">
@@ -123,7 +127,8 @@ export function DataTable({ table, pane, opened, onOpen }: DataTableProps) {
       <TableBody>
         {table.getRowModel().rows.map((tr) => {
           const r = tr.original;
-          const open = () => onOpen(r.key);
+          const link = r.link;
+          const open = () => (link ? void router?.navigate(link) : onOpen(r.key));
           return (
             <TableRow
               key={tr.id}
@@ -133,7 +138,7 @@ export function DataTable({ table, pane, opened, onOpen }: DataTableProps) {
               className="cursor-pointer focus-visible:bg-accent focus-visible:outline-none"
               onClick={open}
               onKeyDown={(e) => {
-                if (e.key === "Enter") open();
+                if (e.key === "Enter" && e.target === e.currentTarget) open();
               }}
             >
               {pane.columns.map((c, i) => {
@@ -149,7 +154,13 @@ export function DataTable({ table, pane, opened, onOpen }: DataTableProps) {
                       toneClass[cell?.tone ?? "none"],
                     )}
                   >
-                    {cell?.text}
+                    {link && i === 0 ? (
+                      <Link {...link} onClick={(e) => e.stopPropagation()} className="underline-offset-2 hover:underline">
+                        {cell?.text}
+                      </Link>
+                    ) : (
+                      cell?.text
+                    )}
                   </TableCell>
                 );
               })}

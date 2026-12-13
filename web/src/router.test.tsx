@@ -40,13 +40,13 @@ describe("routes", () => {
   });
 
   it("has every tab and section of the terminal app, in its order", async () => {
-    renderAt("/system/problems");
+    renderAt("/system/services");
     const tabBar = await screen.findByRole("navigation", { name: "Tabs" });
     expect(within(tabBar).getAllByRole("link").map((a) => a.textContent)).toEqual(tabs.map((t) => t.title));
     expect(within(tabBar).getByRole("link", { name: "System" }).getAttribute("aria-current")).toBe("page");
     const sections = screen.getByRole("navigation", { name: "System sections" });
     expect(within(sections).getAllByRole("link").map((a) => a.textContent)).toEqual(["Health", "Problems", "Services", "Data", "Activity"]);
-    expect(screen.getByText("System › Problems is not in the web app yet.")).toBeTruthy();
+    expect(screen.getByText("System › Services is not in the web app yet.")).toBeTruthy();
   });
 
   it("refuses a tab or section the terminal app does not have", async () => {

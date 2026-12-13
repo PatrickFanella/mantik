@@ -2,6 +2,9 @@
 // (internal/cli/tui.go): columns, rows of plain cells each with one tone, and
 // what each row opens to. A later section ports its Go loader to a function
 // that returns a Pane.
+import type { stockLink } from "@/lib/stock";
+import { jsonTime } from "@/lib/fields";
+import { shortTime } from "@/lib/time";
 
 /** Tone carries the terminal app's meaning; colours come from the theme. */
 export type Tone = "none" | "dim" | "good" | "bad" | "warn";
@@ -31,18 +34,36 @@ export interface Detail {
   parts: { heading?: string; value: unknown }[];
 }
 
+/** RowLink is where a row goes instead of opening its details. */
+export type RowLink = ReturnType<typeof stockLink>;
+
 export interface Row {
   /** key names the row in the URL (row=<key>). */
   key: string;
   cells: Cell[];
   detail?: Detail;
+  /** link makes the row a link: its first cell is the anchor, and pressing
+   * the row follows it. */
+  link?: RowLink;
 }
+
+/** HeadLine is one line above the table, as pieces that each have a tone. */
+export type HeadLine = { text: string; tone?: Tone }[];
 
 export interface Pane {
   columns: Column[];
   rows: Row[];
   /** empty is said instead of a table without rows. */
   empty: string;
+  /** head is what the section says above the table, rows or not. */
+  head?: HeadLine[];
+}
+
+/** timeCell is the terminal app's timeCell: a dim time that sorts by its
+ * second. A missing or unreadable time is Go's zero time, "—". */
+export function timeCell(iso: string | undefined, now: Date): Cell {
+  const t = (iso === undefined ? undefined : jsonTime(iso)) ?? new Date("0001-01-01T00:00:00Z");
+  return { text: shortTime(t, now), tone: "dim", num: Math.floor(t.getTime() / 1000) };
 }
 
 /** rowText is what the filter searches: the key and every cell. */

@@ -6,7 +6,7 @@ browser signs in to `mantik web`, and `mantik web` adds the token when it
 forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
-sections; so far only System › Health shows data, and the other sections say
+sections; so far System › Health, Problems, Data and Activity show data, and the other sections say
 they are not in the web app yet.
 
 ## Running it
@@ -134,6 +134,14 @@ Tables:
   field by field, nested records indented under their name and list items as
   "1 of 3", as the terminal app draws them. On a wide screen the details sit
   beside the table; on a narrow one they replace it until Close or Back.
+- A table can show a few lines above it (`head` in the pane): Problems says
+  when its list is cut, and Data lists the cash rates.
+- A row can be a link (`link` in the pane, from `stockLink` in
+  `web/src/lib/stock.ts`): its first cell is an anchor and pressing the row
+  follows it instead of opening details.
+- When a read brings rows above the ones the reader is looking at, the table
+  scrolls by their height so the rows in view stay put (`web/src/table/keepPlace.ts`;
+  the browser's own scroll anchoring is off on the table).
 - The table draws every row. All stocks (about 13,200 rows) will need TanStack
   Virtual when it is added.
 
@@ -168,6 +176,43 @@ is taken when the snapshot was read, by a copy of the exchange calendar's
 `PhaseAt` in `web/src/lib/market.ts`. A row opens to its readiness record and,
 when it has one, its worker record.
 
+### System › Problems
+
+The same table as the terminal app's System › Problems, from `GET
+/v1/exceptions?limit=100`, read every 15 seconds: Seen, State, Problem and
+Part. Open problems come first, then the rest, each group newest first. State
+is amber for open, green for resolved and red for failed. When the service has
+more than 100 problems, a grey line above the table says the rest are in
+Records. A row opens to the whole record. Recheck (`x`) is not in the web app
+yet.
+
+### System › Data
+
+The same table as the terminal app's System › Data, from `GET
+/v1/trading-records`, read every minute. Above the table is one line for each
+interest-rate series (`Cash rate DTB3: 3.6% on 2026-12-10 (1.3K days)`). The
+table lists each stock with retained daily prices: Stock, Days, From and To.
+The stock is a link to its page, `/stocks/<SYMBOL>`, and pressing anywhere on
+the row follows it. Rows do not open details. Add to watchlist, Investigate and
+Test (`i`, `w`, `t`) are not in the web app yet.
+
+### System › Activity
+
+The same table as the terminal app's System › Activity, newest event first:
+When, Number, What happened and About. About is the first of the event's
+exception code, case, observation and exception ID that it has. It reads the
+service twice, as the terminal app does: `GET /v1/activity?limit=1` for the
+newest sequence number, then `GET /v1/activity?limit=100&after=<newest -
+100>&through=<newest>` for the last 100 events. It reads again every 5
+seconds. A row opens to the event.
+
+New events arrive above the rows the reader is looking at, so the section
+keeps their place. The filter and the opened row are in the URL and stay. The
+table is not redrawn from scratch, and when the reader has scrolled down it
+scrolls by the height of the new rows, so the rows in view do not move. A
+reader at the top sees the new rows arrive. An opened event that falls out of
+the 100 shown says so.
+
 ## Sections and parity
 
 Three files keep the web app in step with the terminal app:
@@ -192,6 +237,11 @@ Three files keep the web app in step with the terminal app:
   holidays, closures, weekends and clock changes to
   `web/src/lib/testdata/market-phases.json`. Rewrite both with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
+  `TestWebProblemsFixture`, `TestWebDataFixture` and `TestWebActivityFixture`
+  do the same for `problemsPane`, `dataPane` and `activityPane`: Go writes the
+  service answer and the rows (and head lines) it makes, and each section's
+  test expects the same from the TypeScript pane. Times are left out of the rows,
+  because each side writes them in its own zone.
 
 A table section is a `TableSection` (`web/src/sections/TableSection.tsx`) with
 a service path and a function that turns the answer into a `Pane`

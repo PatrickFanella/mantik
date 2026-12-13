@@ -1,0 +1,131 @@
+{
+  "no-rates": {
+    "head": [],
+    "rows": [
+      {
+        "key": "SPY",
+        "cells": [
+          {
+            "text": "SPY",
+            "tone": "none"
+          },
+          {
+            "text": "1258",
+            "tone": "none",
+            "num": 1258
+          },
+          {
+            "text": "2021-12-13",
+            "tone": "none"
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "none": {
+    "head": [],
+    "rows": []
+  },
+  "rates": {
+    "head": [
+      "Cash rate DTB3: 3.6% on 2026-12-10 (1.3K days)",
+      "Cash rate SOFR: 3.65% on 2026-12-11 (1 day)",
+      "Cash rate FEDFUNDS: 4% on 2026-12-01 (2 days)",
+      "Cash rate T10Y: 4.25% on 2026-12-11 (1.2K days)"
+    ],
+    "rows": [
+      {
+        "key": "SPY",
+        "cells": [
+          {
+            "text": "SPY",
+            "tone": "none"
+          },
+          {
+            "text": "1258",
+            "tone": "none",
+            "num": 1258
+          },
+          {
+            "text": "2021-12-13",
+            "tone": "none"
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "ACHR",
+        "cells": [
+          {
+            "text": "ACHR",
+            "tone": "none"
+          },
+          {
+            "text": "9",
+            "tone": "none",
+            "num": 9
+          },
+          {
+            "text": "2026-11-27",
+            "tone": "none"
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "BRK.B",
+        "cells": [
+          {
+            "text": "BRK.B",
+            "tone": "none"
+          },
+          {
+            "text": "1",
+            "tone": "none",
+            "num": 1
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          },
+          {
+            "text": "2026-12-11",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "QQQ",
+        "cells": [
+          {
+            "text": "QQQ",
+            "tone": "none"
+          },
+          {
+            "text": "0",
+            "tone": "none",
+            "num": 0
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  }
+}
