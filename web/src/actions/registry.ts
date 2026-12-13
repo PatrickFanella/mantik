@@ -6,6 +6,7 @@
 // "tab/section key" entry comes off webPending.
 import { stopJob } from "@/jobs/api";
 import { askCommand } from "@/jobs/command";
+import { findSection } from "@/layout/tabs";
 import { stockLink } from "@/lib/stock";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
@@ -39,6 +40,9 @@ const openAPath: Action = {
 };
 
 export const sectionActions: Record<string, Action[]> = {
+  "stocks/stocks": stockActions,
+  "stocks/scan": stockActions,
+  "stocks/all": stockActions,
   "portfolio/account": stockActions,
   "portfolio/orders": stockActions,
   "system/data": stockActions,
@@ -87,6 +91,9 @@ export const sectionActions: Record<string, Action[]> = {
 
 const none: Action[] = [];
 
+/** actionsFor lists the open page's actions. A stock's page, /stocks/<SYMBOL>,
+ * is no section, but has the stock actions. */
 export function actionsFor(tab: string | undefined, section: string | undefined): Action[] {
+  if (tab === "stocks" && section && !findSection(tab, section)) return stockActions;
   return sectionActions[`${tab}/${section}`] ?? none;
 }

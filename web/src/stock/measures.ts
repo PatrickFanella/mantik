@@ -64,33 +64,37 @@ export function spanMove(closes: number[], n: number): number {
 }
 
 const mean = (values: number[]) => (values.length === 0 ? NaN : values.reduce((a, b) => a + b, 0) / values.length);
-const lastAverage = (values: number[], n: number) => (values.length < n ? NaN : mean(values.slice(values.length - n)));
-const isZero = (v: number) => v > -1e-8 && v < 1e-8; // TA-Lib's TA_IS_ZERO
+export const lastAverage = (values: number[], n: number) => (values.length < n ? NaN : mean(values.slice(values.length - n)));
 
-/** lastRSI is TA-Lib's 14-day RSI at the last close. */
+/** lastRSI is the 14-day RSI at the last close, as the Go TA-Lib port
+ * (ta-lib.github.io/go) computes it, in the same order of arithmetic: a flat
+ * series reads 50, not 0. */
 export function lastRSI(closes: number[]): number {
   const period = 14;
   if (closes.length <= period) return NaN;
+  const inv = 1 / period;
   let gain = 0;
   let loss = 0;
   for (let i = 1; i <= period; i++) {
     const d = closes[i] - closes[i - 1];
-    if (d < 0) loss -= d;
-    else gain += d;
+    const up = d > 0 ? d : 0;
+    gain += up;
+    loss += up - d;
   }
-  gain /= period;
-  loss /= period;
+  loss *= inv;
+  gain *= inv;
   for (let i = period + 1; i < closes.length; i++) {
     const d = closes[i] - closes[i - 1];
-    gain *= period - 1;
+    const up = d > 0 ? d : 0;
     loss *= period - 1;
-    if (d < 0) loss -= d;
-    else gain += d;
-    gain /= period;
-    loss /= period;
+    gain *= period - 1;
+    gain += up;
+    loss += up - d;
+    loss *= inv;
+    gain *= inv;
   }
   const sum = gain + loss;
-  return isZero(sum) ? 0 : 100 * (gain / sum);
+  return sum >= 2.2250738585072014e-308 ? 100 * (gain / sum) : 50; // DBL_MIN
 }
 
 /** lastATR is TA-Lib's 14-day average true range at the last bar. */

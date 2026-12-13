@@ -56,6 +56,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export function ActionsProvider({ children }: { children: ReactNode }) {
   const { tab, section } = useParams({ strict: false }) as { tab?: string; section?: string };
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const actions = actionsFor(tab, section);
   const [selected, select] = useState<Row>();
   const [layer, setLayer] = useState<Layer>();
@@ -75,8 +76,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
   }, [notice]);
 
   // What every action gets besides its row: the foot line, pages, boxes,
-  // forms and runs.
-  const queryClient = useQueryClient();
+  // forms, runs and a reload.
   const tools = useMemo(() => {
     const openPage = (to: Destination) => void navigate({ to: "/$tab/$section", params: { tab: to.tab, section: to.section }, search: to.search });
     const ask = (form: Ask) => setLayer({ kind: "ask", form });
@@ -92,6 +92,8 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       ask,
       form,
       openRecords,
+      // Every read the open page has is read again.
+      reload: () => void queryClient.invalidateQueries(),
       startJob: (request: JobRequest, options: StartOptions = {}) => startJob(request, options, { say, confirm, open, queryClient }),
     };
   }, [navigate, queryClient, say]);
@@ -130,6 +132,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
 
   const pick = (c: PaletteChoice) => {
     setLayer(undefined);
+    if (c.kind === "stock") {
+      setLayer({ kind: "stock" });
+      return;
+    }
     if (c.kind === "action" && c.here) {
       perform(c.action, selected);
       return;

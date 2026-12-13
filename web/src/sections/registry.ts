@@ -10,12 +10,14 @@ import { HealthSection } from "./Health";
 import { HomeSection } from "./Home";
 import { InvestigationsSection } from "./Investigations";
 import { LimitsSection } from "./Limits";
+import { AllStocksSection, ScanSection } from "./Market";
 import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSection } from "./Portfolio";
 import { ProblemsSection } from "./Problems";
 import { OpenedSection, RecordListsSection } from "./Records";
 import { CasesSection, MethodsSection, NewsCasesSection, QuestionsSection, TrialsSection } from "./ResearchRecords";
 import { CommandsSection, OutputSection } from "./Runs";
 import { ServicesSection } from "./Services";
+import { StocksSection } from "./Stocks";
 import { AccountsSection, InsiderSection, PostsSection, ResearchStartedSection } from "./Social";
 import { TheoriesSection, TheoryOutcomesSection } from "./Theories";
 import { DecisionsSection, GatesSection, IdeasSection, WindowsSection } from "./Trading";
@@ -23,6 +25,9 @@ import type { SectionProps } from "./types";
 
 export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "home/home": HomeSection,
+  "stocks/stocks": StocksSection,
+  "stocks/scan": ScanSection,
+  "stocks/all": AllStocksSection,
   "portfolio/account": HoldingsSection,
   "portfolio/orders": OrdersSection,
   "portfolio/book": BookSection,

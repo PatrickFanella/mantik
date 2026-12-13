@@ -1,0 +1,586 @@
+{
+  "columns": [
+    "Stock",
+    "Price",
+    "Move",
+    "3 months",
+    "Held",
+    "1 week",
+    "1 month",
+    "1 year",
+    "RSI",
+    "vs 200d"
+  ],
+  "empty": "No stocks yet. Press g to look one up.",
+  "problems": {
+    "not_configured": "There are no prices: start the service with paper-account-credentials-file and paper-account-id.",
+    "other": "Prices are missing. The Mantik service cannot be reached."
+  },
+  "rows": [
+    {
+      "key": "GME",
+      "cells": [
+        {
+          "text": "GME",
+          "tone": "none"
+        },
+        {
+          "text": "25.50",
+          "tone": "none",
+          "num": 25.5
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "▁▄█",
+          "tone": "good",
+          "num": 4.0000000000000036
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        }
+      ]
+    },
+    {
+      "key": "MSFT",
+      "cells": [
+        {
+          "text": "MSFT",
+          "tone": "none"
+        },
+        {
+          "text": "403.07",
+          "tone": "none",
+          "num": 403.07
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "▆▅▃▁▁▁▃▆███▆▄▃",
+          "tone": "bad",
+          "num": -0.6556084095334369
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "-0.25%",
+          "tone": "bad",
+          "num": -0.24501311686383476
+        },
+        {
+          "text": "-1.18%",
+          "tone": "bad",
+          "num": -1.1768455635374098
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "23",
+          "tone": "none",
+          "num": 22.654906249466446
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        }
+      ]
+    },
+    {
+      "key": "AAPL",
+      "cells": [
+        {
+          "text": "AAPL*",
+          "tone": "none"
+        },
+        {
+          "text": "234.47",
+          "tone": "none",
+          "num": 234.47
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "█▇▅▄▄▄▅▆▇▆▄▂▁▁",
+          "tone": "bad",
+          "num": -8.57800132569112
+        },
+        {
+          "text": "$1.2M",
+          "tone": "none",
+          "num": 1234567.8
+        },
+        {
+          "text": "-0.52%",
+          "tone": "bad",
+          "num": -0.5218498090793333
+        },
+        {
+          "text": "-6.14%",
+          "tone": "bad",
+          "num": -6.144423985269388
+        },
+        {
+          "text": "-20.01%",
+          "tone": "bad",
+          "num": -20.00614103920031
+        },
+        {
+          "text": "8",
+          "tone": "none",
+          "num": 8.229427577712597
+        },
+        {
+          "text": "-9.82%",
+          "tone": "bad",
+          "num": -9.821658647651798
+        }
+      ]
+    },
+    {
+      "key": "NVDA",
+      "cells": [
+        {
+          "text": "NVDA",
+          "tone": "none"
+        },
+        {
+          "text": "142.25",
+          "tone": "none",
+          "num": 142.25
+        },
+        {
+          "text": "+1.61%",
+          "tone": "good",
+          "num": 1.6071428571428514
+        },
+        {
+          "text": "▂▁▁▁▁▃▅▇███▇▇█",
+          "tone": "good",
+          "num": 7.938573659552306
+        },
+        {
+          "text": "$1.7K",
+          "tone": "none",
+          "num": 1686
+        },
+        {
+          "text": "+0.82%",
+          "tone": "good",
+          "num": 0.8205190542758034
+        },
+        {
+          "text": "-0.68%",
+          "tone": "bad",
+          "num": -0.6766061912460319
+        },
+        {
+          "text": "+73.21%",
+          "tone": "good",
+          "num": 73.20664091051479
+        },
+        {
+          "text": "71",
+          "tone": "none",
+          "num": 71.34030944219177
+        },
+        {
+          "text": "+1.76%",
+          "tone": "good",
+          "num": 1.7612384467908804
+        }
+      ]
+    },
+    {
+      "key": "TSLA",
+      "cells": [
+        {
+          "text": "TSLA*",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "",
+          "tone": "dim"
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        }
+      ]
+    },
+    {
+      "key": "SPY",
+      "cells": [
+        {
+          "text": "SPY",
+          "tone": "none"
+        },
+        {
+          "text": "600.10",
+          "tone": "none",
+          "num": 600.1
+        },
+        {
+          "text": "-0.27%",
+          "tone": "bad",
+          "num": -0.2659132458035618
+        },
+        {
+          "text": "▂▁▁▁▁▃▅▇███▇▇█",
+          "tone": "good",
+          "num": 2.3389119197502417
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "+0.26%",
+          "tone": "good",
+          "num": 0.26073004412354717
+        },
+        {
+          "text": "-0.32%",
+          "tone": "bad",
+          "num": -0.3206992240075701
+        },
+        {
+          "text": "+15.69%",
+          "tone": "good",
+          "num": 15.6863501369229
+        },
+        {
+          "text": "68",
+          "tone": "none",
+          "num": 67.77837198877842
+        },
+        {
+          "text": "+5.33%",
+          "tone": "good",
+          "num": 5.32737841366191
+        }
+      ]
+    },
+    {
+      "key": "AMZN",
+      "cells": [
+        {
+          "text": "AMZN",
+          "tone": "none"
+        },
+        {
+          "text": "200.00",
+          "tone": "none",
+          "num": 200
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "",
+          "tone": "dim"
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "none"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        }
+      ]
+    },
+    {
+      "key": "BRK.B",
+      "cells": [
+        {
+          "text": "BRK.B",
+          "tone": "none"
+        },
+        {
+          "text": "457.91",
+          "tone": "none",
+          "num": 457.91
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "▁▁▂▂▃▄▄▅▅▆▇▇██",
+          "tone": "good",
+          "num": 1.7577777777777914
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "+0.54%",
+          "tone": "good",
+          "num": 0.5379177095683474
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "100",
+          "tone": "none",
+          "num": 100
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        }
+      ]
+    },
+    {
+      "key": "PENNY",
+      "cells": [
+        {
+          "text": "PENNY",
+          "tone": "none"
+        },
+        {
+          "text": "0.4321",
+          "tone": "none",
+          "num": 0.4321
+        },
+        {
+          "text": "+0.00%",
+          "tone": "dim",
+          "num": 0
+        },
+        {
+          "text": "▂▂▁▂▂▄▆▆█▆▆▆▆▆",
+          "tone": "good",
+          "num": 4.999999999999982
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "+0.00%",
+          "tone": "dim",
+          "num": 0
+        },
+        {
+          "text": "+0.00%",
+          "tone": "dim",
+          "num": 0
+        },
+        {
+          "text": "+35.48%",
+          "tone": "good",
+          "num": 35.48387096774193
+        },
+        {
+          "text": "57",
+          "tone": "none",
+          "num": 56.514460137213675
+        },
+        {
+          "text": "+13.98%",
+          "tone": "good",
+          "num": 13.980480084410395
+        }
+      ]
+    },
+    {
+      "key": "FLAT",
+      "cells": [
+        {
+          "text": "FLAT",
+          "tone": "none"
+        },
+        {
+          "text": "10.00",
+          "tone": "none",
+          "num": 10
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "▄▄▄▄▄▄▄▄▄▄▄▄▄▄",
+          "tone": "dim",
+          "num": 0
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "+0.00%",
+          "tone": "dim",
+          "num": 0
+        },
+        {
+          "text": "+0.00%",
+          "tone": "dim",
+          "num": 0
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "50",
+          "tone": "none",
+          "num": 50
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        }
+      ]
+    },
+    {
+      "key": "QQQ",
+      "cells": [
+        {
+          "text": "QQQ",
+          "tone": "none"
+        },
+        {
+          "text": "561.96",
+          "tone": "none",
+          "num": 561.96
+        },
+        {
+          "text": "—",
+          "tone": "dim"
+        },
+        {
+          "text": "▃▂▁▁▁▃▅▇███▇▆▆",
+          "tone": "good",
+          "num": 2.181976871045177
+        },
+        {
+          "text": "",
+          "tone": "none"
+        },
+        {
+          "text": "+0.30%",
+          "tone": "good",
+          "num": 0.3016402805790186
+        },
+        {
+          "text": "-1.14%",
+          "tone": "bad",
+          "num": -1.1364835860807054
+        },
+        {
+          "text": "+19.02%",
+          "tone": "good",
+          "num": 19.0240182996569
+        },
+        {
+          "text": "52",
+          "tone": "none",
+          "num": 52.47142458118873
+        },
+        {
+          "text": "+6.10%",
+          "tone": "good",
+          "num": 6.095056798406673
+        }
+      ]
+    }
+  ],
+  "symbols": [
+    "GME",
+    "MSFT",
+    "AAPL",
+    "NVDA",
+    "TSLA",
+    "SPY",
+    "AMZN",
+    "BRK.B",
+    "PENNY",
+    "FLAT",
+    "QQQ"
+  ]
+}

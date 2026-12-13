@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,16 +27,16 @@ describe("/stocks/<SYMBOL> and the Stocks tab's sections", () => {
   });
 
   it.each([
-    ["stocks", "Stocks › Stocks"],
-    ["scan", "Stocks › Market scan"],
-    ["all", "Stocks › All stocks"],
-  ])("keeps /stocks/%s a section", async (id, title) => {
+    ["scan", "Market scan", "/v1/market/scan"],
+    ["all", "All stocks", "/v1/market/closes"],
+  ])("keeps /stocks/%s a section that reads its own route", async (id, title, path) => {
     const router = renderAt(`/stocks/${id}`);
-    expect(await screen.findByText(`${title} is not in the web app yet.`)).toBeTruthy();
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(vi.mocked(fetch).mock.calls[0][0]).toBe(path);
     expect(router.state.location.href).toBe(`/stocks/${id}`);
-    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.queryByRole("article")).toBeNull();
     const bar = screen.getByRole("navigation", { name: "Stocks sections" });
-    expect(within(bar).getByRole("link", { name: title.split(" › ")[1] }).getAttribute("aria-current")).toBe("page");
+    expect(within(bar).getByRole("link", { name: title }).getAttribute("aria-current")).toBe("page");
   });
 
   it("opens a symbol as a stock page", async () => {
@@ -65,9 +65,9 @@ describe("/stocks/<SYMBOL> and the Stocks tab's sections", () => {
 
   it("is what stockLink opens", async () => {
     // Start on a section that reads nothing, so the stub answers only the stock.
-    const router = makeRouter(createMemoryHistory({ initialEntries: ["/stocks/stocks"] }));
+    const router = makeRouter(createMemoryHistory({ initialEntries: ["/trading/collector"] }));
     render(<App router={router} queryClient={new QueryClient()} />);
-    await screen.findByText("Stocks › Stocks is not in the web app yet.");
+    await screen.findByText("Trading › Collector is not in the web app yet.");
     await router.navigate(stockLink("nvda"));
     expect(await screen.findByRole("article", { name: "NVDA" })).toBeTruthy();
     expect(router.state.location.href).toBe("/stocks/NVDA");

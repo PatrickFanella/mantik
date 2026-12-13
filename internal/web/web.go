@@ -117,6 +117,7 @@ func New(cfg Config) (*Server, error) {
 	mux.Handle("/api/services/log", s.signedIn(s.serviceLog()))
 	s.files(mux)
 	mux.Handle("/api/ideas", s.signedIn(s.ideas()))
+	mux.Handle("/api/watchlist", s.signedIn(s.watchlist()))
 	mux.Handle("/api/record-lists", s.signedIn(s.recordLists()))
 	mux.Handle("/api/jobs", s.signedIn(s.jobs()))
 	mux.Handle("/api/jobs/{id}", s.signedIn(s.job()))

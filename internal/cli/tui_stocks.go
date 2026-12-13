@@ -40,17 +40,26 @@ func (e *tuiEnv) stocks(ctx context.Context) (stockUniverse, error) {
 	if u.watched, err = e.watchlist(); err != nil {
 		return u, err
 	}
-	u.symbols = append(sortedKeys(u.held), u.watched...)
 	// The reviewed universe the service collects daily prices for. The market
 	// scan stores prices for the whole market; its picks have their own section.
+	var universe []string
 	if v, err := tuiGet[service.DailyUniverse](ctx, e, "/v1/market/daily-universe", tuiSlower); err == nil { // the list is only shorter without them
-		u.symbols = append(u.symbols, v.Symbols...)
+		universe = v.Symbols
 	}
 	e.mu.Lock()
 	lookups := slices.Clone(e.lookups)
 	e.mu.Unlock()
-	u.symbols = uniqueSymbols(append(lookups, append(u.symbols, "SPY", "QQQ")...))
+	u.symbols = stockOrder(u.held, u.watched, universe, lookups)
 	return u, nil
+}
+
+// stockOrder lists the stocks the Stocks section shows: looked up, held (by
+// symbol), watched, in the daily-price universe, then SPY and QQQ. A stock
+// that comes up twice is listed at its first place.
+func stockOrder(held map[string]alpaca.PaperHolding, watched, universe, lookups []string) []string {
+	symbols := append(sortedKeys(held), watched...)
+	symbols = append(symbols, universe...)
+	return uniqueSymbols(append(slices.Clone(lookups), append(symbols, "SPY", "QQQ")...))
 }
 
 func loadStocks(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -58,12 +67,18 @@ func loadStocks(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
-	symbols, held := u.symbols, u.held
-	quotes, problem := e.quotes(ctx, symbols)
-	history, historyErr := e.closes(ctx, symbols)
+	quotes, problem := e.quotes(ctx, u.symbols)
+	history, historyErr := e.closes(ctx, u.symbols)
 	if problem == nil {
 		problem = historyErr
 	}
+	return stocksPane(e, u, quotes, history, problem), nil
+}
+
+// stocksPane lays the stocks out with what was read for them. problem is why
+// prices are missing, if they are.
+func stocksPane(e *tuiEnv, u stockUniverse, quotes map[string]alpaca.StockQuote, history map[string][]float64, problem error) tuiPane {
+	symbols, held := u.symbols, u.held
 	pane := tuiPane{columns: []tuiColumn{
 		{title: "Stock", width: 7}, {title: "Price", width: 10, right: true}, {title: "Move", width: 8, right: true}, {title: "3 months", width: 14, optional: true},
 		{title: "Held", width: 8, right: true, optional: true}, {title: "1 week", width: 8, right: true, optional: true}, {title: "1 month", width: 8, right: true, optional: true},
@@ -106,7 +121,7 @@ func loadStocks(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		row.load = func() (func(int) []string, error) { return loadStock(e, s, position) }
 		pane.rows = append(pane.rows, row)
 	}
-	return pane, nil
+	return pane
 }
 
 // trendCell draws three months of closes, sorted by how far they moved.

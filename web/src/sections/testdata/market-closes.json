@@ -1,0 +1,56 @@
+{
+  "session": "2026-12-11",
+  "stocks": [
+    {
+      "asset_id": "s-1",
+      "symbol": "SPY",
+      "date": "2026-12-11",
+      "close": "605.10",
+      "volume": 61000000,
+      "previous_date": "2026-12-10",
+      "previous_close": "600"
+    },
+    {
+      "asset_id": "s-2",
+      "symbol": "OLD",
+      "date": "2026-12-04",
+      "close": "0.5",
+      "volume": 900,
+      "previous_date": "2026-12-03",
+      "previous_close": "0.55"
+    },
+    {
+      "asset_id": "s-3",
+      "symbol": "NEW",
+      "date": "2026-12-11",
+      "close": "12",
+      "volume": 0
+    },
+    {
+      "asset_id": "s-4",
+      "symbol": "FLAT",
+      "date": "2026-12-11",
+      "close": "12.345",
+      "volume": 2500,
+      "previous_date": "2026-12-10",
+      "previous_close": "12.345"
+    },
+    {
+      "asset_id": "s-5",
+      "symbol": "BIG",
+      "date": "2026-12-11",
+      "close": "1234567.891",
+      "volume": 7654321000,
+      "previous_date": "2026-12-10",
+      "previous_close": "1234567.891"
+    },
+    {
+      "asset_id": "s-6",
+      "symbol": "BAD",
+      "date": "2026-12-11",
+      "close": "n/a",
+      "volume": 10,
+      "previous_close": "3"
+    }
+  ]
+}
