@@ -72,12 +72,14 @@ export interface ReadOptions<T> {
 
 /** useServiceRead reads path now and again every everySeconds while the page
  * is visible. A failed read keeps the last answer. */
-export function useServiceRead<T>(path: string, everySeconds: number, { read = readService<T>, recover }: ReadOptions<T> = {}) {
+export function useServiceRead<T>(path: string, everySeconds: number, { read, recover }: ReadOptions<T> = {}) {
   return useQuery({
-    queryKey: recover ? [path, "recovered"] : [path],
+    // A section with its own read, or one that recovers, must not share its
+    // answer with a plain read of the same path.
+    queryKey: [path, ...(read ? ["joined"] : []), ...(recover ? ["recovered"] : [])],
     queryFn: async ({ signal }) => {
       try {
-        return await read(path, signal);
+        return await (read ?? readService<T>)(path, signal);
       } catch (err) {
         const answer = err instanceof ServiceError ? recover?.(err) : undefined;
         if (answer === undefined) throw err;
