@@ -675,6 +675,54 @@ the browser differs from Go:
 - An object with keys that look like whole numbers (`"1"`, `"2"`) lists them
   first, in numeric order.
 
+## Browser checks
+
+`make web-e2e` runs the Playwright checks in `web/e2e` against a real
+`mantik web` in a real Chromium. It is not part of `make verify`, because it needs a
+browser. CI runs it in its own job, `web-e2e` in `.github/workflows/mirror-ci.yml`
+(part of the Mirror CI gate), and `make web-e2e WEB_E2E_INSTALL=--with-deps`
+there also installs Chromium's system libraries.
+
+```bash
+make web-e2e                       # build the app and mantik, install Chromium, run the checks
+cd web && MANTIK_BIN=../bin/mantik pnpm e2e   # run them again without rebuilding
+```
+
+What the target does: `pnpm build` and `go build` (so the binary embeds the
+current app), `playwright install chromium` (only Chromium; the browser build
+follows the exact `@playwright/test` version in `web/package.json`, which
+`scripts/test_web_build.py` requires to stay pinned, and lands in
+`~/.cache/ms-playwright`, about 720 MB for Chromium and its headless shell),
+then `pnpm e2e`. Reports and traces go to `web/test-results` and
+`web/playwright-report`, which Git ignores; a failed test keeps a trace
+(`pnpm exec playwright show-trace <trace.zip>`).
+
+The harness, `web/e2e/harness.ts`, is what later flows reuse:
+
+- Each Playwright worker starts a fake service and a `mantik web` in front of
+  it, on free ports (`mantik web --addr 127.0.0.1:0` reports the port it got),
+  and stops both when it ends. The `harness` fixture holds them, and `baseURL`
+  points at `mantik web`.
+- `mantik web` runs with a bare environment: `HOME` is a temporary directory,
+  so its sign-in key is created there and never under `~/.local`, and the
+  service token is random for each run. It never uses the running service, the
+  running `mantik-web` unit or their ports.
+- `FakeService` answers `GET` routes from JSON fixtures
+  (`harness.service.route("/v1/operations", fixture("sections/testdata/operations.json"))`),
+  answers 401 to any request without its bearer token, and records every
+  request it gets. A flow adds the routes its section reads.
+- `signIn(page, harness)` signs in the way a person does: the one-time link
+  from `mantik web link`, then the **Sign in** button.
+- `watchResponses(page)` and `expectNoToken(harness, responses, page)` record
+  every response (URL, headers, body) and fail if the service token appears in
+  one, in the page, in the browser's cookies or in `mantik web`'s log.
+
+`web/e2e/signin-health.spec.ts` is the first flow. A page request, a forged
+cookie and a `/v1` read without a session get the sign-in page or 401 and never
+reach the service; a signed-in browser opens System › Health and shows rows from
+the fake service, the service saw the token and no cookie, and the token is in no
+response; a sign-in link works once.
+
 ## Sections and parity
 
 Three files keep the web app in step with the terminal app:

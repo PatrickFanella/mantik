@@ -49,6 +49,9 @@ vite.config.*.mjs
 # only the .gitkeep that keeps the directory is tracked.
 /web/dist/
 /web/node_modules/
+# Playwright output (make web-e2e).
+/web/test-results/
+/web/playwright-report/
 !/internal/web/dist/
 /internal/web/dist/*
 !/internal/web/dist/.gitkeep
