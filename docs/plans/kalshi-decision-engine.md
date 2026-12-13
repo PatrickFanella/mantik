@@ -50,6 +50,7 @@ credentials.
 | Weather forecasts (`kalshi-weather-predict`, `-settle`, `-calibration`) | `daily-high-normal-v1` for Chicago and New York next-day highs; official settlement; Brier score and buckets ([reference](../reference/kalshi-weather.md)) | No schedule, so calibration has one settled market. |
 | Paper book (`internal/kalshi.NotionalBook`) | Taker fills from recorded depth with Kalshi's quadratic fee; official settlement ([reference](../reference/kalshi-simulation.md)) | In memory only. Settles weather markets only. |
 | Maker policy (`PlaceWeatherMaker`) | Fee-aware, quarter-Kelly, post-only intents once a calibration bucket has 20 settled markets ([reference](../reference/kalshi-maker.md)) | Maker intents never fill: nothing models a resting order being hit. |
+| Recipes (`kalshi-weather-maker-v1`) | Versioned strategies with scope, safety conditions and evaluation, identified by hash; the maker policy is the first ([reference](../reference/kalshi-recipes.md)) | Nothing runs them yet, and nothing enforces their safety conditions until the cycle (#406). |
 | Paper check (`scripts/kalshicheck`) | The one diagnostic trade that closed #56 ([reference](../reference/kalshi-paper-check.md)) | Not a strategy and earns no credit. |
 
 The [decision engine evaluation](decision-engine-evaluation.md) found that this

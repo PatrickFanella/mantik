@@ -107,10 +107,57 @@ func (b *NotionalBook) PlaceWeatherMaker(ctx context.Context, store WeatherTradi
 	if _, done := b.settlements[ticker]; done {
 		return abstain("market_settled")
 	}
-	predictions, e := store.KalshiWeatherPredictions(ctx, at)
-	if e != nil {
+	in := makerInputs{event: event, cash: b.cash, pending: b.pendingMakerMicros(), inventory: b.inventoryMicros()}
+	var e error
+	if in.predictions, e = store.KalshiWeatherPredictions(ctx, at); e != nil {
 		return MakerDecision{}, e
 	}
+	if in.settlements, e = store.KalshiWeatherSettlements(ctx, at); e != nil {
+		return MakerDecision{}, e
+	}
+	if in.markets, e = store.KalshiMarketsAsOf(ctx, at); e != nil {
+		return MakerDecision{}, e
+	}
+	if in.books, e = store.KalshiBooksAsOf(ctx, ticker, at); e != nil {
+		return MakerDecision{}, e
+	}
+	d, e := decideWeatherMaker(in, id, ticker, predictionID, at, policy)
+	if e != nil || d.Intent == nil {
+		return d, e
+	}
+	if b.makers == nil {
+		b.makers = map[string]MakerIntent{}
+	}
+	b.makers[id] = *d.Intent
+	b.last = at
+	return d, nil
+}
+
+func (b *NotionalBook) inventoryMicros() int64 {
+	inventory := int64(0)
+	for _, q := range b.positions {
+		inventory += q * dollarMicros
+	}
+	return inventory
+}
+
+// makerInputs is everything one maker decision reads: retained rows known at
+// the decision clock and the paper book's cash, pending reserves and inventory.
+type makerInputs struct {
+	predictions              []storage.KalshiWeatherPrediction
+	settlements              []storage.KalshiWeatherSettlement
+	markets                  []storage.KalshiMarket
+	books                    []storage.KalshiOrderBook
+	event                    EventObservation
+	cash, pending, inventory int64
+}
+
+// decideWeatherMaker is the maker policy as a pure function of its inputs. It
+// books nothing; PlaceWeatherMaker and kalshi-weather-maker-v1 both call it.
+func decideWeatherMaker(in makerInputs, id, ticker, predictionID string, at time.Time, policy MakerPolicy) (MakerDecision, error) {
+	abstain := func(reason string) (MakerDecision, error) { return MakerDecision{Reason: reason}, nil }
+	event := in.event
+	predictions := in.predictions
 	var prediction *storage.KalshiWeatherPrediction
 	for i := range predictions {
 		p := &predictions[i]
@@ -136,10 +183,7 @@ func (b *NotionalBook) PlaceWeatherMaker(ctx context.Context, store WeatherTradi
 			return MakerDecision{}, errors.New("prediction evidence invalid")
 		}
 	}
-	settlements, e := store.KalshiWeatherSettlements(ctx, at)
-	if e != nil {
-		return MakerDecision{}, e
-	}
+	settlements := in.settlements
 	if len(predictions) > 20000 || len(settlements) > 20000 {
 		return MakerDecision{}, errors.New("calibration history exceeds bound")
 	}
@@ -175,7 +219,7 @@ func (b *NotionalBook) PlaceWeatherMaker(ctx context.Context, store WeatherTradi
 	if e != nil {
 		return MakerDecision{}, e
 	}
-	calibration, e := CalibrateWeather(ctx, history, prediction.ModelVersion, at)
+	calibration, e := CalibrateWeather(context.Background(), history, prediction.ModelVersion, at)
 	if e != nil {
 		return MakerDecision{}, e
 	}
@@ -184,10 +228,7 @@ func (b *NotionalBook) PlaceWeatherMaker(ctx context.Context, store WeatherTradi
 		return abstain("calibration_unavailable")
 	}
 	probability := (*bucket.ObservedFrequency*float64(bucket.Count) + 1) / float64(bucket.Count+2)
-	markets, e := store.KalshiMarketsAsOf(ctx, at)
-	if e != nil {
-		return MakerDecision{}, e
-	}
+	markets := in.markets
 	var market *storage.KalshiMarket
 	for i := range markets {
 		m := &markets[i]
@@ -226,10 +267,7 @@ func (b *NotionalBook) PlaceWeatherMaker(ctx context.Context, store WeatherTradi
 	if e != nil {
 		return MakerDecision{}, e
 	}
-	books, e := store.KalshiBooksAsOf(ctx, ticker, at)
-	if e != nil {
-		return MakerDecision{}, e
-	}
+	books := in.books
 	var book *storage.KalshiOrderBook
 	for i := range books {
 		v := &books[i]
@@ -335,13 +373,8 @@ func (b *NotionalBook) PlaceWeatherMaker(ctx context.Context, store WeatherTradi
 			continue
 		}
 		kelly := (p - float64(cost)/float64(dollarMicros)) / (1 - float64(cost)/float64(dollarMicros)) / 4
-		pending := b.pendingMakerMicros()
-		inventory := int64(0)
-		for _, q := range b.positions {
-			inventory += q * dollarMicros
-		}
-		budget := int64(math.Floor(float64(b.cash)*min(kelly, policy.MaximumBookFraction))) - pending - inventory
-		budget = min(budget, b.cash-pending)
+		budget := int64(math.Floor(float64(in.cash)*min(kelly, policy.MaximumBookFraction))) - in.pending - in.inventory
+		budget = min(budget, in.cash-in.pending)
 		contracts := min(int64(1000000), budget/cost)
 		if contracts < 1 {
 			continue
@@ -356,13 +389,7 @@ func (b *NotionalBook) PlaceWeatherMaker(ctx context.Context, store WeatherTradi
 	if chosen == nil {
 		return abstain("insufficient_net_edge_or_capacity")
 	}
-	if b.makers == nil {
-		b.makers = map[string]MakerIntent{}
-	}
-	b.makers[id] = *chosen
-	b.last = at
-	copy := *chosen
-	return MakerDecision{Intent: &copy}, nil
+	return MakerDecision{Intent: chosen}, nil
 }
 
 type weatherSnapshot struct {
