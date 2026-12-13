@@ -6,8 +6,9 @@ browser signs in to `mantik web`, and `mantik web` adds the token when it
 forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
-sections; so far only System › Health shows data, and the other sections say
-they are not in the web app yet.
+sections; so far the Portfolio and Social tabs, Trading › Windows, Tests, Ideas
+and Decisions, and System › Health, Problems, Data and Activity show data, and
+each stock has a page. The other sections say they are not in the web app yet.
 
 ## Running it
 
@@ -105,7 +106,7 @@ The URL holds what a section shows, so a reload or a link opened on another
 device shows the same view:
 
 ```text
-/<tab>/<section>?q=<filter>&sort=<column>&desc=1&row=<row key>
+/<tab>/<section>?q=<filter>&sort=<column>&desc=1&row=<row key>&book=<book id>
 /system/health?q=bluesky&sort=last&desc=1&row=social_bluesky_intake
 ```
 
@@ -115,6 +116,7 @@ device shows the same view:
 | `q` | The filter. As with `/` in the terminal app, every word must appear somewhere in the row (its key or any cell), ignoring case. |
 | `sort`, `desc` | The column id the rows are sorted by, and `desc=1` for largest first. Without `sort` the rows keep the order the section gives them, as the terminal app does before `s`. |
 | `row` | The opened row's key. |
+| `book` | The paper book that Portfolio's Paper book, Fills and Deposits show (see Portfolio). Without it they show the first book the service lists. |
 
 Values are plain text, not JSON. Typing a filter or sorting replaces the
 browser's history entry; opening a row adds one, so Back closes it.
@@ -134,6 +136,18 @@ Tables:
   field by field, nested records indented under their name and list items as
   "1 of 3", as the terminal app draws them. On a wide screen the details sit
   beside the table; on a narrow one they replace it until Close or Back.
+- A table can show labelled facts above it (`head` in the pane), as Holdings
+  does with the account's figures, or lines of toned text (`headLines`):
+  Problems says when its list is cut, and Data lists the cash rates.
+- A cell can name stocks (`stocks` on a cell, `stocks` on a detail): each is a
+  link to the stock's page, and pressing the link does not open the row. Social
+  uses it for the stocks a post names.
+- A row can be a link (`link` in the pane, from `stockLink` in
+  `web/src/lib/stock.ts`): its first cell is an anchor and pressing the row
+  follows it instead of opening details.
+- When a read brings rows above the ones the reader is looking at, the table
+  scrolls by their height so the rows in view stay put (`web/src/table/keepPlace.ts`;
+  the browser's own scroll anchoring is off on the table).
 - The table draws every row. All stocks (about 13,200 rows) will need TanStack
   Virtual when it is added.
 
@@ -156,6 +170,174 @@ session ended) sends the browser to `/sign-in` with a full page load.
 The theme follows the system's light or dark setting. The button beside
 **Sign out** switches to light, then dark, then back to the system setting;
 the choice is kept in that browser's local storage.
+
+### A stock's page
+
+`/stocks/<SYMBOL>` shows one stock as the terminal app's stock page does, from
+`GET /v1/market/stocks/{symbol}`. It is not a section. The ids `stocks`, `scan`
+and `all` stay the Stocks tab's sections, and any other id in that tab is a
+symbol, so section ids are lower case and symbols upper case. `/stocks/nvda`
+goes to `/stocks/NVDA`. Other pages link to it with `stockLink("SPY")` from
+`web/src/lib/stock.ts`.
+
+The page shows:
+
+- the symbol and name, the price, today's move since the previous close (green,
+  red or grey) and the exchange with whether the stock is tradable;
+- a year of daily closes, drawn with [Lightweight Charts](https://github.com/tradingview/lightweight-charts)
+  in the theme's colours and redrawn when the theme changes. SPY, started from
+  the stock's first price, is the grey line; it is left out for SPY itself. With
+  fewer than 10 days there is no chart;
+- Numbers: the terminal app's lines (52-week range, moves over 1 week to 1
+  year against SPY, 50- and 200-day averages, RSI, daily range, volatility,
+  beta, worst fall and money traded a day);
+- News, the 12 newest headlines, and Splits, dividends and other changes, the
+  10 newest.
+
+Outside regular hours the price is the last price of all exchanges, 15 minutes
+late. The page says so under the price, and the Numbers have a "Price from"
+line. The page reads the stock again every minute, as the terminal app does for
+an open stock, and shows when it was read as the sections do.
+
+A part the service names in `unavailable` is reported in amber, such as "The
+news could not be read: ...", and the rest of the page is shown. Three failures
+get their own message: an unknown symbol ("No stock has the symbol ZZZZ."), a
+symbol that cannot be one (it must start with a capital letter and have up to 20
+capital letters, digits, dots or hyphens; the service is not asked) and a
+service with no market view (it says to start the service with
+`paper-account-credentials-file` and `paper-account-id`).
+
+Not on the page yet: what you hold, investigations and posts by followed
+accounts, which come from other routes, and the investigate, watch and
+theories-tried actions.
+
+`web/src/stock/measures.ts` copies `measureStock` and `stockFacts`, with
+TA-Lib's RSI and ATR. `TestWebStockFixture` writes service answers and Go's
+numbers for them to `web/src/stock/testdata/`, and the web tests expect the
+same. Rewrite them with
+`UPDATE_WEB_FIXTURES=1 go test -run TestWebStockFixture ./internal/cli`.
+
+### Portfolio
+
+Five sections, as in the terminal app's Portfolio tab. Holdings and Orders read
+the Alpaca paper account (`GET /v1/broker-account`, every 15 seconds). Paper
+book, Fills and Deposits read one of Mantik's own paper books (`GET
+/v1/capped-books/{id}/owner-view`; Paper book every 15 seconds, Fills and
+Deposits every 60). All five are read-only: pausing or retiring a strategy,
+clearing a halt and recording a deposit are not in the web app yet.
+
+**Which book.** The terminal app takes the first book in `GET
+/v1/trading-records` and `n` moves to the next. The web app shows the first
+book too and keeps the choice in the URL as `?book=<id>`. Paper book lists the
+service's books as buttons above the page when there are two or more; pressing
+one changes `book` and adds a history entry, so Back returns to the earlier
+book. The Portfolio section links carry `book`, so Paper book, Fills and
+Deposits agree, as they do in the terminal app. A `book` the service does not
+list is said so, with the books it has, and a service with no book says "there
+is no paper book yet", as the terminal app does. The list is read every 60
+seconds. A book in the URL is read at once, without waiting for the list.
+
+**Stock pages.** A Holdings or Orders row opens to its record. When the symbol
+is a stock (`A` to `Z` first, then up to 15 capitals, digits or dots, as
+`hostinfo.StockSymbol`), the details start with an **Open SPY** link to
+`/stocks/SPY`, the stock's page. An order that spans several stocks, and a
+holding such as `BTC/USD`, have no link.
+
+### Portfolio › Holdings
+
+The account's facts (equity, last move in green or red, cash, buying power,
+holdings, the market's state, status) above a table of its positions: Stock,
+Shares, Price, Worth, Gain or loss and Share (of the equity; hidden below 768
+px). Rows keep the order the service sends. The market's state is worked out
+when the account was read, in the browser's zone. Without a paper account the
+section says "The service was started without an Alpaca paper account." If
+Alpaca refuses the read, the section says "Mantik HTTP 502: ..." with Alpaca's
+reason and offers **Try again**.
+
+### Portfolio › Orders
+
+The account's recent orders, newest first: Sent, Order, Stock, Shares, Filled,
+At and Status. A status is green when filled, red when rejected and uncoloured
+for the rest (for example `canceled`). An order with no single stock reads
+"several". Without a paper account it says so, as Holdings does.
+
+### Portfolio › Paper book
+
+The book as one page, in the terminal app's order: its state (green when ready,
+amber when paused or only allowed to reduce its holdings, red when halted or
+stopped by its kill switch), then equity, cash, settled cash, what it opened
+with, its deposits, account type, **Changes recorded** (the book's version) and
+**As of**, the time of its figures; **Trading so far** (bought, sold, fees, fills), **Holdings**,
+**Strategies** and **Safety brakes**. Each strategy shows its strategy, stage,
+status (active, paused or retired), gate, last budget and last review.
+
+### Portfolio › Fills
+
+The book's fills, newest first: When, Order, Stock, Shares, Price, Total, Fee
+and Strategy (the last two hidden below 768 px). A row opens to the fill and
+the allocation it belongs to.
+
+### Portfolio › Deposits
+
+The book's deposits, newest first: Received, Amount, Deposit and Where it came
+from ("the book's own schedule", or the source the owner recorded). A row opens
+to the deposit's record.
+
+### Social › Accounts
+
+The same table as the terminal app's Social › Accounts, from `GET
+/v1/social-history`, read every 15 seconds: Account, Stocks, Posts, State and
+Last read (hidden below 768 px). Stocks says what the watch looks for, either
+its stocks or "any stock". State is green for reading, amber for waiting (never
+read), red for failing (the connector reported an error), grey for paused, and
+the provider's name for one that is not Bluesky. A row opens to the watch's
+facts, the connector's problem when it has one, and its newest 60 posts.
+Following, editing, pausing and adding accounts (`b`, `e`, `a`, `p`) are not in
+the web app yet, so an empty list says only "You follow no accounts."
+
+### Social › Posts
+
+The same table as the terminal app's Social › Posts, newest first: Posted,
+Account (hidden below 768 px), Stocks and Post. It reads `GET /v1/social-history`
+every 15 seconds and, when the journal has archived entries, the newest page of
+`GET /v1/social-archive?kind=entry`, which it merges by sequence number. A
+failed read of the archive leaves it out. Each stock a post names is a link to
+the stock's page, in the Stocks column and above the details. A row opens to
+the post's text, when it was posted and read, its kind, whether it started
+research, its status and where to read it. Investigate and Open (`i`, `o`) are
+not in the web app yet.
+
+### Social › Research started
+
+The same table as the terminal app's Social › Research started, from `GET
+/v1/social-research-dispatches`, read every minute, newest first: Stock, When
+and Case (hidden below 768 px). The stock is a link to its page. A stock that
+started research more than once is numbered in the row's key (`AAPL`, `AAPL
+#2`). A row opens to the whole record.
+
+### Social › Insider filings
+
+The same table as the terminal app's Social › Insider filings, read every
+minute: Filed, Stock, Bought, What happened and Who (hidden below 768 px). It
+reads `GET /v1/sec-market-filings` and, when the intake is on, `GET
+/v1/sec-market-research`; when cases are archived it also reads the newest page
+of `GET /v1/sec-market-research/archive` and adds the finished cases that the
+recent filings no longer list ("research finished"). A grey line above the table
+says the rule (the size of buy, at most so many cases a day) and how many cases
+are used. When the intake is off, the table says how to turn it on. A row opens
+to the filing's facts, with a link to its page on EDGAR.
+
+### Social › Limits
+
+The terminal app's Social › Limits page, read every minute, not a table: a bar
+for the posts and account changes the journal keeps (of 512) and one for the
+posts that started research (of 256), green below 70%, amber from 70% and red
+from 90%. Under them are the archive's counts, a note on retention and, for
+each provider, how soon after posting Mantik reads a post (usually, fastest,
+slowest). It reads `GET /v1/social-history`, `GET
+/v1/social-research-dispatches` and `GET /v1/social-delay-profile`. If the last
+two fail the page shows what it can, as the terminal app does. The two limits
+are copied from Go constants, and `TestWebSocialFixture` keeps them the same.
 
 ### Trading › Windows
 
@@ -212,6 +394,43 @@ is taken when the snapshot was read, by a copy of the exchange calendar's
 `PhaseAt` in `web/src/lib/market.ts`. A row opens to its readiness record and,
 when it has one, its worker record.
 
+### System › Problems
+
+The same table as the terminal app's System › Problems, from `GET
+/v1/exceptions?limit=100`, read every 15 seconds: Seen, State, Problem and
+Part. Open problems come first, then the rest, each group newest first. State
+is amber for open, green for resolved and red for failed. When the service has
+more than 100 problems, a grey line above the table says the rest are in
+Records. A row opens to the whole record. Recheck (`x`) is not in the web app
+yet.
+
+### System › Data
+
+The same table as the terminal app's System › Data, from `GET
+/v1/trading-records`, read every minute. Above the table is one line for each
+interest-rate series (`Cash rate DTB3: 3.6% on 2026-12-10 (1.3K days)`). The
+table lists each stock with retained daily prices: Stock, Days, From and To.
+The stock is a link to its page, `/stocks/<SYMBOL>`, and pressing anywhere on
+the row follows it. Rows do not open details. Add to watchlist, Investigate and
+Test (`i`, `w`, `t`) are not in the web app yet.
+
+### System › Activity
+
+The same table as the terminal app's System › Activity, newest event first:
+When, Number, What happened and About. About is the first of the event's
+exception code, case, observation and exception ID that it has. It reads the
+service twice, as the terminal app does: `GET /v1/activity?limit=1` for the
+newest sequence number, then `GET /v1/activity?limit=100&after=<newest -
+100>&through=<newest>` for the last 100 events. It reads again every 5
+seconds. A row opens to the event.
+
+New events arrive above the rows the reader is looking at, so the section
+keeps their place. The filter and the opened row are in the URL and stay. The
+table is not redrawn from scratch, and when the reader has scrolled down it
+scrolls by the height of the new rows, so the rows in view do not move. A
+reader at the top sees the new rows arrive. An opened event that falls out of
+the 100 shown says so.
+
 ## Sections and parity
 
 Three files keep the web app in step with the terminal app:
@@ -234,9 +453,19 @@ Three files keep the web app in step with the terminal app:
   `web/src/sections/testdata/`; `TestWebPhaseFixture` in
   `internal/exchangecalendar` writes `PhaseAt` for 276 instants around
   holidays, closures, weekends and clock changes to
-  `web/src/lib/testdata/market-phases.json`. `TestWebTradingFixture` does the same for
-  Trading's Windows, Tests, Ideas and Decisions (`trading-input.json` and
-  `trading.json`). Rewrite them with
+  `web/src/lib/testdata/market-phases.json`; `TestWebPortfolioFixture` writes a
+  paper account, four paper-book views and the Portfolio panes and page Go makes
+  of them, with Go's text for dollars, shares and percentages
+  (`portfolio-input.json`, `portfolio.json`).
+  `TestWebProblemsFixture`, `TestWebDataFixture` and `TestWebActivityFixture`
+  do the same for `problemsPane`, `dataPane` and `activityPane`: Go writes the
+  service answer and the rows (and head lines) it makes, and each section's
+  test expects the same from the TypeScript pane. Times are left out of the rows,
+  because each side writes them in its own zone. `TestWebSocialFixture` does the
+  same for Social's `watchesPane`, `postsPane`, `insiderPane` and Research
+  started (`researchStartedColumns`), and writes the two limits for Limits.
+  `TestWebTradingFixture` does the same for Trading's Windows, Tests, Ideas and
+  Decisions (`trading-input.json` and `trading.json`). Rewrite them all with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
 
 A table section is a `TableSection` (`web/src/sections/TableSection.tsx`) with
@@ -415,6 +644,8 @@ before the host firewall sees it, so the sign-in is what limits access.
 
 ## Not yet
 
-- Every section but System › Health, and every action.
+- Every section but the Portfolio and Social tabs, Trading › Windows, Tests,
+  Ideas and Decisions, and System › Health, Problems, Data and Activity, and
+  every action.
 - The command palette and the terminal app's key bindings.
 - Local routes for logs, private files and jobs.

@@ -2,14 +2,33 @@
 // list exactly these (registry.test.ts), and the Go parity test compares
 // sections.json with the terminal app.
 import type { ComponentType } from "react";
+import { ActivitySection } from "./Activity";
+import { DataSection } from "./Data";
 import { HealthSection } from "./Health";
+import { LimitsSection } from "./Limits";
+import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSection } from "./Portfolio";
+import { ProblemsSection } from "./Problems";
+import { AccountsSection, InsiderSection, PostsSection, ResearchStartedSection } from "./Social";
 import { DecisionsSection, GatesSection, IdeasSection, WindowsSection } from "./Trading";
 import type { SectionProps } from "./types";
 
 export const sectionViews: Record<string, ComponentType<SectionProps>> = {
-  "system/health": HealthSection,
+  "portfolio/account": HoldingsSection,
+  "portfolio/orders": OrdersSection,
+  "portfolio/book": BookSection,
+  "portfolio/fills": FillsSection,
+  "portfolio/deposits": DepositsSection,
+  "social/accounts": AccountsSection,
+  "social/posts": PostsSection,
+  "social/research": ResearchStartedSection,
+  "social/insider": InsiderSection,
+  "social/limits": LimitsSection,
   "trading/windows": WindowsSection,
   "trading/strategies": GatesSection,
   "trading/ideas": IdeasSection,
   "trading/decisions": DecisionsSection,
+  "system/health": HealthSection,
+  "system/problems": ProblemsSection,
+  "system/data": DataSection,
+  "system/activity": ActivitySection,
 };

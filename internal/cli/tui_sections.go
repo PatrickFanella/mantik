@@ -43,8 +43,7 @@ func tuiTabs() []tuiTab {
 		{"social", "Social", []*tuiSection{
 			{id: "accounts", title: "Accounts", every: quick, load: loadWatches, actions: watchActions()},
 			{id: "posts", title: "Posts", every: quick, load: loadPosts, actions: postActions()},
-			{id: "research", title: "Research started", every: slow, load: recordsOf("/v1/social-research-dispatches", "records", true, "No post has started research yet.", []recordColumn{
-				{tuiColumn{title: "Stock", width: 8}, "links.0.symbol"}, {tuiColumn{title: "When", width: 13}, "at"}, {tuiColumn{title: "Case", optional: true}, "links.0.case_id"}})},
+			{id: "research", title: "Research started", every: slow, load: recordsOf("/v1/social-research-dispatches", "records", true, researchStartedEmpty, researchStartedColumns)},
 			{id: "insider", title: "Insider filings", every: slow, load: loadInsiderFilings},
 			{id: "limits", title: "Limits", every: slow, load: loadSocialLimits},
 		}},
@@ -150,6 +149,27 @@ func loadHoldings(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	pane, err := holdingsPane(a)
+	if err != nil {
+		return pane, err
+	}
+	for i := range pane.rows {
+		p := a.Status.Positions[i]
+		if stockSymbol.MatchString(p.Symbol) {
+			pane.rows[i].load = func() (func(int) []string, error) { return loadStock(e, p.Symbol, &p) }
+		}
+	}
+	return pane, nil
+}
+
+// shareText writes a share of the account's equity as a percentage.
+func shareText(ratio float64) string { return fmt.Sprintf("%.1f%%", ratio*100) }
+
+// holdingsPane lays out the account's positions, one row each in order. A row
+// for a stock symbol has no detail: loadHoldings gives it the stock's page.
+// The web app's Portfolio › Holdings (web/src/sections/portfolio.ts) copies it;
+// TestWebPortfolioFixture keeps the two the same.
+func holdingsPane(a brokerAccount) (tuiPane, error) {
 	pane := tuiPane{columns: []tuiColumn{{title: "Stock", width: 8}, {title: "Shares", width: 12, right: true}, {title: "Price", width: 11, right: true}, {title: "Worth", width: 13, right: true}, {title: "Gain or loss", width: 13, right: true}, {title: "Share", width: 7, right: true, optional: true}}}
 	switch {
 	case !a.Configured:
@@ -166,11 +186,9 @@ func loadHoldings(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		gainCell := numCell(signedDollars(gain), gain)
 		gainCell.tone = moveTone(gain)
 		row := tuiRow{key: p.Symbol, value: p.Symbol, cells: []tuiCell{
-			textCell(p.Symbol), numCell(trimDecimal(p.Qty), decimal(p.Qty)), numCell(usd(p.CurrentPrice), decimal(p.CurrentPrice)), numCell(usd(p.MarketValue), worth), gainCell, numCell(fmt.Sprintf("%.1f%%", worth/equity*100), worth/equity),
+			textCell(p.Symbol), numCell(trimDecimal(p.Qty), decimal(p.Qty)), numCell(usd(p.CurrentPrice), decimal(p.CurrentPrice)), numCell(usd(p.MarketValue), worth), gainCell, numCell(shareText(worth/equity), worth/equity),
 		}}
-		if stockSymbol.MatchString(p.Symbol) {
-			row.load = func() (func(int) []string, error) { return loadStock(e, p.Symbol, &p) }
-		} else {
+		if !stockSymbol.MatchString(p.Symbol) {
 			row.detail = func(width int) []string { return structLines(p, width) }
 		}
 		pane.rows = append(pane.rows, row)
@@ -183,10 +201,19 @@ func loadOrders(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return ordersPane(a)
+}
+
+// ordersPane lists the account's recent orders, newest first as the service
+// sends them. The web app's Portfolio › Orders copies it.
+func ordersPane(a brokerAccount) (tuiPane, error) {
 	if a.Failure != "" {
 		return tuiPane{}, errors.New(a.Failure)
 	}
 	pane := tuiPane{columns: []tuiColumn{{title: "Sent", width: 13}, {title: "Order", width: 6}, {title: "Stock", width: 8}, {title: "Shares", width: 11, right: true}, {title: "Filled", width: 11, right: true}, {title: "At", width: 11, right: true}, {title: "Status"}}, empty: "The account has no recent orders."}
+	if !a.Configured {
+		pane.empty = "The service was started without an Alpaca paper account."
+	}
 	for i, o := range a.Status.Orders {
 		symbol := o.Symbol
 		if symbol == "" {
@@ -220,21 +247,42 @@ func loadBook(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	return tuiPane{page: func(width int) []string { return bookLines(v, width) }}, nil
 }
 
-func bookLines(v account.OwnerBookView, width int) []string {
+// bookPageData is the Paper book page as data: the book's state, its facts
+// and the blocks under headings. The web app's Portfolio › Paper book
+// (web/src/sections/portfolio.ts) copies bookPage; TestWebPortfolioFixture
+// keeps the two the same.
+type bookPageData struct {
+	ID        string            `json:"id"`
+	State     string            `json:"state"`
+	StateTone tone              `json:"-"`
+	Facts     [][2]string       `json:"facts"`
+	Sections  []bookSectionData `json:"sections"`
+}
+
+type bookSectionData struct {
+	Heading string `json:"heading"`
+	// Groups are aligned facts, one block each.
+	Groups [][][2]string `json:"groups,omitempty"`
+	// Note stands in for the groups when there is nothing to list.
+	Note string `json:"note,omitempty"`
+	// Spaced puts a blank line after each group.
+	Spaced bool `json:"spaced,omitempty"`
+}
+
+func bookPage(v account.OwnerBookView) bookPageData {
 	state, t := bookState(v)
 	equity := usd(v.Equity)
 	if v.EquityUnavailable != "" {
 		equity = "unknown (" + strings.ReplaceAll(plainText(v.EquityUnavailable), "_", " ") + ")"
 	}
-	out := []string{"", titleLine("Paper book " + v.Config.ID), paint(toneDim, "State") + "  " + paint(t, state)}
-	out = append(out, factLines([][2]string{
+	page := bookPageData{ID: v.Config.ID, State: state, StateTone: t, Facts: [][2]string{
 		{"Equity", equity + " (from Mantik's own records)"}, {"Cash", usd(v.Cash)}, {"Settled cash", usd(v.SettledCash)},
 		{"Opened with", usd(v.Config.OpeningCash) + " on " + v.Config.OpenedAt.Local().Format("2 Jan 2006")},
 		{"Deposits", usd(v.Config.DepositAmount) + " every " + plural(v.Config.EveryWeeks, "week")}, {"Account type", string(v.Config.Type)},
 		{"Changes recorded", compact(float64(v.Version))}, {"As of", v.AsOf.Local().Format("2 Jan 2006 15:04:05")},
-	}, width)...)
+	}}
 	if x := v.Execution; x != nil {
-		out = append(out, headed("Trading so far", factLines([][2]string{{"Bought", usd(x.GrossBuys)}, {"Sold", usd(x.GrossSells)}, {"Fees", usd(x.Fees)}, {"Fills", compact(float64(len(x.Fills)))}}, width))...)
+		page.Sections = append(page.Sections, bookSectionData{Heading: "Trading so far", Groups: [][][2]string{{{"Bought", usd(x.GrossBuys)}, {"Sold", usd(x.GrossSells)}, {"Fees", usd(x.Fees)}, {"Fills", compact(float64(len(x.Fills)))}}}})
 	}
 	var holdings [][2]string
 	for _, s := range sortedKeys(v.Positions) {
@@ -243,10 +291,10 @@ func bookLines(v account.OwnerBookView, width int) []string {
 	if len(holdings) == 0 {
 		holdings = [][2]string{{"Nothing", ""}}
 	}
-	out = append(out, headed("Holdings", factLines(holdings, width))...)
-	out = append(out, headed("Strategies", nil)...)
+	page.Sections = append(page.Sections, bookSectionData{Heading: "Holdings", Groups: [][][2]string{holdings}})
+	strategies := bookSectionData{Heading: "Strategies", Spaced: true}
 	if len(v.Sleeves) == 0 {
-		out = append(out, paint(toneDim, "No strategy runs in this book yet. The first collector run adds it."))
+		strategies.Note = "No strategy runs in this book yet. The first collector run adds it."
 	}
 	for _, s := range v.Sleeves {
 		status := "active"
@@ -263,10 +311,28 @@ func bookLines(v account.OwnerBookView, width int) []string {
 		if r := s.LastReview; r != nil {
 			facts = append(facts, [2]string{"Last review", plainText(r.Action) + " on " + shortTime(r.Input.At)})
 		}
-		out = append(out, factLines(facts, width)...)
-		out = append(out, "")
+		strategies.Groups = append(strategies.Groups, facts)
 	}
-	out = append(out, headed("Safety brakes", factLines([][2]string{{"Halted", yesNo(v.Halted)}, {"Paused", yesNo(v.Risk.Paused)}, {"Kill switch", yesNo(v.Risk.Kill)}, {"Reduce only", yesNo(v.Risk.ReduceOnly)}, {"Highest value", usd(v.Risk.HighNAV)}}, width))...)
+	page.Sections = append(page.Sections, strategies, bookSectionData{Heading: "Safety brakes", Groups: [][][2]string{{{"Halted", yesNo(v.Halted)}, {"Paused", yesNo(v.Risk.Paused)}, {"Kill switch", yesNo(v.Risk.Kill)}, {"Reduce only", yesNo(v.Risk.ReduceOnly)}, {"Highest value", usd(v.Risk.HighNAV)}}}})
+	return page
+}
+
+func bookLines(v account.OwnerBookView, width int) []string {
+	page := bookPage(v)
+	out := []string{"", titleLine("Paper book " + page.ID), paint(toneDim, "State") + "  " + paint(page.StateTone, page.State)}
+	out = append(out, factLines(page.Facts, width)...)
+	for _, s := range page.Sections {
+		out = append(out, "", titleLine(s.Heading))
+		if s.Note != "" {
+			out = append(out, paint(toneDim, s.Note))
+		}
+		for _, g := range s.Groups {
+			out = append(out, factLines(g, width)...)
+			if s.Spaced {
+				out = append(out, "")
+			}
+		}
+	}
 	return out
 }
 
@@ -277,9 +343,15 @@ func loadFills(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return fillsPane(v), nil
+}
+
+// fillsPane lists the book's fills, newest first. The web app's Portfolio ›
+// Fills copies it.
+func fillsPane(v account.OwnerBookView) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "When", width: 13}, {title: "Order", width: 6}, {title: "Stock", width: 8}, {title: "Shares", width: 13, right: true}, {title: "Price", width: 11, right: true}, {title: "Total", width: 12, right: true}, {title: "Fee", width: 8, right: true, optional: true}, {title: "Strategy", optional: true}}, empty: "The paper book has traded nothing yet."}
 	if v.Execution == nil {
-		return pane, nil
+		return pane
 	}
 	for _, x := range slices.Backward(v.Execution.Fills) {
 		f := x.Fill
@@ -287,7 +359,7 @@ func loadFills(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			timeCell(f.At), textCell(f.Side), textCell(f.Symbol), numCell(trimDecimal(f.Quantity), decimal(f.Quantity)), numCell(usd(f.Price), decimal(f.Price)), numCell(usd(x.Gross), decimal(x.Gross)), numCell(usd(f.Fee), decimal(f.Fee)), textCell(x.StrategyID),
 		}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadDeposits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -295,6 +367,12 @@ func loadDeposits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return depositsPane(v), nil
+}
+
+// depositsPane lists the book's deposits, newest first. The web app's
+// Portfolio › Deposits copies it.
+func depositsPane(v account.OwnerBookView) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Received", width: 13}, {title: "Amount", width: 12, right: true}, {title: "Deposit", width: 22}, {title: "Where it came from"}}, empty: "The paper book has received no deposits."}
 	for _, d := range slices.Backward(v.Deposits) {
 		source := "the book's own schedule"
@@ -303,7 +381,7 @@ func loadDeposits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 		pane.rows = append(pane.rows, tuiRow{key: d.ID, detail: func(width int) []string { return structLines(d, width) }, cells: []tuiCell{timeCell(d.EffectiveAt), numCell(usd(d.Amount), decimal(d.Amount)), textCell(d.ID), textCell(source)}})
 	}
-	return pane, nil
+	return pane
 }
 
 // --- social ------------------------------------------------------------------
@@ -313,6 +391,22 @@ func loadWatches(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return watchesPane(c), nil
+}
+
+// researchStartedColumns are Social › Research started's columns, read from
+// each research dispatch. The web app (web/src/sections/research.ts) copies
+// them; TestWebSocialFixture keeps the two the same.
+var researchStartedColumns = []recordColumn{
+	{tuiColumn{title: "Stock", width: 8}, "links.0.symbol"}, {tuiColumn{title: "When", width: 13}, "at"}, {tuiColumn{title: "Case", optional: true}, "links.0.case_id"},
+}
+
+const researchStartedEmpty = "No post has started research yet."
+
+// watchesPane lists the followed accounts, with what each looks for and what
+// state it is in. The web app's Social › Accounts (web/src/sections/watches.ts)
+// copies it; TestWebSocialFixture keeps the two the same.
+func watchesPane(c socialwatch.Catalog) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Account"}, {title: "Stocks", width: 22}, {title: "Posts", width: 6, right: true}, {title: "State", width: 12}, {title: "Last read", width: 13, optional: true}}, empty: "You follow no accounts. Press b to add one."}
 	posts := map[string]int{}
 	for _, entry := range c.History {
@@ -357,7 +451,7 @@ func loadWatches(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 		pane.rows = append(pane.rows, tuiRow{key: p.ID, value: w, detail: detail, cells: []tuiCell{textCell(watchName(w)), textCell(watchStocks(p)), numCell(fmt.Sprint(n), float64(n)), toneCell(state, t), timeCell(w.LastCheckedAt)}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadPosts(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -365,17 +459,29 @@ func loadPosts(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
-	names := watchNames(c)
-	pane := tuiPane{columns: []tuiColumn{{title: "Posted", width: 13}, {title: "Account", width: 20, optional: true}, {title: "Stocks", width: 12}, {title: "Post"}}, empty: "No followed account has posted about its stocks yet."}
-	entries := c.History
+	var archive *storage.SocialArchivePage
 	if c.Archived != nil {
 		// Older posts are in the archive. The newest page of it is enough here;
 		// the service reads further pages with before=.
 		if page, err := tuiGet[storage.SocialArchivePage](ctx, e, "/v1/social-archive?kind=entry", tuiSlower); err == nil {
-			entries = slices.Concat(page.Entries, entries)
-			slices.SortStableFunc(entries, func(a, b socialwatch.Entry) int { return a.Sequence - b.Sequence })
-			entries = slices.CompactFunc(entries, func(a, b socialwatch.Entry) bool { return a.Sequence == b.Sequence })
+			archive = &page
 		}
+	}
+	return postsPane(c, archive), nil
+}
+
+// postsPane lists the posts the followed accounts made about their stocks,
+// newest first, with the newest page of the archive when there is one. The web
+// app's Social › Posts (web/src/sections/posts.ts) copies it;
+// TestWebSocialFixture keeps the two the same.
+func postsPane(c socialwatch.Catalog, archive *storage.SocialArchivePage) tuiPane {
+	names := watchNames(c)
+	pane := tuiPane{columns: []tuiColumn{{title: "Posted", width: 13}, {title: "Account", width: 20, optional: true}, {title: "Stocks", width: 12}, {title: "Post"}}, empty: "No followed account has posted about its stocks yet."}
+	entries := c.History
+	if archive != nil {
+		entries = slices.Concat(archive.Entries, entries)
+		slices.SortStableFunc(entries, func(a, b socialwatch.Entry) int { return a.Sequence - b.Sequence })
+		entries = slices.CompactFunc(entries, func(a, b socialwatch.Entry) bool { return a.Sequence == b.Sequence })
 	}
 	for _, entry := range slices.Backward(entries) {
 		if entry.Capture == nil {
@@ -400,7 +506,7 @@ func loadPosts(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 		pane.rows = append(pane.rows, tuiRow{key: entry.SHA256, value: entry, detail: detail, cells: []tuiCell{timeCell(o.OccurredAt), textCell(names[o.Source.AccountID]), textCell(strings.Join(o.Symbols, " ")), textCell(postText(o))}})
 	}
-	return pane, nil
+	return pane
 }
 
 // postText is what a post says, or what happened to it.
@@ -422,17 +528,7 @@ func loadSocialLimits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		return tuiPane{}, err
 	}
 	sent, sentErr := tuiGet[struct{ Records []json.RawMessage }](ctx, e, "/v1/social-research-dispatches", tuiFresh)
-	delays, _ := tuiGet[struct {
-		Groups []struct {
-			Provider     string
-			Captures     int
-			Availability struct {
-				Min    int64 `json:"min_ms"`
-				Median int64 `json:"median_ms"`
-				Max    int64 `json:"max_ms"`
-			}
-		}
-	}](ctx, e, "/v1/social-delay-profile", tuiSlower)
+	delays, _ := tuiGet[socialwatch.DelayProfile](ctx, e, "/v1/social-delay-profile", tuiSlower)
 	return tuiPane{page: func(width int) []string {
 		w := min(40, width-30)
 		line := func(name string, used, limit int) []string {
@@ -451,7 +547,7 @@ func loadSocialLimits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		for _, g := range delays.Groups {
 			span := func(ms int64) string { return strings.TrimSuffix(ago(time.Duration(ms)*time.Millisecond), " ago") }
 			out = append(out, headed("How soon after posting Mantik reads a post ("+plainText(g.Provider)+")", factLines([][2]string{
-				{"Usually", span(g.Availability.Median)}, {"Fastest", span(g.Availability.Min)}, {"Slowest", span(g.Availability.Max)}, {"Posts", fmt.Sprint(g.Captures)},
+				{"Usually", span(g.Availability.MedianMS)}, {"Fastest", span(g.Availability.MinMS)}, {"Slowest", span(g.Availability.MaxMS)}, {"Posts", fmt.Sprint(g.Captures)},
 			}, width))...)
 		}
 		return out
@@ -838,8 +934,15 @@ func loadProblems(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return problemsPane(page), nil
+}
+
+// problemsPane lists recorded problems, open ones first and then newest first.
+// The web app's System › Problems (web/src/sections/problems.ts) copies it;
+// TestWebProblemsFixture keeps the two the same.
+func problemsPane(page domain.ExceptionPage) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Seen", width: 13}, {title: "State", width: 10}, {title: "Problem"}, {title: "Part", width: 24, optional: true}}, empty: "No problem has been recorded."}
-	items := page.Items
+	items := slices.Clone(page.Items)
 	slices.SortStableFunc(items, func(a, b domain.OperationalException) int {
 		if (a.Status == "open") != (b.Status == "open") {
 			if a.Status == "open" {
@@ -859,7 +962,7 @@ func loadProblems(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			return append([]string{titleLine(strings.ReplaceAll(plainText(x.Code), "_", " "))}, structLines(x, width)...)
 		}, cells: []tuiCell{timeCell(x.At), toneCell(x.Status, wordTone(x.Status)), textCell(strings.ReplaceAll(x.Code, "_", " ")), textCell(capabilityName(x.Capability))}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadUnits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -903,6 +1006,18 @@ func loadData(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	pane := dataPane(r)
+	for i := range pane.rows {
+		symbol := pane.rows[i].key
+		pane.rows[i].load = func() (func(int) []string, error) { return loadStock(e, symbol, nil) }
+	}
+	return pane, nil
+}
+
+// dataPane lists the stocks with retained daily prices, under the cash rates.
+// The web app's System › Data (web/src/sections/data.ts) copies it;
+// TestWebDataFixture keeps the two the same.
+func dataPane(r storage.TradingRecords) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Stock", width: 10}, {title: "Days", width: 8, right: true}, {title: "From", width: 12}, {title: "To", width: 12}}, empty: "No daily price is retained."}
 	pane.head = func(width int) []string {
 		var out []string
@@ -912,9 +1027,9 @@ func loadData(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		return append(out, "")
 	}
 	for _, b := range r.DailyBars {
-		pane.rows = append(pane.rows, tuiRow{key: b.Symbol, value: b.Symbol, cells: []tuiCell{textCell(b.Symbol), numCell(fmt.Sprint(b.Days), float64(b.Days)), textCell(b.First), textCell(b.Last)}, load: func() (func(int) []string, error) { return loadStock(e, b.Symbol, nil) }})
+		pane.rows = append(pane.rows, tuiRow{key: b.Symbol, value: b.Symbol, cells: []tuiCell{textCell(b.Symbol), numCell(fmt.Sprint(b.Days), float64(b.Days)), textCell(b.First), textCell(b.Last)}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadActivity(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -933,6 +1048,13 @@ func loadActivity(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		return tuiPane{}, errors.New("the service's answer could not be read")
 	}
 	items, _ := jsonPath(v, "items").([]any)
+	return activityPane(items), nil
+}
+
+// activityPane lists the newest events first. The web app's System › Activity
+// (web/src/sections/activity.ts) copies it; TestWebActivityFixture keeps the
+// two the same.
+func activityPane(items []any) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "When", width: 13}, {title: "Number", width: 8, right: true, optional: true}, {title: "What happened"}, {title: "About", optional: true}}, empty: "Nothing has happened yet."}
 	for _, item := range slices.Backward(items) {
 		number, _ := scalarText(jsonPath(item, "sequence"))
@@ -949,7 +1071,7 @@ func loadActivity(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			return append([]string{titleLine(strings.ReplaceAll(kind, ".", " "))}, recordLines(jsonPath(item, "event"), width)...)
 		}, cells: []tuiCell{timeCell(at), textCell(number), textCell(strings.ReplaceAll(strings.ReplaceAll(kind, ".", " "), "_", " ")), textCell(about)}})
 	}
-	return pane, nil
+	return pane
 }
 
 // --- records -----------------------------------------------------------------

@@ -36,16 +36,35 @@ func loadInsiderFilings(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
-	pane := tuiPane{columns: []tuiColumn{{title: "Filed", width: 13}, {title: "Stock", width: 8}, {title: "Bought", width: 9, right: true}, {title: "What happened", width: 26}, {title: "Who", optional: true}}}
 	if !f.Configured {
-		pane.empty = "Insider filings for all stocks are off. Start the service with --sec-market-filings to read them."
-		return pane, nil
+		return insiderPane(f, storage.SECMarketResearchCatalog{}, nil), nil
 	}
-	pane.empty = "No insider filing has been read yet."
 	opened, err := tuiGet[storage.SECMarketResearchCatalog](ctx, e, "/v1/sec-market-research", tuiFresh)
 	if err != nil {
 		return tuiPane{}, err
 	}
+	var archive *storage.SECMarketArchivePage
+	if opened.Archived > 0 {
+		// Finished cases are in the archive. The newest page of it is enough
+		// here; the service reads further pages with before=.
+		if page, err := tuiGet[storage.SECMarketArchivePage](ctx, e, "/v1/sec-market-research/archive", tuiSlower); err == nil {
+			archive = &page
+		}
+	}
+	return insiderPane(f, opened, archive), nil
+}
+
+// insiderPane lists the filings newest first, then the finished cases they no
+// longer list. The web app's Social › Insider filings
+// (web/src/sections/insider.ts) copies it; TestWebSocialFixture keeps the two
+// the same.
+func insiderPane(f service.SecMarketFilings, opened storage.SECMarketResearchCatalog, archive *storage.SECMarketArchivePage) tuiPane {
+	pane := tuiPane{columns: []tuiColumn{{title: "Filed", width: 13}, {title: "Stock", width: 8}, {title: "Bought", width: 9, right: true}, {title: "What happened", width: 26}, {title: "Who", optional: true}}}
+	if !f.Configured {
+		pane.empty = "Insider filings for all stocks are off. Start the service with --sec-market-filings to read them."
+		return pane
+	}
+	pane.empty = "No insider filing has been read yet."
 	pane.head = func(width int) []string {
 		rule := "An open-market buy of " + service.ShortDollars(f.ThresholdCents) + " or more by an officer or director starts research, at most " +
 			plural(f.MaxCasesPerDay, "case") + " a day. " + strconv.Itoa(len(opened.Records)) + " of " + strconv.Itoa(opened.Capacity) + " cases used."
@@ -73,23 +92,18 @@ func loadInsiderFilings(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		pane.rows = append(pane.rows, tuiRow{key: m.Accession, value: m, detail: func(width int) []string { return insiderLines(m, width) },
 			cells: []tuiCell{timeCell(m.AcceptedAt), textCell(cmp.Or(m.Symbol, "—")), numCell(bought, float64(m.PurchaseCents)/100), toneCell(outcome, t), textCell(ownerNames(m.Owners))}})
 	}
-	if opened.Archived > 0 {
-		// Finished cases are in the archive. The newest page of it is enough
-		// here; the service reads further pages with before=.
-		page, err := tuiGet[storage.SECMarketArchivePage](ctx, e, "/v1/sec-market-research/archive", tuiSlower)
-		if err == nil {
-			shown := map[string]bool{}
-			for _, m := range f.Filings {
-				shown[m.Accession] = true
-			}
-			for _, c := range page.Cases {
-				if !shown[c.Dispatch.Command.Accession] {
-					pane.rows = append(pane.rows, archivedInsiderRow(c))
-				}
+	if archive != nil {
+		shown := map[string]bool{}
+		for _, m := range f.Filings {
+			shown[m.Accession] = true
+		}
+		for _, c := range archive.Cases {
+			if !shown[c.Dispatch.Command.Accession] {
+				pane.rows = append(pane.rows, archivedInsiderRow(c))
 			}
 		}
 	}
-	return pane, nil
+	return pane
 }
 
 // archivedInsiderRow shows a finished case the recent filings no longer list.
