@@ -94,7 +94,9 @@ export interface Action {
   /** needsRow means it acts on a row and does nothing without one. */
   needsRow: boolean;
   /** confirm, when set, gives the dialog's text, and the action runs only
-   * after the owner says yes. It may throw to refuse; the error is shown. */
-  confirm?: (ctx: ActionContext) => Confirmation;
+   * after the owner says yes. It may throw to refuse; the error is shown. It
+   * may instead say why nothing happens, with ctx.say, and return nothing:
+   * then there is no dialog and the action does not run. */
+  confirm?: (ctx: ActionContext) => Confirmation | undefined;
   run: (ctx: ActionContext) => void | Promise<void>;
 }

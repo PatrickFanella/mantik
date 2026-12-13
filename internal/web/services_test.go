@@ -119,6 +119,24 @@ func TestWebServicesListMantiksUnits(t *testing.T) {
 	if !units[3].Docker || units[3].Sub != "Up 2 hours (healthy)" {
 		t.Errorf("the container: %+v", units[3])
 	}
+	// A systemd unit carries what the terminal app warns before each change; a
+	// container carries none.
+	var rows []map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &rows); err != nil {
+		t.Fatal(err)
+	}
+	for i, row := range rows {
+		warnings, has := row["warnings"].(map[string]any)
+		if docker := units[i].Docker; has == docker {
+			t.Errorf("%s: warnings %v", units[i].Unit, row["warnings"])
+		} else if !docker {
+			for _, verb := range hostinfo.Verbs {
+				if warnings[verb] != units[i].Warning(verb) {
+					t.Errorf("%s %s: %v, want %q", units[i].Unit, verb, warnings[verb], units[i].Warning(verb))
+				}
+			}
+		}
+	}
 	// Listing reads state only: never a log, never a change.
 	for _, c := range run.commands() {
 		if !strings.HasPrefix(c, "systemctl --user --no-pager --output=json --all list-") && !strings.HasPrefix(c, "docker ps ") {

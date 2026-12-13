@@ -7,7 +7,7 @@ forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
 sections; so far Home, the Portfolio, Social, System and Records tabs, every
-Trading section but Collector, and Research › Investigations and Daily briefs
+Trading section, and Research › Investigations and Daily briefs
 show data, and each stock has a page. The other sections say they are not in
 the web app yet.
 
@@ -649,6 +649,34 @@ number admitted, skipped, still running and covered stocks. A row opens to the
 run's facts and each decision with its status, theory, stocks, score and
 reason. Both sections read the same route, each when it is opened.
 
+### Trading › Collector
+
+The terminal app's Trading › Collector: the runs of the paper rehearsal's
+collector, from its journal, newest first, read every 15 seconds from
+[`GET /api/collector`](#get-apicollector). The columns are Run (when it ran),
+Result, Window (hidden on a phone) and Why. The result is `collected` (green;
+Why gives the cycle), `missed` (amber) or `failed` (red), each with its reason,
+or `too early` (grey) for a run before its window opened, which missed
+nothing. A row opens to the whole journal entry under "Collector run".
+
+With no runs the page says "The collector has not run on this machine yet.", or
+"No collector is set up on this machine. It is configured in <file>." when the
+collector's settings file names none.
+
+Key `a` ("run it now") asks "Start mantik-qual-collect.service?" with the
+terminal app's warning: "The collector reads prices now and hands them to the
+supervisor, as it does on its schedule. It records a real run in the open
+trading window, and the supervisor may trade paper money from it." On yes it
+starts the unit as a run (`systemctl --user start mantik-qual-collect.service`,
+kind `systemctl`), and the section and Home are read again when the run ends.
+Key `v` ("its log") starts `journalctl --user --no-pager --lines=200 --unit
+mantik-qual-collect.service` as a run called "Collector log" (kind
+`journalctl`), with no question. Like the terminal app's, both say "… Its
+output is in Runs." and stay on the page; the output is in Runs › Output. The
+server accepts the unit only while System › Services lists it. When the
+collector is not installed, the page shows the server's reason ("that is not
+one of Mantik's services"). Neither key needs a row.
+
 ### Trading › Tests
 
 The terminal app's Trading › Tests, from `GET /v1/trading-records`, read every
@@ -825,8 +853,13 @@ The same table as the terminal app's System › Problems, from `GET
 Part. Open problems come first, then the rest, each group newest first. State
 is amber for open, green for resolved and red for failed. When the service has
 more than 100 problems, a grey line above the table says the rest are in
-Records. A row opens to the whole record. Recheck (`x`) is not in the web app
-yet.
+Records. A row opens to the whole record.
+
+Check again (`x`) rechecks an open problem, as the terminal app does: it starts
+`mantik recover --operation recheck` for that problem as a run, with no
+question first, and says "Checking quote stale… Its output is in Runs." The
+section reads again when the run ends. On a problem that is resolved or failed
+it says "This problem is already over." and runs nothing.
 
 ### System › Services
 
@@ -842,8 +875,18 @@ hidden below 768 px.
 
 A row opens to what the unit does, its state and, for a timer, its next and
 last run, and below them its log: the newest 200 lines, newest first, read
-once when the row opens (**Reload** reads them again). The page only reads. It
-does not start, restart or stop a unit.
+once when the row opens (**Reload** reads them again).
+
+Start (`a`), restart (`t`) and stop (`x`) change the unit of the open row, as
+the terminal app's keys do. Each asks first, with the terminal app's warning:
+the supervisor's when it would be restarted or stopped, the collector's when it
+would be started, the safety quotes' when they would be restarted or stopped,
+and otherwise what the unit does. On yes it runs `systemctl --user <verb>
+<unit>` as a run, says "Restart mantik-supervisor.service… Its output is in
+Runs.", and reads the list again when the run ends. A container row says
+"Containers are changed with scripts/install.sh or docker compose." and
+runs nothing. The warnings come from `hostinfo.Unit.Warning`, which the
+terminal app and `GET /api/services` both call, so the two cannot differ.
 
 ### System › Data
 
@@ -886,10 +929,17 @@ reload shows them again, and they end when `mantik web` stops. It keeps the
 newest 50. The terminal app's runs are its own and are not listed.
 
 A row opens to the command as a reader would type it, why it failed, and its
-output so far as plain text without colours. While the run runs, its output is
-read again every second and stays scrolled to the newest line unless the
-reader scrolls up. Once it has ended it is not read again. The terminal app
-shows only the newest 200 lines of a running run; the page shows them all.
+output so far as plain text without colours. While the run runs, the page
+follows its output over server-sent events from
+[`GET /api/jobs/{id}/events`](#get-apijobsidevents), so each line is sent once,
+as it is written, and the page stays scrolled to the newest line unless the
+reader scrolls up. When the run ends the page reads its output once from
+`GET /api/jobs/{id}`, and does not read it again. If the stream drops before
+the run ends, the page reads the output once, says so, and does not follow the
+run any more; Reload follows it again, and so does reloading the browser. A
+page keeps the newest 256 KiB of a run's output, as the server does. The
+terminal app shows only the newest 200 lines of a running run; the page shows
+them all. The list of runs is still read every second.
 
 `x` stops the run under the cursor, or the opened one, after the terminal app's
 question "Stop this run?" with the run's title. The run gets an interrupt and
@@ -1068,7 +1118,9 @@ Three files keep the web app in step with the terminal app:
   writes runs as `GET /api/jobs` lists them and the cells `jobCells` makes of
   them, with their states, tones and run times (`jobs.json`, `jobs-rows.json`).
   `TestWebStocksFixture` does the same for Stocks › Stocks (`stockOrder` and
-  `stocksPane`). Rewrite them all with
+  `stocksPane`). `TestWebCollectorFixture` writes a collector journal, its
+  windows and the rows `collectorPane` makes of them (`collector.json`,
+  `collector-rows.json`). Rewrite them all with
   `UPDATE_WEB_FIXTURES=1 go test -run TestWeb ./internal/cli ./internal/exchangecalendar`.
   `TestWebNotesFixture` writes what the server answers for a few notes and
   briefs (`notes.json`, `briefs.json`) and what the terminal app shows of the
@@ -1143,6 +1195,7 @@ first and then containers:
 | `description` | What it does. |
 | `next`, `last` | A timer's next and last run, and those of the service it starts. Left out when unknown. |
 | `docker`, `timed` | Whether it is a container, and whether a timer starts it. |
+| `warnings` | For a systemd unit, what the terminal app says before each change, by `start`, `restart` and `stop` (`hostinfo.Unit.Warning`). Left out for a container, which `scripts/install.sh` or `docker compose` changes. |
 
 Only `mantik-*` units that systemd lists for the user, and containers of
 Mantik's compose project (`COMPOSE_PROJECT_NAME`, else `mantik-dev`), are
@@ -1160,7 +1213,30 @@ Mantik unit or a container name (an option such as `-f`, a path, a space)
 runs no command at all. A log that cannot be read is `502 host_unreadable`.
 Neither service route runs a command that changes a unit.
 [`POST /api/jobs`](#get-apijobs-post-apijobs) starts, restarts or stops one of
-Mantik's units; System › Services has no keys for it yet.
+Mantik's units, which System › Services' `a`, `t` and `x` use.
+
+### `GET /api/collector`
+
+The collector's runs, the list the terminal app's Trading › Collector shows,
+newest first. The journal is `qual-cycles.jsonl` in the directory the
+collector's settings file names as `QUAL_JOURNAL`
+(`hostinfo.CollectorCycles`); the file is `~/.config/mantik/qual-collect.env`.
+The answer is `{"configured", "settings_file", "runs"}` (`web.Collector`):
+`configured` says whether the settings file names a collector, and
+`settings_file` is where it is kept. Each run has:
+
+| Field | Meaning |
+|---|---|
+| `number` | The run's place counted from the oldest, which is 1. It names the row. |
+| `at` | When it ran. |
+| `state`, `why`, `tone` | What came of it, as `overview.CycleState` says it: `collected`, `missed`, `failed` or `too early`, with the reason and `good`, `warn`, `bad` or `dim`. |
+| `window` | The declaration it collected for. |
+| `record` | The whole journal entry. |
+
+A run that missed before its window opened is `too early`, so the route reads
+`/v1/trading-records` for the windows; when the service cannot answer, the
+status is `502` with the code `service_failed`, and when the journal cannot be
+read `502 host_unreadable`. It only reads.
 
 ### `GET /api/ideas`
 
@@ -1248,12 +1324,14 @@ program and its arguments from it and never starts a shell. It runs only:
 | `mantik` | `command`, `arguments`, `settings`, `confirmed` | `mantik <command> <arguments>` with the running `mantik` binary. `command` must be one that `GET /api/commands` lists. `arguments` are as typed; they are split as the terminal app splits them (`internal/commands`). `settings` names a file of `NAME=value` lines (read by `hostjob.ReadEnvFile`) whose values go only into the run's environment. |
 | `systemctl` | `verb`, `unit` | `systemctl --user <verb> <unit>`, where `verb` is `start`, `restart` or `stop`. |
 | `journalctl` | `unit` | `journalctl --user --no-pager --lines=200 --unit <unit>`. |
+| `recheck` | `exception` | `mantik recover --api-url <this server's service> --exception <exception> --operation recheck --request-id web-<time>`. `exception` is a recorded problem's id: letters, digits and `_ . : -`, at most 128, starting with a letter or digit. The server names the service and makes a new request identity for each run; the browser sends neither. It is the only way to run `recover`, and only with `recheck`. |
 
 For `systemctl` and `journalctl`, `unit` must be one of Mantik's own systemd
 user units (`mantik-*.service` or `mantik-*.timer`) that `GET /api/services`
-lists at that moment. A container is not a unit here. Every kind takes an
+lists at that moment. A container is not a unit here. A field that does not
+belong to the kind, such as `exception` with another kind, is refused. Every kind takes an
 optional `title` of at most 80 characters; without one the run is called
-`mantik <command>`, `Start <unit>` (with its verb) or `Log of <unit>`.
+`mantik <command>`, `Start <unit>` (with its verb), `Log of <unit>` or `Checking a problem`.
 
 Answers:
 
@@ -1285,6 +1363,14 @@ terminal app's end when it quits: each gets an interrupt, and `mantik web`
 waits up to 6 seconds for each before it exits. Without a runner
 (`Config.Jobs`) the job routes answer `503 {"code":"jobs_unavailable"}`.
 
+A run inherits `mantik web`'s environment. Like the terminal app, `mantik web`
+puts the service token there at start (`MANTIK_API_TOKEN`, or the token
+`scripts/install.sh` wrote for this machine's service), so commands that call
+the service, such as `bluesky-watch`, `investigate` and `recover`, are let in.
+The token never reaches the browser or the log. Unlike the terminal app,
+`mantik web` does not add `--api-url`: a run calls the commands' default
+address, `http://127.0.0.1:40880`, unless its arguments name another.
+
 ### `GET /api/jobs/{id}`
 
 One run with `lines`: what it has printed so far on standard output and error,
@@ -1292,6 +1378,45 @@ as plain lines (`hostjob.PlainLine`: colours and control characters removed, a
 tab as four spaces, a progress bar at its last state). The newest 256 KiB are
 kept. `lines` is `[]` before the run prints anything. An unknown id answers
 `404 {"code":"unknown_job"}`.
+
+### `GET /api/jobs/{id}/events`
+
+A run's output as server-sent events (`Content-Type: text/event-stream`,
+`Cache-Control: no-store`), for a page that follows a long run. Only GET is
+accepted; any other method answers `405`. An unknown id answers
+`404 {"code":"unknown_job"}`, as the other run routes do.
+
+Two kinds of event, each with a JSON object as its data:
+
+- `output`, `{"from": 2, "lines": ["…", "…"]}`: keep the first `from` lines you
+  hold, then add `lines`. The first event has `from` 0 and every line the run
+  has kept, which is `[]` before it prints anything. After that, `from` is the
+  first line that changed: the last line sent when it was not finished yet (it
+  had no line break) or when a carriage return redrew it, so such a line is
+  sent again, whole, each time it grows. The lines are plain, as in
+  `GET /api/jobs/{id}`.
+- `end`, the run as `GET /api/jobs` lists it, with its final `state`. It comes
+  after the last `output` event. The server then ends the stream, so the
+  browser's `EventSource` must close it, or it would reconnect and replay the
+  output.
+
+A run keeps only its newest 256 KiB of output. When a reader is so far behind
+that older lines were dropped before they were sent, the next `output` event
+has `from` 0 and starts at the oldest line the run still has: the reader
+replaces everything it holds, which is what `GET /api/jobs/{id}` would show. A
+reader that keeps up never sees this. A page that streams a very long run
+keeps only the newest 256 KiB itself, so it never holds more than the server.
+
+Events for a burst of output are batched: at least 100 ms pass between two
+`output` events, and the stream otherwise waits for the run to write; it does
+not poll. A `: keep-alive` comment goes out after 20 seconds without an event,
+so a proxy does not close a quiet stream. A run that has ended gets its output
+and the `end` event at once. Each event is flushed as it is written
+(`http.ResponseController`), and the route is not wrapped by anything that
+buffers or compresses; `X-Accel-Buffering: no` is set for proxies that would.
+`tailscale serve` passes the stream through. Closing the page ends the request,
+and the server frees the stream at once; the run goes on. A write that takes
+30 seconds fails and ends the stream.
 
 ### `POST /api/jobs/{id}/stop`
 
