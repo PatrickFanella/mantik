@@ -1,6 +1,7 @@
 // How a record's fields read, copied from the terminal app's record view
 // (recordLines and scalarText in internal/cli/tui_json.go).
 import { longTime } from "./time";
+import { plain } from "./words";
 
 const rfc3339 = /^(\d{4})-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 const hexDigest = /^[0-9a-f]{40,64}$/;
@@ -24,7 +25,7 @@ export function scalarText(v: unknown): string | undefined {
     const t = jsonTime(v);
     if (t) return t.getFullYear() < 1900 ? "—" : longTime(t);
     if (hexDigest.test(v)) return v.slice(0, 12) + "…";
-    return v === "" ? "—" : v;
+    return v === "" ? "—" : plain(v);
   }
   if (Array.isArray(v)) {
     if (v.length === 0) return "none";
@@ -56,7 +57,7 @@ export function fieldName(key: string): string {
     }
     out += r.toLowerCase();
   });
-  return out.split(/\s+/).filter(Boolean).join(" ");
+  return plain(out);
 }
 
 /** innerRecord reads a record kept as its original JSON text. */

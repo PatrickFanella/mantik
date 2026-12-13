@@ -1,0 +1,763 @@
+{
+  "decisions": {
+    "all": [
+      {
+        "decisions": [
+          {
+            "action": "buy",
+            "at": "2026-12-11T15:00:00Z",
+            "id": "dec-1",
+            "symbol": "SPY"
+          },
+          {
+            "decision_id": "dec-2",
+            "finalized_at": "2026-12-12T14:30:00.123456789Z",
+            "status": "failed"
+          },
+          {
+            "command": {
+              "action": "sell",
+              "id": "cmd-3"
+            },
+            "created_at": "2026-12-10T09:00:00Z"
+          },
+          "not an object",
+          {
+            "action": 3,
+            "at": "0001-01-01T00:00:00Z",
+            "detail": {
+              "a": 1
+            },
+            "legs": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "records": [
+          {
+            "outcome": "filled",
+            "outcome_id": "out-1",
+            "recorded_at": "2026-12-12T16:00:00Z"
+          },
+          {
+            "decided_at": "2026-12-12T17:00:00Z",
+            "id": "out-1",
+            "status": "pending"
+          }
+        ]
+      },
+      {
+        "rows": [
+          {
+            "at": "2026-12-09T10:00:00Z",
+            "extra": "{\"nested\":true}",
+            "id": "attr-1",
+            "status": "blocked"
+          }
+        ]
+      }
+    ],
+    "missing": [
+      {
+        "decisions": [
+          {
+            "action": "buy",
+            "at": "2026-12-11T15:00:00Z",
+            "id": "dec-1",
+            "symbol": "SPY"
+          },
+          {
+            "decision_id": "dec-2",
+            "finalized_at": "2026-12-12T14:30:00.123456789Z",
+            "status": "failed"
+          },
+          {
+            "command": {
+              "action": "sell",
+              "id": "cmd-3"
+            },
+            "created_at": "2026-12-10T09:00:00Z"
+          },
+          "not an object",
+          {
+            "action": 3,
+            "at": "0001-01-01T00:00:00Z",
+            "detail": {
+              "a": 1
+            },
+            "legs": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      null,
+      null
+    ],
+    "none": [
+      null,
+      null,
+      null
+    ],
+    "odd": [
+      [
+        1
+      ],
+      "text",
+      {
+        "rows": 3
+      }
+    ]
+  },
+  "ideas": {
+    "programmes": [
+      {
+        "programme": "alpha-2026-12",
+        "hypotheses": [
+          {
+            "name": "not-yet",
+            "registered": "2026-12-01",
+            "statement": "Nothing has run.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025"
+          },
+          {
+            "name": "ran-failed",
+            "registered": "2026-12-01",
+            "statement": "It ran and failed.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025"
+          },
+          {
+            "name": "ran-error",
+            "registered": "2026-12-01",
+            "statement": "It ran and broke.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025"
+          },
+          {
+            "name": "running",
+            "registered": "2026-12-01",
+            "statement": "It is running.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025"
+          },
+          {
+            "name": "spent-before",
+            "registered": "2026-12-01",
+            "statement": "It ran before the registry.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025",
+            "spent": {
+              "gate_id": "",
+              "family": "",
+              "policy": "",
+              "ran": "2026-11-20",
+              "result": "failed: no alpha",
+              "record": ""
+            }
+          },
+          {
+            "name": "spent-and-run",
+            "registered": "2026-12-01",
+            "statement": "It ran before and again.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025",
+            "spent": {
+              "gate_id": "",
+              "family": "",
+              "policy": "",
+              "ran": "2026-11-20",
+              "result": "failed: no alpha",
+              "record": ""
+            }
+          }
+        ]
+      },
+      {
+        "programme": "beta-2026-12",
+        "hypotheses": [
+          {
+            "name": "held",
+            "registered": "2026-12-01",
+            "statement": "It waits for data.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025",
+            "hold": "needs the halt feed"
+          },
+          {
+            "name": "replaced",
+            "registered": "2026-12-01",
+            "statement": "A runnable idea took its place.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025",
+            "replaced_by": "alpha-2026-12/not-yet",
+            "hold": "needs the halt feed"
+          },
+          {
+            "name": "ran-failed",
+            "registered": "2026-12-01",
+            "statement": "Same name, another programme.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025"
+          },
+          {
+            "name": "tabbed",
+            "registered": "2026-12-01",
+            "statement": "Text\twith odd   spaces\nand a line.",
+            "source": "A paper, 2020",
+            "proposer": "owner",
+            "signal": "ret20 \u003e 0",
+            "cadence": "daily",
+            "stocks": "S\u0026P 500",
+            "benchmark": "SPY",
+            "test_window": "2015 to 2025"
+          }
+        ]
+      }
+    ],
+    "runs": [
+      {
+        "programme": "alpha-2026-12",
+        "hypothesis": "ran-failed",
+        "registry_version": 0,
+        "entry_sha256": "",
+        "window": "",
+        "gate_id": "gate-failed",
+        "claimed_at": "2026-12-09T20:44:00Z",
+        "outcome": {
+          "status": "not_qualified",
+          "finished_at": "2026-12-09T20:44:00Z"
+        }
+      },
+      {
+        "programme": "alpha-2026-12",
+        "hypothesis": "ran-error",
+        "registry_version": 0,
+        "entry_sha256": "",
+        "window": "",
+        "gate_id": "gate-error",
+        "claimed_at": "2026-12-10T20:44:00Z",
+        "outcome": {
+          "status": "error",
+          "error": "no bars for XYZ",
+          "finished_at": "2026-12-10T20:44:00Z"
+        }
+      },
+      {
+        "programme": "alpha-2026-12",
+        "hypothesis": "running",
+        "registry_version": 0,
+        "entry_sha256": "",
+        "window": "",
+        "gate_id": "gate-running",
+        "claimed_at": "2026-12-12T19:44:00Z"
+      },
+      {
+        "programme": "alpha-2026-12",
+        "hypothesis": "spent-and-run",
+        "registry_version": 0,
+        "entry_sha256": "",
+        "window": "",
+        "gate_id": "gate-late",
+        "claimed_at": "2026-12-11T20:44:00Z",
+        "outcome": {
+          "status": "passed",
+          "finished_at": "2026-12-12T20:44:00Z"
+        }
+      }
+    ]
+  },
+  "now": "2026-12-12T20:44:00Z",
+  "records": {
+    "books": null,
+    "gates": [
+      {
+        "id": "gate-passed",
+        "family": "family-a",
+        "strategy_id": "s1",
+        "policy": "backtest-gate-v3",
+        "benchmark": "SPY",
+        "account": "cash",
+        "assets": [
+          "SPY",
+          "QQQ"
+        ],
+        "spec": {
+          "name": "tom-spy",
+          "version": "v1"
+        },
+        "declared_at": "2026-12-12T18:44:00Z",
+        "decision": {
+          "ID": "gate-passed",
+          "StrategyID": "",
+          "DeclarationSHA256": "",
+          "FamilySHA256": "",
+          "Policy": "backtest-gate-v3",
+          "EvidenceClass": "",
+          "Status": "passed",
+          "Stage": "",
+          "Minimum": "",
+          "SearchTotal": 0,
+          "Checks": [
+            {
+              "Code": "min_sessions",
+              "Reason": "enough sessions",
+              "Passed": true,
+              "Skipped": false
+            },
+            {
+              "Code": "alpha_t",
+              "Reason": "t 1.2 is below 2.0",
+              "Passed": false,
+              "Skipped": false
+            },
+            {
+              "Code": "pbo",
+              "Reason": "not needed",
+              "Passed": false,
+              "Skipped": true
+            }
+          ],
+          "Diagnostics": null,
+          "At": "0001-01-01T00:00:00Z"
+        }
+      },
+      {
+        "id": "gate-failed",
+        "family": "family-a",
+        "strategy_id": "s2",
+        "policy": "backtest-gate-v3",
+        "benchmark": "SPY",
+        "account": "",
+        "assets": null,
+        "spec": {
+          "name": "cpi-filter"
+        },
+        "declared_at": "2026-12-09T20:44:00Z",
+        "decision": {
+          "ID": "gate-failed",
+          "StrategyID": "",
+          "DeclarationSHA256": "",
+          "FamilySHA256": "",
+          "Policy": "",
+          "EvidenceClass": "",
+          "Status": "not_qualified",
+          "Stage": "",
+          "Minimum": "",
+          "SearchTotal": 0,
+          "Checks": null,
+          "Diagnostics": null,
+          "At": "0001-01-01T00:00:00Z"
+        }
+      },
+      {
+        "id": "gate-rejected",
+        "family": "family-b",
+        "strategy_id": "s3",
+        "policy": "",
+        "benchmark": "",
+        "account": "",
+        "assets": null,
+        "spec": {
+          "name": "x"
+        },
+        "declared_at": "2026-12-08T20:44:00Z",
+        "decision": {
+          "ID": "gate-rejected",
+          "StrategyID": "",
+          "DeclarationSHA256": "",
+          "FamilySHA256": "",
+          "Policy": "",
+          "EvidenceClass": "",
+          "Status": "rejected",
+          "Stage": "",
+          "Minimum": "",
+          "SearchTotal": 0,
+          "Checks": null,
+          "Diagnostics": null,
+          "At": "0001-01-01T00:00:00Z"
+        }
+      },
+      {
+        "id": "gate-undecided",
+        "family": "family-b",
+        "strategy_id": "s4",
+        "policy": "",
+        "benchmark": "",
+        "account": "",
+        "assets": [
+          "IWM"
+        ],
+        "spec": null,
+        "declared_at": "2026-12-07T20:44:00Z",
+        "decision": null
+      }
+    ],
+    "windows": [
+      {
+        "schema": "forward-declaration-v3",
+        "declaration": {
+          "id": "rehearsal-window-3",
+          "family": "family-a",
+          "gate_id": "gate-rehearsal-window-3",
+          "book_id": "book-1",
+          "sleeve_id": "sleeve-1",
+          "strategy_id": "strategy-spy-probe",
+          "spec": {
+            "name": "spy-probe",
+            "version": "v2",
+            "params": {
+              "lookback": "20"
+            },
+            "data": [
+              "daily_bars"
+            ],
+            "warmup": 20
+          },
+          "benchmark": {
+            "strategy_id": "benchmark-spy",
+            "spec": {
+              "name": "buy-and-hold-spy",
+              "version": "v1",
+              "params": null,
+              "data": null,
+              "warmup": 0
+            }
+          },
+          "window_start": "2026-12-14T02:44:00Z",
+          "window_end": "2027-06-10T20:44:00Z",
+          "outcome_deadline": "2027-07-25T20:44:00Z",
+          "max_holding_seconds": 0,
+          "eligibility_ttl_seconds": 5184000,
+          "min_sessions": 30,
+          "min_independent_decisions": 1500,
+          "minimum_net_excess": "0.01",
+          "maximum_drawdown": "0.2",
+          "max_search_trials": 40,
+          "exit_lead_seconds": 3600,
+          "rehearsal": true,
+          "hold_to_window_end": true
+        },
+        "declared_at": "2026-12-11T20:44:00Z",
+        "search_starts": null,
+        "search_total": 3,
+        "source_sha256": "",
+        "qualification_credit": false,
+        "sha256": "abrehearsal-window-3"
+      },
+      {
+        "schema": "forward-declaration-v3",
+        "declaration": {
+          "id": "window-open",
+          "family": "family-a",
+          "gate_id": "gate-window-open",
+          "book_id": "book-1",
+          "sleeve_id": "sleeve-1",
+          "strategy_id": "strategy-tom-spy",
+          "spec": {
+            "name": "tom-spy",
+            "version": "v2",
+            "params": {
+              "lookback": "20"
+            },
+            "data": [
+              "daily_bars"
+            ],
+            "warmup": 20
+          },
+          "benchmark": {
+            "strategy_id": "benchmark-spy",
+            "spec": {
+              "name": "buy-and-hold-spy",
+              "version": "v1",
+              "params": null,
+              "data": null,
+              "warmup": 0
+            }
+          },
+          "window_start": "2026-11-12T20:44:00Z",
+          "window_end": "2027-02-10T20:44:00Z",
+          "outcome_deadline": "2027-02-20T20:44:00Z",
+          "max_holding_seconds": 432000,
+          "eligibility_ttl_seconds": 5184000,
+          "min_sessions": 30,
+          "min_independent_decisions": 1500,
+          "minimum_net_excess": "0.01",
+          "maximum_drawdown": "0.2",
+          "max_search_trials": 40
+        },
+        "declared_at": "2026-11-02T20:44:00Z",
+        "search_starts": null,
+        "search_total": 3,
+        "source_sha256": "",
+        "qualification_credit": false,
+        "sha256": "abwindow-open"
+      },
+      {
+        "schema": "forward-declaration-v3",
+        "declaration": {
+          "id": "window-closing",
+          "family": "family-a",
+          "gate_id": "gate-window-closing",
+          "book_id": "book-1",
+          "sleeve_id": "sleeve-2",
+          "strategy_id": "strategy-cpi-filter",
+          "spec": {
+            "name": "cpi-filter",
+            "version": "v2",
+            "params": {
+              "lookback": "20"
+            },
+            "data": [
+              "daily_bars"
+            ],
+            "warmup": 20
+          },
+          "benchmark": {
+            "strategy_id": "benchmark-spy",
+            "spec": {
+              "name": "buy-and-hold-spy",
+              "version": "v1",
+              "params": null,
+              "data": null,
+              "warmup": 0
+            }
+          },
+          "window_start": "2026-09-13T20:44:00Z",
+          "window_end": "2026-12-07T20:44:00Z",
+          "outcome_deadline": "2026-12-17T20:44:00Z",
+          "max_holding_seconds": 432000,
+          "eligibility_ttl_seconds": 5184000,
+          "min_sessions": 30,
+          "min_independent_decisions": 1500,
+          "minimum_net_excess": "0.01",
+          "maximum_drawdown": "0.2",
+          "max_search_trials": 40
+        },
+        "declared_at": "2026-09-03T20:44:00Z",
+        "search_starts": null,
+        "search_total": 3,
+        "source_sha256": "",
+        "qualification_credit": false,
+        "sha256": "abwindow-closing"
+      },
+      {
+        "schema": "forward-declaration-v3",
+        "declaration": {
+          "id": "window-opens-soon",
+          "family": "family-a",
+          "gate_id": "gate-window-opens-soon",
+          "book_id": "book-1",
+          "sleeve_id": "sleeve-3",
+          "strategy_id": "strategy-tbill-filter",
+          "spec": {
+            "name": "tbill-filter",
+            "version": "v2",
+            "params": {
+              "lookback": "20"
+            },
+            "data": [
+              "daily_bars"
+            ],
+            "warmup": 20
+          },
+          "benchmark": {
+            "strategy_id": "benchmark-spy",
+            "spec": {
+              "name": "buy-and-hold-spy",
+              "version": "v1",
+              "params": null,
+              "data": null,
+              "warmup": 0
+            }
+          },
+          "window_start": "2026-12-12T21:24:00Z",
+          "window_end": "2027-03-12T20:44:00Z",
+          "outcome_deadline": "2027-03-22T20:44:00Z",
+          "max_holding_seconds": 432000,
+          "eligibility_ttl_seconds": 5184000,
+          "min_sessions": 30,
+          "min_independent_decisions": 1500,
+          "minimum_net_excess": "0.01",
+          "maximum_drawdown": "0.2",
+          "max_search_trials": 40
+        },
+        "declared_at": "2026-12-12T19:44:00Z",
+        "search_starts": null,
+        "search_total": 3,
+        "source_sha256": "",
+        "qualification_credit": false,
+        "sha256": "abwindow-opens-soon"
+      },
+      {
+        "schema": "forward-declaration-v3",
+        "declaration": {
+          "id": "window-finished",
+          "family": "family-a",
+          "gate_id": "gate-window-finished",
+          "book_id": "book-1",
+          "sleeve_id": "sleeve-4",
+          "strategy_id": "strategy-old-idea",
+          "spec": {
+            "name": "old-idea",
+            "version": "v2",
+            "params": {
+              "lookback": "20"
+            },
+            "data": [
+              "daily_bars"
+            ],
+            "warmup": 20
+          },
+          "benchmark": {
+            "strategy_id": "benchmark-spy",
+            "spec": {
+              "name": "buy-and-hold-spy",
+              "version": "v1",
+              "params": null,
+              "data": null,
+              "warmup": 0
+            }
+          },
+          "window_start": "2026-02-25T20:44:00Z",
+          "window_end": "2026-05-26T20:44:00Z",
+          "outcome_deadline": "2026-06-05T20:44:00Z",
+          "max_holding_seconds": 432000,
+          "eligibility_ttl_seconds": 5184000,
+          "min_sessions": 30,
+          "min_independent_decisions": 1500,
+          "minimum_net_excess": "0.01",
+          "maximum_drawdown": "0.2",
+          "max_search_trials": 40
+        },
+        "declared_at": "2026-02-15T20:44:00Z",
+        "search_starts": null,
+        "search_total": 3,
+        "source_sha256": "",
+        "qualification_credit": false,
+        "sha256": "abwindow-finished"
+      },
+      {
+        "schema": "forward-declaration-v3",
+        "declaration": {
+          "id": "window-replaced",
+          "family": "family-a",
+          "gate_id": "gate-window-replaced",
+          "book_id": "book-1",
+          "sleeve_id": "sleeve-1",
+          "strategy_id": "strategy-tom-spy",
+          "spec": {
+            "name": "tom-spy",
+            "version": "v2",
+            "params": {
+              "lookback": "20"
+            },
+            "data": [
+              "daily_bars"
+            ],
+            "warmup": 20
+          },
+          "benchmark": {
+            "strategy_id": "benchmark-spy",
+            "spec": {
+              "name": "buy-and-hold-spy",
+              "version": "v1",
+              "params": null,
+              "data": null,
+              "warmup": 0
+            }
+          },
+          "window_start": "2026-10-23T20:44:00Z",
+          "window_end": "2027-01-21T20:44:00Z",
+          "outcome_deadline": "2027-01-31T20:44:00Z",
+          "max_holding_seconds": 432000,
+          "eligibility_ttl_seconds": 5184000,
+          "min_sessions": 30,
+          "min_independent_decisions": 1500,
+          "minimum_net_excess": "0.01",
+          "maximum_drawdown": "0.2",
+          "max_search_trials": 40
+        },
+        "declared_at": "2026-10-13T20:44:00Z",
+        "search_starts": null,
+        "search_total": 3,
+        "source_sha256": "",
+        "qualification_credit": false,
+        "sha256": "abwindow-replaced"
+      }
+    ],
+    "plans": [
+      {
+        "Plan": {
+          "ID": "plan-1",
+          "DeclarationID": "window-open",
+          "Policy": "forward-policy-v1",
+          "TrainEnd": "2026-10-13T20:44:00Z",
+          "HoldoutStart": "0001-01-01T00:00:00Z",
+          "PurgeSeconds": 0,
+          "EmbargoSeconds": 0,
+          "AlphaBasisPoints": 500
+        },
+        "DeclaredAt": "2026-11-02T20:44:00Z",
+        "DeclarationSHA256": "",
+        "SHA256": "cd"
+      }
+    ],
+    "programme_runs": null,
+    "trials": null,
+    "daily_bars": null,
+    "daily_bar_stocks": 0,
+    "daily_bar_last": "",
+    "cash_rates": null
+  }
+}

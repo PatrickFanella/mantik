@@ -5,9 +5,11 @@ import { ActionMenu } from "@/actions/ActionMenu";
 import { useActions } from "@/actions/ActionsProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useServiceRead } from "@/lib/api";
+import { useServiceRead, type ServiceError } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { DataTable, useDataTable, visibleRows } from "@/table/DataTable";
+import { DataTable, toneClass, useDataTable, visibleRows } from "@/table/DataTable";
+import { Facts } from "@/table/Facts";
+import { useKeepPlace } from "@/table/keepPlace";
 import type { Pane, Row } from "@/table/pane";
 import { CloseButton, RowDetail } from "@/table/RowDetail";
 import { ReadStatus } from "./ReadStatus";
@@ -18,12 +20,33 @@ const noPane: Pane = { columns: [], rows: [], empty: "" };
 interface TableSectionProps<T> extends SectionProps {
   /** path is the service route, read through mantik web's /v1 forward. */
   path: string;
+  /** read replaces the single GET of path, for a section that needs two. */
+  read?: (path: string, signal?: AbortSignal) => Promise<T>;
   /** toPane turns the answer into the table; readAt is when it was read. */
   toPane: (data: T, readAt: Date) => Pane;
+  /** recover turns a failed read into an answer, or throws a better error. */
+  recover?: (err: ServiceError) => T | undefined;
+  /** onOpen replaces opening the row's details, for a section whose rows go elsewhere. */
+  onOpen?: (key: string) => void;
 }
 
-export function TableSection<T>({ path, toPane, everySeconds, view, setView }: TableSectionProps<T>) {
-  const query = useServiceRead<T>(path, everySeconds);
+/** Read is what a table needs to know of a read: a TanStack query result fits. */
+export interface Read<T> {
+  data: T | undefined;
+  error: Error | null;
+  dataUpdatedAt: number;
+  refetch: () => unknown;
+}
+
+/** TableSection reads one service path. */
+export function TableSection<T>({ path, read, recover, ...props }: TableSectionProps<T>) {
+  const query = useServiceRead<T>(path, props.everySeconds, { read, recover });
+  return <ReadTable query={query} {...props} />;
+}
+
+/** ReadTable shows a read as a table. A section that reads several routes
+ * combines them into one Read and uses this. */
+export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setView }: Omit<TableSectionProps<T>, "path" | "read" | "recover"> & { query: Read<T> }) {
   const pane = useMemo(() => (query.data === undefined ? undefined : toPane(query.data, new Date(query.dataUpdatedAt))), [query.data, query.dataUpdatedAt, toPane]);
   const table = useDataTable(pane ?? noPane, view, setView);
   const rows = visibleRows(table);
@@ -42,7 +65,10 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
     return () => select(undefined);
   }, [cursorRow, opened, select]);
 
+  // list is the scrolling table: the cursor scrolls rows into it, and new rows
+  // arriving above keep the place of those in view.
   const list = useRef<HTMLDivElement>(null);
+  useKeepPlace(list, pane);
   const detail = useRef<HTMLElement>(null);
   // moveTo puts the cursor on row i of what is shown, focuses it and scrolls
   // it into view.
@@ -154,7 +180,7 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
           table={table}
           pane={pane}
           opened={view.row}
-          onOpen={(key) => setView({ row: key }, true)}
+          onOpen={onOpen ?? ((key) => setView({ row: key }, true))}
           cursor={cursorRow?.key}
           onCursor={setCursor}
           rowMenu={actions.length > 0 ? rowMenu : undefined}
@@ -197,7 +223,21 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
         <ActionMenu actions={actions.filter((a) => !a.needsRow)} row={opened} label="Actions on this page" text="Actions" />
       </div>
       <div className="flex min-h-0 flex-1">
-        <div ref={list} className={cn("min-h-0 min-w-0 flex-1 overflow-auto", view.row !== undefined && "hidden lg:block")}>
+        <div ref={list} className={cn("min-h-0 min-w-0 flex-1 overflow-auto [overflow-anchor:none]", view.row !== undefined && "hidden lg:block")}>
+          {pane?.head && <Facts facts={pane.head} className="border-b p-3" />}
+          {pane?.headLines && pane.headLines.length > 0 && (
+            <div className="space-y-0.5 border-b px-3 py-2">
+              {pane.headLines.map((line, i) => (
+                <p key={i}>
+                  {line.map((piece, j) => (
+                    <span key={j} className={toneClass[piece.tone ?? "none"]}>
+                      {piece.text}
+                    </span>
+                  ))}
+                </p>
+              ))}
+            </div>
+          )}
           {body}
         </div>
         {view.row !== undefined && (

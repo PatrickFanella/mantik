@@ -1,0 +1,323 @@
+{
+  "admissions": [
+    {
+      "key": "ftr-2026-12-13-aaaaaaaaaaaa",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797174000
+        },
+        {
+          "text": "trial-book",
+          "tone": "none"
+        },
+        {
+          "text": "1",
+          "tone": "none",
+          "num": 1
+        },
+        {
+          "text": "2",
+          "tone": "none",
+          "num": 2
+        },
+        {
+          "text": "2",
+          "tone": "none",
+          "num": 2
+        },
+        {
+          "text": "3",
+          "tone": "none",
+          "num": 3
+        }
+      ]
+    },
+    {
+      "key": "ftr-2026-12-12-bbbbbbbbbbbb",
+      "cells": [
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797087600
+        },
+        {
+          "text": "trial-book",
+          "tone": "none"
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        },
+        {
+          "text": "1",
+          "tone": "none",
+          "num": 1
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        }
+      ]
+    }
+  ],
+  "now": "2026-12-14T15:00:00Z",
+  "trials": [
+    {
+      "key": "t-wait",
+      "cells": [
+        {
+          "text": "Momentum",
+          "tone": "none"
+        },
+        {
+          "text": "waiting",
+          "tone": "dim"
+        },
+        {
+          "text": "NVDA",
+          "tone": "none"
+        },
+        {
+          "text": "nothing",
+          "tone": "none"
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        },
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1797346800
+        }
+      ]
+    },
+    {
+      "key": "t-run",
+      "cells": [
+        {
+          "text": "Dip buyer",
+          "tone": "none"
+        },
+        {
+          "text": "running",
+          "tone": "good"
+        },
+        {
+          "text": "AAPL MSFT",
+          "tone": "none"
+        },
+        {
+          "text": "3.5 AAPL, 1 MSFT",
+          "tone": "none"
+        },
+        {
+          "text": "4",
+          "tone": "none",
+          "num": 4
+        },
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1796742000
+        }
+      ]
+    },
+    {
+      "key": "t-unknown",
+      "cells": [
+        {
+          "text": "Gap fade",
+          "tone": "none"
+        },
+        {
+          "text": "unknown",
+          "tone": "bad"
+        },
+        {
+          "text": "QQQ",
+          "tone": "none"
+        },
+        {
+          "text": "nothing",
+          "tone": "none"
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        },
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1794754800
+        }
+      ]
+    },
+    {
+      "key": "t-qual",
+      "cells": [
+        {
+          "text": "Golden cross",
+          "tone": "none"
+        },
+        {
+          "text": "qualified",
+          "tone": "good"
+        },
+        {
+          "text": "SPY",
+          "tone": "none"
+        },
+        {
+          "text": "12 SPY",
+          "tone": "none"
+        },
+        {
+          "text": "40",
+          "tone": "none",
+          "num": 40
+        },
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1792162800
+        }
+      ]
+    },
+    {
+      "key": "t-open-orders",
+      "cells": [
+        {
+          "text": "Pullback",
+          "tone": "none"
+        },
+        {
+          "text": "closing",
+          "tone": "warn"
+        },
+        {
+          "text": "AMD",
+          "tone": "none"
+        },
+        {
+          "text": "nothing",
+          "tone": "none"
+        },
+        {
+          "text": "90",
+          "tone": "none",
+          "num": 90
+        },
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1787756400
+        }
+      ]
+    },
+    {
+      "key": "t-close",
+      "cells": [
+        {
+          "text": "Breakout",
+          "tone": "none"
+        },
+        {
+          "text": "closing",
+          "tone": "warn"
+        },
+        {
+          "text": "TSLA",
+          "tone": "none"
+        },
+        {
+          "text": "0 TSLA",
+          "tone": "none"
+        },
+        {
+          "text": "120",
+          "tone": "none",
+          "num": 120
+        },
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1780844400
+        }
+      ]
+    },
+    {
+      "key": "t-fin",
+      "cells": [
+        {
+          "text": "Mean reversion",
+          "tone": "none"
+        },
+        {
+          "text": "finished",
+          "tone": "dim"
+        },
+        {
+          "text": "KO PEP PG",
+          "tone": "none"
+        },
+        {
+          "text": "nothing",
+          "tone": "none"
+        },
+        {
+          "text": "70",
+          "tone": "none",
+          "num": 70
+        },
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1772204400
+        }
+      ]
+    },
+    {
+      "key": "t-nobook",
+      "cells": [
+        {
+          "text": "Orphan",
+          "tone": "none"
+        },
+        {
+          "text": "finished",
+          "tone": "dim"
+        },
+        {
+          "text": "IWM",
+          "tone": "none"
+        },
+        {
+          "text": "nothing",
+          "tone": "none"
+        },
+        {
+          "text": "0",
+          "tone": "none",
+          "num": 0
+        },
+        {
+          "text": "",
+          "tone": "dim",
+          "num": 1763564400
+        }
+      ]
+    }
+  ]
+}

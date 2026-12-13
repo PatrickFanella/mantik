@@ -3,7 +3,19 @@
 import { useQuery } from "@tanstack/react-query";
 
 /** ServiceError is a failed read, in the reader's words. */
-export class ServiceError extends Error {}
+export class ServiceError extends Error {
+  constructor(
+    message: string,
+    /** status is the HTTP status of the answer, when there was one. */
+    readonly status?: number,
+    /** code is the answer's error code, such as service_unreachable. */
+    readonly code?: string,
+    /** detail is the answer's own error text. */
+    readonly detail?: string,
+  ) {
+    super(message);
+  }
+}
 
 /** browser holds what tests replace: leaving the app for the sign-in page. */
 export const browser = {
@@ -17,6 +29,9 @@ type Failure = { error?: string; code?: string } | undefined;
 // readable words a failed answer like the terminal app's readable() does.
 function readable(status: number, body: Failure): string {
   if (body?.code === "service_unreachable") return "The Mantik service cannot be reached.";
+  // A local route that could not read this machine says why in its own words.
+  if (body?.code === "host_unreadable" && body.error) return body.error;
+  if (body?.code === "unknown_unit") return "That is not one of Mantik's services.";
   if (status === 401 || status === 403) return "The Mantik service refused mantik web. Check the service token mantik web reads.";
   if (status === 404 && !body?.error) return "The running Mantik service does not offer this. It may be an older version.";
   if (body?.error) return `The Mantik service said: ${body.error}`;
@@ -39,7 +54,7 @@ export async function readService<T>(path: string, signal?: AbortSignal): Promis
       browser.signIn();
       throw new ServiceError("The session has ended. Sign in again.");
     }
-    throw new ServiceError(readable(res.status, body));
+    throw new ServiceError(readable(res.status, body), res.status, body?.code, body?.error);
   }
   try {
     return (await res.json()) as T;
@@ -48,12 +63,32 @@ export async function readService<T>(path: string, signal?: AbortSignal): Promis
   }
 }
 
+/** ReadOptions change how useServiceRead reads. */
+export interface ReadOptions<T> {
+  /** read replaces the single GET when a section needs more than one request. */
+  read?: (path: string, signal?: AbortSignal) => Promise<T>;
+  /** recover may turn a failed read into an answer, as the terminal app does
+   * for a 404 that means "not configured", or throw a better error; it makes
+   * the read its own query. */
+  recover?: (err: ServiceError) => T | undefined;
+}
+
 /** useServiceRead reads path now and again every everySeconds while the page
  * is visible. A failed read keeps the last answer. */
-export function useServiceRead<T>(path: string, everySeconds: number) {
+export function useServiceRead<T>(path: string, everySeconds: number, { read, recover }: ReadOptions<T> = {}) {
   return useQuery({
-    queryKey: [path],
-    queryFn: ({ signal }) => readService<T>(path, signal),
+    // A section with its own read, or one that recovers, must not share its
+    // answer with a plain read of the same path.
+    queryKey: [path, ...(read ? ["joined"] : []), ...(recover ? ["recovered"] : [])],
+    queryFn: async ({ signal }) => {
+      try {
+        return await (read ?? readService<T>)(path, signal);
+      } catch (err) {
+        const answer = err instanceof ServiceError ? recover?.(err) : undefined;
+        if (answer === undefined) throw err;
+        return answer;
+      }
+    },
     refetchInterval: everySeconds * 1000,
     retry: false,
   });
