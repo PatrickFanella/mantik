@@ -1,0 +1,282 @@
+{
+  "lists": [
+    {
+      "name": "cases",
+      "path": "/v1/cases",
+      "list": "routing",
+      "newest_first": true,
+      "empty": "No research case is open.",
+      "columns": [
+        {
+          "title": "Case",
+          "path": "id"
+        },
+        {
+          "title": "Started by",
+          "width": 22,
+          "optional": true,
+          "path": "owner"
+        },
+        {
+          "title": "Status",
+          "width": 10,
+          "path": "status"
+        },
+        {
+          "title": "Matches",
+          "width": 8,
+          "right": true,
+          "optional": true,
+          "path": "match_count"
+        },
+        {
+          "title": "Updated",
+          "width": 13,
+          "path": "updated_at"
+        }
+      ],
+      "answer": {
+        "mode": "paper",
+        "fixture": {
+          "id": "fixture"
+        },
+        "routing": [
+          {
+            "id": "case-1",
+            "owner": "social:bluesky:alice",
+            "case_key": "AAPL",
+            "status": "open",
+            "opened_at": "2026-12-10T14:30:00Z",
+            "updated_at": "2026-12-10T15:00:00Z",
+            "match_count": 3
+          },
+          {
+            "id": "case-2",
+            "owner": "sec:form4",
+            "status": "resolved",
+            "opened_at": "2026-12-11T14:30:00Z",
+            "updated_at": "2026-12-11T16:00:00Z",
+            "match_count": 12
+          },
+          {
+            "id": "case-3",
+            "owner": "",
+            "status": "Failed",
+            "opened_at": "2026-12-12T14:30:00Z",
+            "updated_at": "0001-01-01T00:00:00Z",
+            "match_count": 0
+          },
+          {
+            "id": "case-1",
+            "owner": "social:bluesky:bob",
+            "status": "pending",
+            "updated_at": "2026-12-12T20:00:00Z",
+            "match_count": "n/a"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cases, none",
+      "path": "/v1/cases",
+      "list": "routing",
+      "newest_first": true,
+      "empty": "No research case is open.",
+      "columns": [
+        {
+          "title": "Case",
+          "path": "id"
+        },
+        {
+          "title": "Started by",
+          "width": 22,
+          "optional": true,
+          "path": "owner"
+        },
+        {
+          "title": "Status",
+          "width": 10,
+          "path": "status"
+        },
+        {
+          "title": "Matches",
+          "width": 8,
+          "right": true,
+          "optional": true,
+          "path": "match_count"
+        },
+        {
+          "title": "Updated",
+          "width": 13,
+          "path": "updated_at"
+        }
+      ],
+      "answer": {
+        "mode": "paper",
+        "routing": []
+      }
+    },
+    {
+      "name": "news cases",
+      "path": "/v1/news-cases",
+      "list": "cases",
+      "newest_first": true,
+      "empty": "No news case is retained.",
+      "answer": {
+        "cases": [
+          {
+            "id": "news-1",
+            "state": "open",
+            "symbol": "NVDA",
+            "headline": "A short headline",
+            "updated_at": "2026-12-10T14:30:00Z"
+          },
+          {
+            "id": "news-2",
+            "state": "resolved",
+            "symbol": "AMD",
+            "headline": "Another",
+            "updated_at": "2026-12-11T14:30:00Z"
+          },
+          {
+            "id": "news-3",
+            "state": "failed",
+            "symbol": "INTC",
+            "headline": "A third",
+            "updated_at": "2026-12-12T14:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "news cases, none",
+      "path": "/v1/news-cases",
+      "list": "cases",
+      "newest_first": true,
+      "empty": "No news case is retained.",
+      "answer": {
+        "cases": null
+      }
+    },
+    {
+      "name": "questions",
+      "path": "/v1/hypotheses",
+      "list": "questions",
+      "newest_first": true,
+      "empty": "No research question is retained.",
+      "answer": {
+        "questions": [
+          {
+            "id": "q-1",
+            "status": "open",
+            "question": "Does the gap close?",
+            "stocks": [
+              "SPY"
+            ],
+            "created_at": "2026-12-09T09:00:00Z"
+          },
+          {
+            "id": "q-2",
+            "status": "answered",
+            "question": "Do filings lead price?",
+            "created_at": "2026-12-10T09:00:00Z"
+          },
+          {
+            "id": "q-3",
+            "status": "open",
+            "question": "Is volume enough?",
+            "created_at": "2026-12-11T09:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "questions, one record",
+      "path": "/v1/hypotheses",
+      "list": "questions",
+      "newest_first": true,
+      "empty": "No research question is retained.",
+      "answer": {
+        "questions": [
+          {
+            "id": "q-1",
+            "status": "open"
+          }
+        ]
+      }
+    },
+    {
+      "name": "methods",
+      "path": "/v1/library",
+      "list": "methods",
+      "empty": "The service has no methods.",
+      "columns": [
+        {
+          "title": "Method",
+          "path": "id"
+        },
+        {
+          "title": "Kind",
+          "width": 12,
+          "path": "definition.entry.kind"
+        },
+        {
+          "title": "Evidence",
+          "width": 24,
+          "optional": true,
+          "path": "definition.entry.evidenceclass"
+        }
+      ],
+      "answer": {
+        "methods": [
+          {
+            "id": "gap-fade",
+            "definition": {
+              "entry": {
+                "kind": "signal",
+                "evidenceclass": "backtest"
+              }
+            }
+          },
+          {
+            "id": "insider-buy",
+            "definition": {
+              "entry": {
+                "kind": "filter",
+                "evidenceclass": "forward"
+              }
+            }
+          },
+          {
+            "id": "bare"
+          },
+          {
+            "id": "gap-fade",
+            "definition": {
+              "entry": {
+                "kind": "signal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "trials": [
+    {
+      "family": "gap-fade",
+      "starts": 3,
+      "last": "2026-12-12T14:30:00Z"
+    },
+    {
+      "family": "insider-buy",
+      "starts": 12,
+      "last": "2026-12-10T09:00:00Z"
+    },
+    {
+      "family": "family\twith  odd​ text",
+      "starts": 0,
+      "last": "0001-01-01T00:00:00Z"
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { appKeys, oneStock } from "./keys";
-import type { Action, Confirmation } from "./types";
+import type { Action, Ask, Confirmation } from "./types";
 
 function KeyList({ keys }: { keys: [string, string][] }) {
   return (
@@ -68,6 +68,55 @@ export function StockDialog({ onGo, onClose }: { onGo: (symbol: string) => void;
           )}
           <DialogFooter>
             <Button type="submit">Go</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** AskDialog asks for one line of text. The form's submit refuses a line by
+ * returning what is wrong, which is shown and keeps the box open. */
+export function AskDialog({ form, onClose }: { form: Ask; onClose: () => void }) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string>();
+  const id = useId();
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogTitle className="text-tone-title">{form.title}</DialogTitle>
+        <form
+          className="grid gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const problem = form.submit(text);
+            if (problem) setError(problem);
+            else onClose();
+          }}
+        >
+          <label htmlFor={id} className="font-semibold text-tone-label">
+            {form.label}
+          </label>
+          <Input
+            id={id}
+            className="font-mono"
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder={form.placeholder}
+            aria-invalid={error !== undefined}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          {form.intro && <DialogDescription>{form.intro}</DialogDescription>}
+          {error && (
+            <p role="alert" className="text-tone-bad">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button type="submit">Open</Button>
           </DialogFooter>
         </form>
       </DialogContent>
