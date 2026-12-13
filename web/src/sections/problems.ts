@@ -70,6 +70,6 @@ export function problemsPane(page: domain.ExceptionPage, now: Date): Pane {
     ],
     rows,
     empty: "No problem has been recorded.",
-    head: page.has_more ? [[{ text: "These are 100 of the recorded problems. The rest are in Records.", tone: "dim" }]] : undefined,
+    headLines: page.has_more ? [[{ text: "These are 100 of the recorded problems. The rest are in Records.", tone: "dim" }]] : undefined,
   };
 }

@@ -26,7 +26,7 @@ describe("problemsPane", () => {
     expect(rows(none)).toEqual(expected.none.rows);
     const pane = problemsPane(none, new Date());
     expect(pane.empty).toBe("No problem has been recorded.");
-    expect(pane.head).toBeUndefined();
+    expect(pane.headLines).toBeUndefined();
   });
 
   it("has the terminal app's columns, with Part the one a phone hides", () => {
@@ -37,8 +37,8 @@ describe("problemsPane", () => {
 
   it("says when the list is cut at 100, as the terminal app does", () => {
     const pane = problemsPane(page, new Date());
-    expect(pane.head?.map((l) => l.map((p) => p.text).join(""))).toEqual(expected.some.head);
-    expect(pane.head?.[0][0].tone).toBe("dim");
+    expect(pane.headLines?.map((l) => l.map((p) => p.text).join(""))).toEqual(expected.some.headLines);
+    expect(pane.headLines?.[0][0].tone).toBe("dim");
   });
 
   it("opens a row to the whole record under the problem's name", () => {

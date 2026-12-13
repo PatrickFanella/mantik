@@ -1,6 +1,6 @@
 {
   "no-rates": {
-    "head": [],
+    "headLines": [],
     "rows": [
       {
         "key": "SPY",
@@ -27,11 +27,11 @@
     ]
   },
   "none": {
-    "head": [],
+    "headLines": [],
     "rows": []
   },
   "rates": {
-    "head": [
+    "headLines": [
       "Cash rate DTB3: 3.6% on 2026-12-10 (1.3K days)",
       "Cash rate SOFR: 3.65% on 2026-12-11 (1 day)",
       "Cash rate FEDFUNDS: 4% on 2026-12-01 (2 days)",
