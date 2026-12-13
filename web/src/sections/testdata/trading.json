@@ -1,0 +1,935 @@
+{
+  "decisions": {
+    "all": {
+      "columns": [
+        {
+          "title": "Record",
+          "width": 12,
+          "right": false,
+          "optional": false
+        },
+        {
+          "title": "ID",
+          "width": 0,
+          "right": false,
+          "optional": false
+        },
+        {
+          "title": "Action",
+          "width": 14,
+          "right": false,
+          "optional": true
+        },
+        {
+          "title": "When",
+          "width": 13,
+          "right": false,
+          "optional": false
+        }
+      ],
+      "empty": "No decision is finalized yet. Open trading windows and their decisions appear here.",
+      "rows": [
+        {
+          "key": "attribution",
+          "cells": [
+            {
+              "text": "attribution",
+              "tone": "none"
+            },
+            {
+              "text": "attr-1",
+              "tone": "none"
+            },
+            {
+              "text": "blocked",
+              "tone": "bad"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796810400
+            }
+          ]
+        },
+        {
+          "key": "outcome #2",
+          "cells": [
+            {
+              "text": "outcome",
+              "tone": "none"
+            },
+            {
+              "text": "out-1",
+              "tone": "none"
+            },
+            {
+              "text": "pending",
+              "tone": "warn"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797094800
+            }
+          ]
+        },
+        {
+          "key": "outcome",
+          "cells": [
+            {
+              "text": "outcome",
+              "tone": "none"
+            },
+            {
+              "text": "out-1",
+              "tone": "none"
+            },
+            {
+              "text": "filled",
+              "tone": "good"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797091200
+            }
+          ]
+        },
+        {
+          "key": "decision #4",
+          "cells": [
+            {
+              "text": "decision",
+              "tone": "none"
+            },
+            {
+              "text": "—",
+              "tone": "dim"
+            },
+            {
+              "text": "3",
+              "tone": "none",
+              "num": 3
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": -62135596800
+            }
+          ]
+        },
+        {
+          "key": "decision #3",
+          "cells": [
+            {
+              "text": "decision",
+              "tone": "none"
+            },
+            {
+              "text": "cmd-3",
+              "tone": "none"
+            },
+            {
+              "text": "sell",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796893200
+            }
+          ]
+        },
+        {
+          "key": "decision #2",
+          "cells": [
+            {
+              "text": "decision",
+              "tone": "none"
+            },
+            {
+              "text": "dec-2",
+              "tone": "none"
+            },
+            {
+              "text": "failed",
+              "tone": "bad"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797085800
+            }
+          ]
+        },
+        {
+          "key": "decision",
+          "cells": [
+            {
+              "text": "decision",
+              "tone": "none"
+            },
+            {
+              "text": "dec-1",
+              "tone": "none"
+            },
+            {
+              "text": "buy",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797001200
+            }
+          ]
+        }
+      ]
+    },
+    "missing": {
+      "columns": [
+        {
+          "title": "Record",
+          "width": 12,
+          "right": false,
+          "optional": false
+        },
+        {
+          "title": "ID",
+          "width": 0,
+          "right": false,
+          "optional": false
+        },
+        {
+          "title": "Action",
+          "width": 14,
+          "right": false,
+          "optional": true
+        },
+        {
+          "title": "When",
+          "width": 13,
+          "right": false,
+          "optional": false
+        }
+      ],
+      "empty": "No decision is finalized yet. Open trading windows and their decisions appear here.",
+      "rows": [
+        {
+          "key": "decision #4",
+          "cells": [
+            {
+              "text": "decision",
+              "tone": "none"
+            },
+            {
+              "text": "—",
+              "tone": "dim"
+            },
+            {
+              "text": "3",
+              "tone": "none",
+              "num": 3
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": -62135596800
+            }
+          ]
+        },
+        {
+          "key": "decision #3",
+          "cells": [
+            {
+              "text": "decision",
+              "tone": "none"
+            },
+            {
+              "text": "cmd-3",
+              "tone": "none"
+            },
+            {
+              "text": "sell",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1796893200
+            }
+          ]
+        },
+        {
+          "key": "decision #2",
+          "cells": [
+            {
+              "text": "decision",
+              "tone": "none"
+            },
+            {
+              "text": "dec-2",
+              "tone": "none"
+            },
+            {
+              "text": "failed",
+              "tone": "bad"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797085800
+            }
+          ]
+        },
+        {
+          "key": "decision",
+          "cells": [
+            {
+              "text": "decision",
+              "tone": "none"
+            },
+            {
+              "text": "dec-1",
+              "tone": "none"
+            },
+            {
+              "text": "buy",
+              "tone": "none"
+            },
+            {
+              "text": "",
+              "tone": "dim",
+              "num": 1797001200
+            }
+          ]
+        }
+      ]
+    },
+    "none": {
+      "columns": [
+        {
+          "title": "Record",
+          "width": 12,
+          "right": false,
+          "optional": false
+        },
+        {
+          "title": "ID",
+          "width": 0,
+          "right": false,
+          "optional": false
+        },
+        {
+          "title": "Action",
+          "width": 14,
+          "right": false,
+          "optional": true
+        },
+        {
+          "title": "When",
+          "width": 13,
+          "right": false,
+          "optional": false
+        }
+      ],
+      "empty": "No decision is finalized yet. Open trading windows and their decisions appear here.",
+      "rows": []
+    },
+    "odd": {
+      "columns": [
+        {
+          "title": "Record",
+          "width": 12,
+          "right": false,
+          "optional": false
+        },
+        {
+          "title": "ID",
+          "width": 0,
+          "right": false,
+          "optional": false
+        },
+        {
+          "title": "Action",
+          "width": 14,
+          "right": false,
+          "optional": true
+        },
+        {
+          "title": "When",
+          "width": 13,
+          "right": false,
+          "optional": false
+        }
+      ],
+      "empty": "No decision is finalized yet. Open trading windows and their decisions appear here.",
+      "rows": []
+    }
+  },
+  "gates": {
+    "columns": [
+      {
+        "title": "Test",
+        "width": 0,
+        "right": false,
+        "optional": false
+      },
+      {
+        "title": "Result",
+        "width": 12,
+        "right": false,
+        "optional": false
+      },
+      {
+        "title": "Strategy",
+        "width": 18,
+        "right": false,
+        "optional": false
+      },
+      {
+        "title": "Declared",
+        "width": 13,
+        "right": false,
+        "optional": true
+      },
+      {
+        "title": "Stocks",
+        "width": 12,
+        "right": false,
+        "optional": true
+      }
+    ],
+    "empty": "No strategy has been tested yet.",
+    "rows": [
+      {
+        "key": "gate-passed",
+        "cells": [
+          {
+            "text": "gate-passed",
+            "tone": "none"
+          },
+          {
+            "text": "passed",
+            "tone": "good"
+          },
+          {
+            "text": "tom-spy",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797101040
+          },
+          {
+            "text": "SPY QQQ",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "gate-failed",
+        "cells": [
+          {
+            "text": "gate-failed",
+            "tone": "none"
+          },
+          {
+            "text": "not qualified",
+            "tone": "none"
+          },
+          {
+            "text": "cpi-filter",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796849040
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "gate-rejected",
+        "cells": [
+          {
+            "text": "gate-rejected",
+            "tone": "none"
+          },
+          {
+            "text": "rejected",
+            "tone": "bad"
+          },
+          {
+            "text": "x",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796762640
+          },
+          {
+            "text": "",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "gate-undecided",
+        "cells": [
+          {
+            "text": "gate-undecided",
+            "tone": "none"
+          },
+          {
+            "text": "not decided",
+            "tone": "warn"
+          },
+          {
+            "text": "—",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796676240
+          },
+          {
+            "text": "IWM",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "ideas": {
+    "columns": [
+      {
+        "title": "Idea",
+        "width": 18,
+        "right": false,
+        "optional": false
+      },
+      {
+        "title": "State",
+        "width": 16,
+        "right": false,
+        "optional": false
+      },
+      {
+        "title": "Claim",
+        "width": 0,
+        "right": false,
+        "optional": false
+      }
+    ],
+    "empty": "No strategy idea is registered.",
+    "rows": [
+      {
+        "key": "alpha-2026-12/not-yet",
+        "cells": [
+          {
+            "text": "not-yet",
+            "tone": "none"
+          },
+          {
+            "text": "not tested",
+            "tone": "none"
+          },
+          {
+            "text": "Nothing has run.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "alpha-2026-12/ran-failed",
+        "cells": [
+          {
+            "text": "ran-failed",
+            "tone": "none"
+          },
+          {
+            "text": "not qualified",
+            "tone": "none"
+          },
+          {
+            "text": "It ran and failed.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "alpha-2026-12/ran-error",
+        "cells": [
+          {
+            "text": "ran-error",
+            "tone": "none"
+          },
+          {
+            "text": "error",
+            "tone": "bad"
+          },
+          {
+            "text": "It ran and broke.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "alpha-2026-12/running",
+        "cells": [
+          {
+            "text": "running",
+            "tone": "none"
+          },
+          {
+            "text": "running",
+            "tone": "warn"
+          },
+          {
+            "text": "It is running.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "alpha-2026-12/spent-before",
+        "cells": [
+          {
+            "text": "spent-before",
+            "tone": "none"
+          },
+          {
+            "text": "tested",
+            "tone": "dim"
+          },
+          {
+            "text": "It ran before the registry.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "alpha-2026-12/spent-and-run",
+        "cells": [
+          {
+            "text": "spent-and-run",
+            "tone": "none"
+          },
+          {
+            "text": "passed",
+            "tone": "good"
+          },
+          {
+            "text": "It ran before and again.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "beta-2026-12/held",
+        "cells": [
+          {
+            "text": "held",
+            "tone": "none"
+          },
+          {
+            "text": "on hold",
+            "tone": "warn"
+          },
+          {
+            "text": "It waits for data.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "beta-2026-12/replaced",
+        "cells": [
+          {
+            "text": "replaced",
+            "tone": "none"
+          },
+          {
+            "text": "replaced",
+            "tone": "dim"
+          },
+          {
+            "text": "A runnable idea took its place.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "beta-2026-12/ran-failed",
+        "cells": [
+          {
+            "text": "ran-failed",
+            "tone": "none"
+          },
+          {
+            "text": "not tested",
+            "tone": "none"
+          },
+          {
+            "text": "Same name, another programme.",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "beta-2026-12/tabbed",
+        "cells": [
+          {
+            "text": "tabbed",
+            "tone": "none"
+          },
+          {
+            "text": "not tested",
+            "tone": "none"
+          },
+          {
+            "text": "Text with odd spaces and a line.",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "windows": {
+    "columns": [
+      {
+        "title": "Window",
+        "width": 0,
+        "right": false,
+        "optional": false
+      },
+      {
+        "title": "State",
+        "width": 20,
+        "right": false,
+        "optional": false
+      },
+      {
+        "title": "Closes",
+        "width": 12,
+        "right": false,
+        "optional": false
+      },
+      {
+        "title": "Strategy",
+        "width": 18,
+        "right": false,
+        "optional": true
+      },
+      {
+        "title": "Opens",
+        "width": 12,
+        "right": false,
+        "optional": true
+      },
+      {
+        "title": "Kind",
+        "width": 10,
+        "right": false,
+        "optional": true
+      }
+    ],
+    "empty": "No trading window is declared.",
+    "rows": [
+      {
+        "key": "rehearsal-window-3",
+        "cells": [
+          {
+            "text": "rehearsal-window-3",
+            "tone": "none"
+          },
+          {
+            "text": "opens in 30 hours",
+            "tone": "warn"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1812660240
+          },
+          {
+            "text": "spy-probe",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797216240
+          },
+          {
+            "text": "rehearsal",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "window-open",
+        "cells": [
+          {
+            "text": "window-open",
+            "tone": "none"
+          },
+          {
+            "text": "open",
+            "tone": "good"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1802292240
+          },
+          {
+            "text": "tom-spy",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1794516240
+          },
+          {
+            "text": "qualifying",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "window-closing",
+        "cells": [
+          {
+            "text": "window-closing",
+            "tone": "none"
+          },
+          {
+            "text": "closing its holdings",
+            "tone": "warn"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1796676240
+          },
+          {
+            "text": "cpi-filter",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1789332240
+          },
+          {
+            "text": "qualifying",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "window-opens-soon",
+        "cells": [
+          {
+            "text": "window-opens-soon",
+            "tone": "none"
+          },
+          {
+            "text": "opens in 41 minutes",
+            "tone": "warn"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1804884240
+          },
+          {
+            "text": "tbill-filter",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1797110640
+          },
+          {
+            "text": "qualifying",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "window-finished",
+        "cells": [
+          {
+            "text": "window-finished",
+            "tone": "none"
+          },
+          {
+            "text": "finished",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1779828240
+          },
+          {
+            "text": "old-idea",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1772052240
+          },
+          {
+            "text": "qualifying",
+            "tone": "none"
+          }
+        ]
+      },
+      {
+        "key": "window-replaced",
+        "cells": [
+          {
+            "text": "window-replaced",
+            "tone": "none"
+          },
+          {
+            "text": "replaced",
+            "tone": "dim"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1800564240
+          },
+          {
+            "text": "tom-spy",
+            "tone": "none"
+          },
+          {
+            "text": "",
+            "tone": "dim",
+            "num": 1792788240
+          },
+          {
+            "text": "qualifying",
+            "tone": "none"
+          }
+        ]
+      }
+    ]
+  }
+}

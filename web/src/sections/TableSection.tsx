@@ -26,8 +26,23 @@ interface TableSectionProps<T> extends SectionProps {
   recover?: (err: ServiceError) => T | undefined;
 }
 
-export function TableSection<T>({ path, read, toPane, recover, everySeconds, view, setView }: TableSectionProps<T>) {
-  const query = useServiceRead<T>(path, everySeconds, { read, recover });
+/** Read is what a table needs to know of a read: a TanStack query result fits. */
+export interface Read<T> {
+  data: T | undefined;
+  error: Error | null;
+  dataUpdatedAt: number;
+  refetch: () => unknown;
+}
+
+/** TableSection reads one service path. */
+export function TableSection<T>({ path, read, recover, ...props }: TableSectionProps<T>) {
+  const query = useServiceRead<T>(path, props.everySeconds, { read, recover });
+  return <ReadTable query={query} {...props} />;
+}
+
+/** ReadTable shows a read as a table. A section that reads several routes
+ * combines them into one Read and uses this. */
+export function ReadTable<T>({ query, toPane, everySeconds, view, setView }: Omit<TableSectionProps<T>, "path" | "read" | "recover"> & { query: Read<T> }) {
   const pane = useMemo(() => (query.data === undefined ? undefined : toPane(query.data, new Date(query.dataUpdatedAt))), [query.data, query.dataUpdatedAt, toPane]);
   const table = useDataTable(pane ?? noPane, view, setView);
   const rows = visibleRows(table);
