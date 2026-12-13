@@ -6,10 +6,10 @@ browser signs in to `mantik web`, and `mantik web` adds the token when it
 forwards a read to the service. [ADR-0004](../adr/0004-web-frontend.md)
 records why. The app is a React and TypeScript single-page app built with Vite
 and embedded in the binary (roadmap #333). It has the terminal app's tabs and
-sections; so far Home, the Portfolio and Social tabs, every Trading section but
-Collector, Research › Investigations and Daily briefs, and System › Health,
-Problems, Data and Activity show data, and each stock has a page. The other
-sections say they are not in the web app yet.
+sections; so far Home, the Portfolio, Social and Records tabs, every Trading
+section but Collector, Research › Investigations and Daily briefs, and System ›
+Health, Problems, Data and Activity show data, and each stock has a page. The
+other sections say they are not in the web app yet.
 
 ## Running it
 
@@ -118,6 +118,7 @@ device shows the same view:
 | `sort`, `desc` | The column id the rows are sorted by, and `desc=1` for largest first. Without `sort` the rows keep the order the section gives them, as the terminal app does before `s`. |
 | `row` | The opened row's key. |
 | `book` | The paper book that Portfolio's Paper book, Fills and Deposits show (see Portfolio). Without it they show the first book the service lists. |
+| `path` | Only on Records › Opened: the service path it shows, such as `path=%2Fv1%2Fcases`. |
 
 Values are plain text, not JSON. Typing a filter or sorting replaces the
 browser's history entry; opening a row adds one, so Back closes it.
@@ -524,6 +525,57 @@ scrolls by the height of the new rows, so the rows in view do not move. A
 reader at the top sees the new rows arrive. An opened event that falls out of
 the 100 shown says so.
 
+### Records › All records
+
+The same list as the terminal app's Records › All records: each catalogue the
+service publishes, in the reader's words, with its service path. It comes from
+[`GET /api/record-lists`](#get-apirecord-lists), which serves the Go list in
+`internal/recordlists` that the terminal app also reads, so the two cannot
+differ. Both read it once an hour. Pressing a
+row opens that catalogue under Opened (the terminal app's Enter), and Back
+returns to the list. The terminal app's `enter` and `o` keys are not bound in
+the web app yet.
+
+### Records › Opened
+
+Any service path as a table, or as one record when its answer is not a list.
+The path is in the URL (`/records/list?path=%2Fv1%2Fcases`), so Back and a
+reload show the same answer, and the page reads it every minute. Type a path
+above the table and press **Open** to see another; that adds a history entry
+and clears the filter, the sort and the opened row.
+
+- A path must start with `/v1/`. Anything else is refused in the page, with
+  "A service path starts with /v1/.", before any request, whether it was typed
+  or came from the URL. The page reads the path as the browser does, so
+  `/v1/../api/home` is refused too, and `/v1/a/../b` is read as `/v1/b`.
+- The table is the answer's longest list of records (the first when two tie).
+  The line above it names the path and the list's field. The columns are
+  guessed from the list's first record, as the terminal app does (`guessColumns`):
+  an `id`, or a field that ends in `id`; a `status`, `state`, `action` or
+  `kind`; up to two short text fields; and a time. Columns after the first two
+  are hidden below 768 px. Rows keep the service's order. A repeated first cell
+  gets `#2`, `#3` and so on, and a few words (ready, failed, open, none) have a
+  tone. When the first cell is empty, the row's position names the row.
+- The rest of the answer is one more row, "everything else in this answer".
+- Any row opens in the field viewer, the same layout as System › Health.
+- An answer with no list of two or more records opens as a page: the whole
+  answer in the field viewer, titled with the path.
+- Text from the service is cleaned as the terminal app does: line breaks and
+  tabs become spaces, and control and invisible characters are dropped.
+
+`web/src/sections/records.ts` copies the terminal app's column guess.
+`TestWebRecordsFixture` writes answers of several shapes and Go's columns,
+keys, cells and tones for them to `web/src/sections/testdata/records.json`, and
+`records.test.ts` expects the same from the TypeScript. Rewrite them with
+`UPDATE_WEB_FIXTURES=1 go test -run TestWebRecordsFixture ./internal/cli`. Where
+the browser differs from Go:
+
+- It reads numbers as JavaScript does, so an integer above 2^53 loses its
+  last digits, and a number the service wrote with a trailing zero
+  (`1.50`) is shown as `1.5`. Go's encoder writes neither.
+- An object with keys that look like whole numbers (`"1"`, `"2"`) lists them
+  first, in numeric order.
+
 ## Sections and parity
 
 Three files keep the web app in step with the terminal app:
@@ -660,6 +712,19 @@ For both pairs:
 - Without `Config.StateDir` they answer `503 {"code":"no_state_directory"}`.
   `mantik web` sets it to the same state directory as the terminal app.
 
+### `GET /api/record-lists`
+
+The service's catalogues in the reader's words, from `recordlists.All()` in
+`internal/recordlists`, which the terminal app's Records › All records also
+reads. It does not read the service.
+
+```json
+{"lists": [{"title": "Research cases", "path": "/v1/cases"}, {"title": "Recorded problems", "path": "/v1/exceptions?limit=100"}]}
+```
+
+`lists` is in the order the terminal app shows. Each `path` starts with
+`/v1/` and can be read through the `/v1` forward.
+
 ## The app and its build
 
 The source is in `web/`: React, TypeScript, Vite, pnpm and Vitest, with
@@ -785,9 +850,9 @@ before the host firewall sees it, so the sign-in is what limits access.
 
 ## Not yet
 
-- Every section but Home, the Portfolio and Social tabs, every Trading section
-  but Collector, Research › Investigations and Daily briefs, and System ›
-  Health, Problems, Data and Activity, and every action.
+- Every section but Home, the Portfolio, Social and Records tabs, every Trading
+  section but Collector, Research › Investigations and Daily briefs, and
+  System › Health, Problems, Data and Activity, and every action.
 - The command palette and the terminal app's key bindings.
 - Local routes for logs and jobs, and for private files other than
   investigations and daily briefs.

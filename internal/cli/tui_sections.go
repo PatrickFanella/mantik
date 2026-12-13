@@ -19,6 +19,7 @@ import (
 	"git.subcult.tv/subculture-collective/mantik/internal/hostinfo"
 	"git.subcult.tv/subculture-collective/mantik/internal/overview"
 	"git.subcult.tv/subculture-collective/mantik/internal/programme"
+	"git.subcult.tv/subculture-collective/mantik/internal/recordlists"
 	"git.subcult.tv/subculture-collective/mantik/internal/service"
 	"git.subcult.tv/subculture-collective/mantik/internal/socialwatch"
 	"git.subcult.tv/subculture-collective/mantik/internal/storage"
@@ -1097,27 +1098,11 @@ func activityPane(items []any) tuiPane {
 
 // --- records -----------------------------------------------------------------
 
-// recordLists are the service's catalogues, in the reader's words.
-var recordLists = [][2]string{
-	{"Books, gates, windows and price history", "/v1/trading-records"}, {"Research cases", "/v1/cases"}, {"Recorded problems", "/v1/exceptions?limit=100"}, {"Activity", "/v1/activity?limit=100"},
-	{"Followed accounts and posts", "/v1/social-history"}, {"Research started from posts", "/v1/social-research-dispatches"}, {"How quickly posts arrive", "/v1/social-delay-profile"},
-	{"Insider filings, all stocks", "/v1/sec-market-filings"}, {"Research started from insider filings", "/v1/sec-market-research"},
-	{"Methods", "/v1/library"}, {"News cases", "/v1/news-cases"}, {"News extractions", "/v1/news-extractions"}, {"Local news captures", "/v1/news-local-captures"}, {"Switchyard news captures", "/v1/news-switchyard-captures"},
-	{"Research questions", "/v1/hypotheses"}, {"Research candidates", "/v1/candidates"}, {"Generated candidates", "/v1/generated-candidates"}, {"Candidate runs planned", "/v1/candidate-generation-intents"}, {"Candidate runs finished", "/v1/candidate-generation-outcomes"},
-	{"Candidate worker runs planned", "/v1/candidate-worker-intents"}, {"Candidate worker runs finished", "/v1/candidate-worker-outcomes"}, {"Admission reviews", "/v1/admission-reviews"},
-	{"Paper strategies", "/v1/paper-strategies"}, {"Paper decisions", "/v1/paper-decisions"}, {"Paper outcomes", "/v1/paper-outcomes"}, {"Paper attribution", "/v1/paper-attribution"}, {"Paper accounts", "/v1/paper-accounts"}, {"Decision reviews", "/v1/paper-decision-reviews"}, {"Decision review cases", "/v1/decision-review-cases"},
-	{"Paper evaluation plans", "/v1/paper-evaluation-declarations"}, {"Paper evaluation results", "/v1/paper-evaluation-assessments"}, {"Paper record archives", "/v1/paper-record-archives"},
-	{"Allocation rules", "/v1/allocation-policies"}, {"Allocation comparisons", "/v1/allocation-comparisons"}, {"Feed collectors", "/v1/feed-collectors"}, {"Feed archives", "/v1/feed-archives"}, {"Feed rules", "/v1/feed-readiness-policy"},
-	{"Corporate action sources", "/v1/corporate-action-sources"}, {"Corporate reference sources", "/v1/corporate-reference-sources"}, {"Health", "/v1/operations"}, {"Service status", "/v1/status"}, {"Supervision tools", "/v1/supervision/tools"}, {"Broker account", "/v1/broker-account"},
-	{"Market scans", "/v1/market/scans"},
-	{"Forward trials and their admission runs", "/v1/forward-trials"}, {"Theories with their checks, trials and outcomes", "/v1/theory-records"}, {"Theory outcomes by kind", "/v1/theory-outcomes"},
-}
-
 func loadRecordLists(_ context.Context, e *tuiEnv) (tuiPane, error) {
 	pane := tuiPane{columns: []tuiColumn{{title: "Records", width: 42}, {title: "Service path"}}}
-	for _, l := range recordLists {
-		pane.rows = append(pane.rows, tuiRow{key: l[1], value: l[1], cells: []tuiCell{textCell(l[0]), toneCell(l[1], toneDim)}, load: func() (func(int) []string, error) {
-			raw, err := e.raw(e.ctx, l[1], tuiSlower)
+	for _, l := range recordlists.All() {
+		pane.rows = append(pane.rows, tuiRow{key: l.Path, value: l.Path, cells: []tuiCell{textCell(l.Title), toneCell(l.Path, toneDim)}, load: func() (func(int) []string, error) {
+			raw, err := e.raw(e.ctx, l.Path, tuiSlower)
 			if err != nil {
 				return nil, err
 			}
@@ -1125,7 +1110,7 @@ func loadRecordLists(_ context.Context, e *tuiEnv) (tuiPane, error) {
 			if err != nil {
 				return nil, errors.New("the service's answer could not be read")
 			}
-			return func(width int) []string { return append([]string{titleLine(l[0])}, recordLines(v, width)...) }, nil
+			return func(width int) []string { return append([]string{titleLine(l.Title)}, recordLines(v, width)...) }, nil
 		}})
 	}
 	return pane, nil
@@ -1150,6 +1135,13 @@ func loadRecordList(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, errors.New("the service's answer could not be read")
 	}
+	return openedPane(path, v), nil
+}
+
+// openedPane shows what the service answered at path: its largest list of
+// records as a table with guessed columns, and the rest of the answer as one
+// more row, or the whole answer as a page when no list has two records.
+func openedPane(path string, v any) tuiPane {
 	var best []any
 	var rest jsonObjectValue
 	name := ""
@@ -1168,7 +1160,7 @@ func loadRecordList(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		}
 	}
 	if len(best) < 2 {
-		return tuiPane{page: func(width int) []string { return append([]string{titleLine(path)}, recordLines(v, width)...) }}, nil
+		return tuiPane{page: func(width int) []string { return append([]string{titleLine(path)}, recordLines(v, width)...) }}
 	}
 	pane := recordPane(best, nil, false, "")
 	pane.head = func(width int) []string {
@@ -1177,7 +1169,7 @@ func loadRecordList(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if len(rest) > 0 {
 		pane.rows = append(pane.rows, tuiRow{key: "everything else", cells: []tuiCell{toneCell("everything else in this answer", toneDim)}, detail: func(width int) []string { return recordLines(rest, width) }})
 	}
-	return pane, nil
+	return pane
 }
 
 func openRecords(m *tuiModel, path string) tea.Cmd {

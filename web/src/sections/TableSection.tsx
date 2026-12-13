@@ -24,6 +24,8 @@ interface TableSectionProps<T> extends SectionProps {
   toPane: (data: T, readAt: Date) => Pane;
   /** recover turns a failed read into an answer, or throws a better error. */
   recover?: (err: ServiceError) => T | undefined;
+  /** onOpen replaces opening the row's details, for a section whose rows go elsewhere. */
+  onOpen?: (key: string) => void;
 }
 
 /** Read is what a table needs to know of a read: a TanStack query result fits. */
@@ -42,7 +44,7 @@ export function TableSection<T>({ path, read, recover, ...props }: TableSectionP
 
 /** ReadTable shows a read as a table. A section that reads several routes
  * combines them into one Read and uses this. */
-export function ReadTable<T>({ query, toPane, everySeconds, view, setView }: Omit<TableSectionProps<T>, "path" | "read" | "recover"> & { query: Read<T> }) {
+export function ReadTable<T>({ query, toPane, onOpen, everySeconds, view, setView }: Omit<TableSectionProps<T>, "path" | "read" | "recover"> & { query: Read<T> }) {
   const pane = useMemo(() => (query.data === undefined ? undefined : toPane(query.data, new Date(query.dataUpdatedAt))), [query.data, query.dataUpdatedAt, toPane]);
   const table = useDataTable(pane ?? noPane, view, setView);
   const rows = visibleRows(table);
@@ -68,7 +70,7 @@ export function ReadTable<T>({ query, toPane, everySeconds, view, setView }: Omi
   } else {
     body = (
       <>
-        <DataTable table={table} pane={pane} opened={view.row} onOpen={(key) => setView({ row: key }, true)} />
+        <DataTable table={table} pane={pane} opened={view.row} onOpen={onOpen ?? ((key) => setView({ row: key }, true))} />
         {rows.length === 0 && (
           <div className="flex items-center gap-2 p-3 text-tone-dim">
             No row matches “{view.q}”.

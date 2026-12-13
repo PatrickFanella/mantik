@@ -12,6 +12,7 @@ import { InvestigationsSection } from "./Investigations";
 import { LimitsSection } from "./Limits";
 import { BookSection, DepositsSection, FillsSection, HoldingsSection, OrdersSection } from "./Portfolio";
 import { ProblemsSection } from "./Problems";
+import { OpenedSection, RecordListsSection } from "./Records";
 import { AccountsSection, InsiderSection, PostsSection, ResearchStartedSection } from "./Social";
 import { DecisionsSection, GatesSection, IdeasSection, WindowsSection } from "./Trading";
 import type { SectionProps } from "./types";
@@ -40,4 +41,6 @@ export const sectionViews: Record<string, ComponentType<SectionProps>> = {
   "system/problems": ProblemsSection,
   "system/data": DataSection,
   "system/activity": ActivitySection,
+  "records/lists": RecordListsSection,
+  "records/list": OpenedSection,
 };
