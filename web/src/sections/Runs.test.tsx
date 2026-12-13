@@ -23,6 +23,31 @@ const commands = {
   settings_found: true,
 };
 
+/** FakeEventSource stands in for the browser's, which jsdom lacks. A test
+ * sends what the server's stream would. */
+class FakeEventSource {
+  static all: FakeEventSource[] = [];
+  closed = false;
+  onerror: (() => void) | null = null;
+  private listeners: Record<string, ((e: MessageEvent) => void)[]> = {};
+  constructor(readonly url: string) {
+    FakeEventSource.all.push(this);
+  }
+  addEventListener(name: string, fn: (e: MessageEvent) => void) {
+    (this.listeners[name] ??= []).push(fn);
+  }
+  close() {
+    this.closed = true;
+  }
+  emit(name: string, data: unknown) {
+    act(() => this.listeners[name]?.forEach((fn) => fn(new MessageEvent(name, { data: JSON.stringify(data) }))));
+  }
+  fail() {
+    act(() => this.onerror?.());
+  }
+}
+const output = (from: number, lines: string[]) => ({ from, lines });
+
 type Handler = (path: string, init?: RequestInit) => Response | undefined;
 let handler: Handler = () => undefined;
 let outputs: Record<string, JobOutput[]> = {};
@@ -43,6 +68,8 @@ describe("the Runs tab", () => {
   beforeEach(() => {
     handler = () => undefined;
     outputs = {};
+    FakeEventSource.all = [];
+    vi.stubGlobal("EventSource", FakeEventSource);
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     vi.stubGlobal(
       "ResizeObserver",
@@ -72,20 +99,70 @@ describe("the Runs tab", () => {
     vi.restoreAllMocks();
   });
 
-  it("lists the runs and follows an opened run's output until it ends", async () => {
-    outputs["/api/jobs/2"] = [
-      { ...jobs[0], lines: ["looking at AAPL"] },
-      { ...jobs[0], state: "done", ended: "2026-12-12T20:44:00Z", lines: ["looking at AAPL", "wrote the note"] },
-    ];
+  it("lists the runs and follows an opened running run's output over a stream", async () => {
+    outputs["/api/jobs/2"] = [{ ...jobs[1], id: 2, state: "done", ended: "2026-12-12T20:44:00Z", lines: ["looking at AAPL", "wrote the note"] }];
     renderAt("/runs/jobs?row=2");
     expect(await screen.findByText("mantik version")).toBeTruthy();
     const opened = within(screen.getByRole("complementary", { name: "Opened row" }));
     expect(opened.getByText("mantik research --dir /x")).toBeTruthy();
-    expect((await opened.findByLabelText("Output")).textContent).toBe("looking at AAPL");
-    await waitFor(() => expect(opened.getByLabelText("Output").textContent).toBe("looking at AAPL\nwrote the note"), { timeout: 3000 });
-    const reads = calls().filter((c) => c === "GET /api/jobs/2").length;
+    await waitFor(() => expect(FakeEventSource.all.map((e) => e.url)).toEqual(["/api/jobs/2/events"]));
+    const stream = FakeEventSource.all[0];
+    expect(opened.getByText("Reading…")).toBeTruthy();
+    stream.emit("output", output(0, ["looking at AAPL", "wrote the no"]));
+    expect(opened.getByLabelText("Output").textContent).toBe("looking at AAPL\nwrote the no");
+    // The line that was still being written is sent again, whole.
+    stream.emit("output", output(1, ["wrote the note", "and more"]));
+    expect(opened.getByLabelText("Output").textContent).toBe("looking at AAPL\nwrote the note\nand more");
+    // While the stream runs the page does not read the run's output at all.
     await new Promise((r) => setTimeout(r, 1300));
-    expect(calls().filter((c) => c === "GET /api/jobs/2").length).toBe(reads); // an ended run is not read again
+    expect(calls().filter((c) => c === "GET /api/jobs/2")).toEqual([]);
+    expect(stream.closed).toBe(false);
+    // The run ends: the stream says so and is closed, and once the list shows
+    // the end the page reads the output once, which is the complete one.
+    stream.emit("end", { ...jobs[0], state: "done" });
+    expect(stream.closed).toBe(true);
+    handler = (path) => (path === "/api/jobs" ? json({ jobs: [{ ...jobs[0], state: "done", ended: "2026-12-12T20:44:00Z" }, jobs[1]] }) : undefined);
+    await waitFor(() => expect(opened.getByLabelText("Output").textContent).toBe("looking at AAPL\nwrote the note"), { timeout: 3000 });
+    expect(calls().filter((c) => c === "GET /api/jobs/2")).toHaveLength(1);
+    await new Promise((r) => setTimeout(r, 1300));
+    expect(calls().filter((c) => c === "GET /api/jobs/2")).toHaveLength(1); // an ended run is not read again
+    expect(FakeEventSource.all).toHaveLength(1);
+  });
+
+  it("reads a running run's output once when the stream drops, and Reload follows it again", async () => {
+    outputs["/api/jobs/2"] = [{ ...jobs[0], lines: ["looking at AAPL", "wrote the note"] }];
+    renderAt("/runs/jobs?row=2");
+    const opened = within(await screen.findByRole("complementary", { name: "Opened row" }));
+    await waitFor(() => expect(FakeEventSource.all).toHaveLength(1));
+    FakeEventSource.all[0].emit("output", output(0, ["looking at AAPL"]));
+    FakeEventSource.all[0].fail();
+    expect(FakeEventSource.all[0].closed).toBe(true);
+    await waitFor(() => expect(opened.getByLabelText("Output").textContent).toBe("looking at AAPL\nwrote the note"));
+    expect(opened.getByText(/The live stream ended before the run did/)).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 1300));
+    expect(calls().filter((c) => c === "GET /api/jobs/2")).toHaveLength(1); // once, not every second
+    fireEvent.click(opened.getByRole("button", { name: "Reload" }));
+    await waitFor(() => expect(FakeEventSource.all).toHaveLength(2));
+    expect(FakeEventSource.all[1].url).toBe("/api/jobs/2/events");
+    expect(opened.queryByText(/The live stream ended/)).toBeNull();
+    FakeEventSource.all[1].emit("output", output(0, ["looking at AAPL", "wrote the note", "and the next"]));
+    expect(opened.getByLabelText("Output").textContent).toBe("looking at AAPL\nwrote the note\nand the next");
+  });
+
+  it("reads the output of a run that has ended once, with no stream", async () => {
+    outputs["/api/jobs/1"] = [{ ...jobs[1], lines: ["1.2.3"] }];
+    renderAt("/runs/jobs?row=1");
+    const opened = within(await screen.findByRole("complementary", { name: "Opened row" }));
+    expect((await opened.findByLabelText("Output")).textContent).toBe("1.2.3");
+    expect(FakeEventSource.all).toHaveLength(0);
+  });
+
+  it("closes the stream when the page closes the run", async () => {
+    renderAt("/runs/jobs?row=2");
+    const opened = within(await screen.findByRole("complementary", { name: "Opened row" }));
+    await waitFor(() => expect(FakeEventSource.all).toHaveLength(1));
+    fireEvent.click(opened.getByRole("button", { name: "Close the row" }));
+    await waitFor(() => expect(FakeEventSource.all[0].closed).toBe(true));
   });
 
   it("stops a running run after the terminal app's question", async () => {
