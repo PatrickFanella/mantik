@@ -55,6 +55,9 @@ export interface Detail {
   parts: Part[];
   /** stock is a symbol whose page (/stocks/<symbol>) the row opens to. */
   stock?: string;
+  /** question is what investigating the row's stock asks: a market scan
+   * row's reason and "What explains that?". */
+  question?: string;
   /** read is a record the row's own route answers. It is read once when the
    * row opens, and what toParts makes of it follows the parts. */
   read?: { path: string; toParts: (data: unknown) => Part[] };

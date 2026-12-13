@@ -19,6 +19,11 @@ export type JobRequest = (
     }
   | { kind: "systemctl"; verb: "start" | "restart" | "stop"; unit: string }
   | { kind: "journalctl"; unit: string }
+  // The three runs of Runs › Start a run that the server builds itself, from
+  // its own service address and private directory (internal/web/runs.go).
+  | { kind: "investigate"; symbol: string; question?: string; writer?: "claude" | "codex" | "none" }
+  | { kind: "research" }
+  | { kind: "daily-brief" }
 ) & {
   /** title names the run in Runs › Output; without one the server names it. */
   title?: string;

@@ -47,6 +47,10 @@ export interface ActionContext {
    * id, or undefined when the owner said no to its warning. See
    * web/src/jobs/start.ts. */
   startJob: (request: JobRequest, options?: StartOptions) => Promise<number | undefined>;
+  /** perform runs another action as its key would, after its own
+   * confirmation. Runs › Start a run uses it for the runs that are another
+   * section's key. */
+  perform?: (action: Action) => void;
 }
 
 /** FormField is one text field of a form, like the terminal app's textField. */
@@ -56,6 +60,9 @@ export interface FormField {
   hint?: string;
   /** value is what the field starts with. */
   value?: string;
+  /** options turn the field into a choice among them, like the terminal
+   * app's choiceField; value is then one of them. */
+  options?: string[];
 }
 
 /** Form is what form shows: a title, an introduction and text fields. */

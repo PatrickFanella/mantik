@@ -202,6 +202,7 @@ outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 | `s`, `S` | `s` sorts by the next column, and after the last column returns to the section's order; `S` reverses the order. The line at the foot of the page says which, as in the terminal app, and the URL keeps the sort. |
 | `r` | Reads the section again now. |
 | `g` | Asks for a stock and opens its page, `/stocks/<SYMBOL>`. It takes one symbol, in any case and with or without `$`, as the terminal app does. It works on every page, and the stock is then listed in Stocks › Stocks (see there). |
+| `i` | Asks for a stock, an optional question and who writes it up, then investigates the stock (see [Starting an investigation](#starting-an-investigation)). Where the section has an `i` of its own, such as a stock list, that one runs, as in the terminal app. |
 | `:`, Ctrl+K, Ctrl+P | Opens the palette. |
 | `?` | Lists these keys, then the section's actions under "On this page". |
 | A section's key | Runs that action. |
@@ -209,7 +210,7 @@ outside a box Ctrl works only in Ctrl+K, Ctrl+P, Ctrl+U and Ctrl+D.
 Tab and Shift+Tab are the one difference from the terminal app, where they step
 through the tabs. Here they keep their browser meaning and move the focus, so
 the app still works with a keyboard alone and with assistive technology; the
-numbers change tabs. The terminal app's `i` and `b` are not in the web app yet,
+numbers change tabs. The terminal app's `b` is not in the web app yet,
 and `q` has no counterpart: close the browser tab.
 
 **The row cursor** is the row with a bar at its left edge. It follows the
@@ -367,7 +368,9 @@ seconds, or at once with `r`.
 `web/src/sections/testdata/stocks-input.json` and `stocks-rows.json`, and
 `stocks.test.ts` expects the same. Rewrite them with
 `UPDATE_WEB_FIXTURES=1 go test -run TestWebStocksFixture ./internal/cli`.
-Not yet: `i` (investigate) and `t` (theories tried).
+`i` (investigate) and `t` (theories tried) are described under
+[Starting an investigation](#starting-an-investigation) and
+[The stock key `t`](#the-stock-key-t).
 
 ### A stock's page
 
@@ -442,7 +445,8 @@ the scan's figures and the live view; here the page is the live view, and the
 scan's figures (session, close, previous close, open, move, gap, volume, usual
 volume, 52-week range, splits and distributions) are the row's details, which
 `?row=<list> <symbol>` shows. `w` and `t` work on its rows (see Stocks › Stocks
-and [The stock key `t`](#the-stock-key-t)); `i` is not in the web app yet.
+and [The stock key `t`](#the-stock-key-t)); `i` investigates the stock and asks the
+scan's own question (see [Starting an investigation](#starting-an-investigation)).
 
 `scanPane` in `web/src/sections/market.ts` copies the terminal app's
 `scanPane`. `TestWebMarketFixture` writes a scan and Go's rows and head line for
@@ -559,8 +563,9 @@ every 15 seconds and, when the journal has archived entries, the newest page of
 failed read of the archive leaves it out. Each stock a post names is a link to
 the stock's page, in the Stocks column and above the details. A row opens to
 the post's text, when it was posted and read, its kind, whether it started
-research, its status and where to read it. Investigate and Open (`i`, `o`) are
-not in the web app yet.
+research, its status and where to read it. `i` ("investigate its stock") opens
+the investigation form with the post's first stock, or none (see [Starting an
+investigation](#starting-an-investigation)). Open (`o`) is not in the web app yet.
 
 ### Social › Research started
 
@@ -680,8 +685,10 @@ page (`stockLink`). A note is advisory research; the page does not present it
 as evidence.
 
 Key `o` ("open the stock") opens the stock page of the opened or selected note,
-as the link does. With no row it says "Open a row first." The terminal app's
-`n` is not bound yet.
+as the link does. With no row it says "Open a row first." Key `n` ("new
+investigation") opens the investigation form (see [Starting an
+investigation](#starting-an-investigation)); it needs no row. A run's new note
+shows here when the run ends.
 
 ### Research › Theories
 
@@ -787,8 +794,29 @@ row under the cursor. The path is in the URL, so Back returns to the section.
 It works on Stocks › Stocks, Market scan and All stocks, Portfolio › Holdings
 and Orders, System › Data and a stock's page. A row that is not a stock, such as `BTC/USD`, says "This row is
 not a stock." The list is in `web/src/actions/stock.ts`; a stock row carries
-its symbol in `row.detail.stock`, or links to the stock's page. The stock key
-`i` is not built yet.
+its symbol in `row.detail.stock`, or links to the stock's page. The terminal
+app's order on those pages is `i`, `w`, `t`.
+
+### Starting an investigation
+
+`i` ("investigate") on every page that has the stock keys, `i` anywhere else,
+`n` in Research › Notes, `i` in Social › Posts and the run "Investigate a stock"
+open the terminal app's form (`askInvestigateAbout`): the stock, "Question
+(optional)" and "Written up by" (`claude`, `codex` or `nobody`, which collects
+the facts only). The intro says the result is a private note, not trading
+advice, and that it cannot place an order; the last field says a write-up
+uses your own subscription and counts against the 40 model calls a day, counted
+in UTC. The stock starts with the row's stock: the opened or selected row's
+symbol, a market scan row's too, with the scan's question ("<its reason> What
+explains that?", `marketscan.Row.Question`), a post's first stock, or empty.
+The stock must be one symbol, and the question at most 500 bytes; the form
+stays open with the reason when it is not, or when the server refuses.
+
+It starts `mantik investigate` with `POST /api/jobs` (kind `investigate`) and
+says "Investigating SYM… The note will be in Research, Investigations." When
+the run ends it says how, and reads Research › Investigations and Home again,
+so the new note is there. Write-ups stop at 40 model calls a UTC day; the note
+then says the day's calls are used up.
 
 ### System › Health
 
@@ -855,6 +883,31 @@ table is not redrawn from scratch, and when the reader has scrolled down it
 scrolls by the height of the new rows, so the rows in view do not move. A
 reader at the top sees the new rows arrive. An opened event that falls out of
 the 100 shown says so.
+
+### Runs › Start a run
+
+The terminal app's Runs › Start a run (`tuiRuns` in `internal/cli/
+tui_actions.go`): the same runs, with the same descriptions and in the same
+order, from `web/src/actions/runs.ts`. `TestWebRunsFixture` writes the terminal
+app's titles and descriptions to `web/src/sections/testdata/runs.json`, and
+`runs.test.ts` expects the same. Rewrite it with
+`UPDATE_WEB_FIXTURES=1 go test -run TestWebRunsFixture ./internal/cli`. Enter on
+a row ("start") starts it. The palette lists each run as "start", on every page.
+
+| Run | Starts |
+|---|---|
+| Investigate a stock | The investigation form, above. |
+| Research what is due | `mantik research` (`POST /api/jobs`, kind `research`). |
+| Follow a Bluesky account | Social › Accounts' `b`. |
+| Run the collector now | Trading › Collector's `a`, with its warning. |
+| Write today's brief | `mantik daily-brief` for the first paper book, dated in New York (kind `daily-brief`). It writes into the `briefs` directory of the private state directory, and the run's end reads Research › Daily briefs again. With no paper book it says "There is no paper book yet." in amber and starts nothing. |
+| Test a registered strategy idea, Show a strategy test, Show the paper trading run, Run the research desk, Run the model analyst | The command form of Runs › All commands, with the terminal app's arguments written; the paper trading run's `--id` is the book Home shows. |
+| Show the registered strategy ideas | `mantik programme`, titled "Registered strategy ideas". |
+| Run any other command | Runs › All commands. |
+
+Follow a Bluesky account and Run the collector now run the other section's key,
+through the same confirmation. Until that key is in the web app, they say "The
+web app cannot do this yet. Use the terminal app."
 
 ### Runs › Output
 
@@ -1231,6 +1284,17 @@ program and its arguments from it and never starts a shell. It runs only:
 | `mantik` | `command`, `arguments`, `settings`, `confirmed` | `mantik <command> <arguments>` with the running `mantik` binary. `command` must be one that `GET /api/commands` lists. `arguments` are as typed; they are split as the terminal app splits them (`internal/commands`). `settings` names a file of `NAME=value` lines (read by `hostjob.ReadEnvFile`) whose values go only into the run's environment. |
 | `systemctl` | `verb`, `unit` | `systemctl --user <verb> <unit>`, where `verb` is `start`, `restart` or `stop`. |
 | `journalctl` | `unit` | `journalctl --user --no-pager --lines=200 --unit <unit>`. |
+| `investigate` | `symbol`, `question`, `writer` | `mantik investigate <SYMBOL> --api-url <service> --writer <writer> --dir <state>/investigations [--question <question>]`. `symbol` is one stock symbol (any case); `question` is at most 500 bytes; `writer` is `claude` (when left out), `codex` or `none`. |
+| `research` | none | `mantik research --api-url <service> --dir <state>`. |
+| `daily-brief` | none | `mantik daily-brief --url <service> --book <first paper book> --date <today in New York> --outbox <state>/briefs`. The book is read from `/v1/trading-records`. |
+
+`investigate`, `research` and `daily-brief` are the runs of Runs › Start a run
+that need what only the server knows: the service's address and the private
+state directory (`Config.StateDir`; without it they are refused). The browser
+sends the stock, the question and the writer, and nothing else: no arguments,
+no paths, and none of `command`, `arguments`, `settings`, `confirmed`, `verb`
+or `unit`. A `daily-brief` with no paper book is `400 {"code":"no_book"}` and
+makes the briefs directory only when there is one.
 
 For `systemctl` and `journalctl`, `unit` must be one of Mantik's own systemd
 user units (`mantik-*.service` or `mantik-*.timer`) that `GET /api/services`
@@ -1244,7 +1308,8 @@ Answers:
   answer.
 - `400` with a `code`, before anything runs: `not_allowed` for a kind,
   command, verb or unit outside the table, or a field that does not belong to
-  the kind; `bad_arguments` for a quote that is not closed; `bad_settings` for
+  the kind; `bad_symbol`, `bad_question` and `bad_writer` for an investigation
+  the form should not have sent; `no_book`; `bad_arguments` for a quote that is not closed; `bad_settings` for
   a settings file that cannot be read or holds no settings; `bad_title`; and
   `bad_request` for a body that is not one JSON object of these fields.
 - `409 {"code":"confirm_required","title":"Run mantik incubation?","warning":"…","error":"…"}`

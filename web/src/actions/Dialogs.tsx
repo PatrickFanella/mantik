@@ -180,7 +180,7 @@ export function FormDialog({ form, onDone, onClose }: { form: Form; onDone: () =
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const id = useId();
-  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const inputs = useRef<(HTMLInputElement | HTMLSelectElement | null)[]>([]);
   const last = form.fields.length - 1;
   const submit = async () => {
     setBusy(true);
@@ -216,26 +216,52 @@ export function FormDialog({ form, onDone, onClose }: { form: Form; onDone: () =
               <label htmlFor={`${id}-${i}`} className="font-semibold text-tone-label">
                 {f.label}
               </label>
-              <Input
-                id={`${id}-${i}`}
-                ref={(el) => {
-                  inputs.current[i] = el;
-                }}
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                aria-describedby={f.hint ? `${id}-${i}-hint` : undefined}
-                aria-invalid={error !== undefined}
-                value={values[i]}
-                onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && i < last) {
-                    e.preventDefault();
-                    inputs.current[i + 1]?.focus();
-                  }
-                }}
-                className="font-mono"
-              />
+              {f.options ? (
+                // A choice, like the terminal app's choiceField.
+                <select
+                  id={`${id}-${i}`}
+                  ref={(el) => {
+                    inputs.current[i] = el;
+                  }}
+                  aria-describedby={f.hint ? `${id}-${i}-hint` : undefined}
+                  value={values[i]}
+                  onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && i < last) {
+                      e.preventDefault();
+                      inputs.current[i + 1]?.focus();
+                    }
+                  }}
+                  className="h-8 w-full rounded-md border border-input bg-transparent px-2 font-mono text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+                >
+                  {f.options.map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  id={`${id}-${i}`}
+                  ref={(el) => {
+                    inputs.current[i] = el;
+                  }}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  aria-describedby={f.hint ? `${id}-${i}-hint` : undefined}
+                  aria-invalid={error !== undefined}
+                  value={values[i]}
+                  onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && i < last) {
+                      e.preventDefault();
+                      inputs.current[i + 1]?.focus();
+                    }
+                  }}
+                  className="font-mono"
+                />
+              )}
               {f.hint && (
                 <p id={`${id}-${i}-hint`} className="text-sm text-tone-dim [overflow-wrap:anywhere]">
                   {f.hint}

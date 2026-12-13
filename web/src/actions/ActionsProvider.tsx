@@ -14,6 +14,7 @@ import { AskDialog, ConfirmDialog, FormDialog, KeysDialog, StockDialog } from ".
 import { focusFilter, isControl, isTextField, keyName, layerOpen } from "./keys";
 import { Palette } from "./Palette";
 import type { PaletteChoice } from "./palette";
+import { askInvestigate } from "./investigate";
 import { actionsFor } from "./registry";
 import type { Action, ActionContext, Ask, Confirmation, Destination, Form } from "./types";
 
@@ -63,6 +64,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<{ text: string; tone: Tone }>();
   const close = useCallback(() => setLayer(undefined), []);
   const sectionKeys = useRef<SectionKeys>(undefined);
+  const performer = useRef<ActionsValue["perform"]>(undefined);
   const setKeys = useCallback((keys?: SectionKeys) => {
     sectionKeys.current = keys;
   }, []);
@@ -95,6 +97,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       // Every read the open page has is read again.
       reload: () => void queryClient.invalidateQueries(),
       startJob: (request: JobRequest, options: StartOptions = {}) => startJob(request, options, { say, confirm, open, queryClient }),
+      perform: (action: Action) => performer.current?.(action),
     };
   }, [navigate, queryClient, say]);
   const context = useCallback((row?: Row): ActionContext => ({ row, ...tools }), [tools]);
@@ -129,6 +132,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     },
     [context, run, say],
   );
+
+  useEffect(() => {
+    performer.current = perform;
+  }, [perform]);
 
   const pick = (c: PaletteChoice) => {
     setLayer(undefined);
@@ -183,6 +190,11 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
       case "g":
         handled();
         setLayer({ kind: "stock" });
+        return;
+      case "i":
+        // Where a section has no `i` of its own, as in the terminal app.
+        handled();
+        askInvestigate(context());
         return;
       case "right":
       case "l":

@@ -26,7 +26,9 @@ import (
 //
 //   - the mantik binary with a command commands.List offers;
 //   - systemctl --user start, restart or stop of one of Mantik's units;
-//   - journalctl --user --no-pager --lines=200 --unit of one of Mantik's units.
+//   - journalctl --user --no-pager --lines=200 --unit of one of Mantik's units;
+//   - mantik investigate, research and daily-brief, which the server builds
+//     from a stock, a question and a writer (runs.go).
 //
 // Everything else is refused with 400 before anything runs.
 
@@ -36,7 +38,8 @@ const helpTimeout = 10 * time.Second
 // JobRequest is what POST /api/jobs takes. Fields that do not belong to Kind
 // must be left out.
 type JobRequest struct {
-	// Kind is "mantik", "systemctl" or "journalctl".
+	// Kind is "mantik", "systemctl", "journalctl", "investigate", "research" or
+	// "daily-brief".
 	Kind string `json:"kind"`
 	// Command is a mantik command from GET /api/commands.
 	Command string `json:"command,omitempty"`
@@ -54,6 +57,12 @@ type JobRequest struct {
 	Unit string `json:"unit,omitempty"`
 	// Title names the run in the list. Without one the server names it.
 	Title string `json:"title,omitempty"`
+	// Symbol, Question and Writer belong to "investigate": one stock, an
+	// optional question of at most 500 bytes, and who writes it up (claude,
+	// codex or none; claude when left out).
+	Symbol   string `json:"symbol,omitempty"`
+	Question string `json:"question,omitempty"`
+	Writer   string `json:"writer,omitempty"`
 }
 
 // JobView is one run, as GET /api/jobs lists it.
@@ -200,8 +209,14 @@ func (s *Server) jobArgv(ctx context.Context, req JobRequest) (title string, env
 	if len([]rune(title)) > 80 {
 		return "", nil, nil, refuse("bad_title", "the title is longer than 80 characters")
 	}
+	if req.Kind != "investigate" && (req.Symbol != "" || req.Question != "" || req.Writer != "") {
+		return "", nil, nil, refuse("not_allowed", req.Kind+" takes no stock, question or writer")
+	}
 	mantikOnly := req.Command != "" || req.Arguments != "" || req.Settings != "" || req.Confirmed
 	switch req.Kind {
+	case "investigate", "research", "daily-brief":
+		title, argv, err = s.runArgv(ctx, req)
+		return title, nil, argv, err
 	case "mantik":
 		if req.Verb != "" || req.Unit != "" {
 			return "", nil, nil, refuse("not_allowed", "a mantik run takes a command, arguments and a settings file only")

@@ -10,6 +10,8 @@ import { findSection } from "@/layout/tabs";
 import { stockLink } from "@/lib/stock";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
+import { askInvestigate } from "./investigate";
+import { runs } from "./runs";
 import { stockActions } from "./stock";
 import type { Action, Destination } from "./types";
 
@@ -46,8 +48,9 @@ export const sectionActions: Record<string, Action[]> = {
   "portfolio/account": stockActions,
   "portfolio/orders": stockActions,
   "system/data": stockActions,
-  // noteActions: its "n" is not built yet.
+  // noteActions: internal/cli's noteActions.
   "research/notes": [
+    { key: "n", label: "new investigation", needsRow: false, run: (ctx) => askInvestigate(ctx) },
     {
       key: "o",
       label: "open the stock",
@@ -56,6 +59,15 @@ export const sectionActions: Record<string, Action[]> = {
         const symbol = row?.detail?.stock;
         if (symbol) go(stockLink(symbol).params);
       },
+    },
+  ],
+  // runActions: "enter" starts the run under the cursor.
+  "runs/start": [
+    {
+      key: "enter",
+      label: "start",
+      needsRow: true,
+      run: (ctx) => runs.find((r) => r.title === ctx.row?.key)?.start(ctx, findAction),
     },
   ],
   "runs/jobs": [
@@ -73,6 +85,16 @@ export const sectionActions: Record<string, Action[]> = {
     },
   ],
   "runs/commands": [{ key: "a", label: "run it", needsRow: true, run: (ctx) => (ctx.row ? askCommand(ctx, ctx.row.key) : undefined) }],
+  // postActions: its "o" is not built yet.
+  "social/posts": [
+    {
+      key: "i",
+      label: "investigate its stock",
+      needsRow: false,
+      // The post's first stock, as the terminal app takes it.
+      run: (ctx) => askInvestigate(ctx, ctx.row?.detail?.stocks?.[0] ?? ""),
+    },
+  ],
   "records/lists": [
     {
       key: "enter",
@@ -88,6 +110,21 @@ export const sectionActions: Record<string, Action[]> = {
   ],
   "records/list": [openAPath],
 };
+
+/** findAction is another section's action by "tab/section" and key, for a run
+ * that is that key. */
+function findAction(section: string, key: string): Action | undefined {
+  return sectionActions[section]?.find((a) => a.key === key);
+}
+
+/** startActions are the runs of Runs › Start a run as actions, which the
+ * palette lists as "start", wherever the app is, as the terminal app's does. */
+export const startActions: Action[] = runs.map((r) => ({
+  key: "",
+  label: r.title.charAt(0).toLowerCase() + r.title.slice(1),
+  needsRow: false,
+  run: (ctx) => r.start(ctx, findAction),
+}));
 
 const none: Action[] = [];
 

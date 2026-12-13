@@ -47,6 +47,7 @@ export const appKeys: [keys: string, meaning: string][] = [
   ["s  S", "sort by the next column, reverse the order"],
   ["r", "read again now"],
   ["g", "go to a stock"],
+  ["i", "investigate a stock"],
   [":  ctrl+k  ctrl+p", "do anything: go somewhere or run an action"],
   ["?", "show these keys"],
   ["tab  shift+tab", "move the focus, as in any web page"],
