@@ -19,6 +19,9 @@ export type JobRequest = (
     }
   | { kind: "systemctl"; verb: "start" | "restart" | "stop"; unit: string }
   | { kind: "journalctl"; unit: string }
+  /** recheck is mantik recover --operation recheck of one recorded problem; the
+   * server names the service and the request identity. */
+  | { kind: "recheck"; exception: string }
 ) & {
   /** title names the run in Runs › Output; without one the server names it. */
   title?: string;

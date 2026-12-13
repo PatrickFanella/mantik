@@ -35,8 +35,6 @@ var webPending = []string{
 	"social/posts i", "social/posts o",
 	"trading/collector", "trading/collector a", "trading/collector v",
 	"research/notes n",
-	"system/problems x",
-	"system/services a", "system/services t", "system/services x",
 	"system/data i",
 	"runs/start", "runs/start enter",
 }

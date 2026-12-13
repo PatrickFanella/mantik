@@ -122,7 +122,8 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        setLayer({ kind: "confirm", confirmation: action.confirm(context(row)), onYes: () => run(action, row), onNo: () => {} });
+        const confirmation = action.confirm(context(row));
+        if (confirmation) setLayer({ kind: "confirm", confirmation, onYes: () => run(action, row), onNo: () => {} });
       } catch (e) {
         say(message(e), "bad");
       }

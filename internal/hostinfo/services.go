@@ -54,6 +54,25 @@ func (u Unit) Down() bool {
 	return u.Active == "failed"
 }
 
+// Verbs are the changes the apps make to a unit, in the order they list them.
+var Verbs = []string{"start", "restart", "stop"}
+
+// Warning is what both apps say before verb changes the unit, and so the
+// owner's yes to it: the supervisor's, the collector's and the safety quotes'
+// own warnings, and for any other unit what it does. A container has none, as
+// scripts/install.sh or docker compose changes it.
+func (u Unit) Warning(verb string) string {
+	switch {
+	case strings.Contains(u.Unit, "supervisor") && verb != "start":
+		return "The supervisor protects open paper positions. While it is down nothing sells them, and after a restart it first rechecks the book's whole history, which can take half an hour."
+	case strings.Contains(u.Unit, "qual-collect") && verb == "start":
+		return "This can run the collector at once. It records a real run in the open trading window."
+	case strings.Contains(u.Unit, "safety-quotes") && verb != "start":
+		return "The supervisor needs these prices to protect open paper positions."
+	}
+	return u.Description
+}
+
 // Services reads Mantik's services. The zero value runs commands on this
 // machine and reads the default compose project.
 type Services struct {

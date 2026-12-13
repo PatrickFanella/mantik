@@ -55,6 +55,11 @@ export interface Detail {
   parts: Part[];
   /** stock is a symbol whose page (/stocks/<symbol>) the row opens to. */
   stock?: string;
+  /** service says what System › Services' actions need of a row: whether it
+   * is a container, and what the terminal app warns before each verb. */
+  service?: { docker: boolean; warnings?: Record<string, string> };
+  /** problem says what System › Problems' action needs of a row. */
+  problem?: { id: string; code: string; open: boolean };
   /** read is a record the row's own route answers. It is read once when the
    * row opens, and what toParts makes of it follows the parts. */
   read?: { path: string; toParts: (data: unknown) => Part[] };

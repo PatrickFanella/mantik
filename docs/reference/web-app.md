@@ -808,8 +808,13 @@ The same table as the terminal app's System › Problems, from `GET
 Part. Open problems come first, then the rest, each group newest first. State
 is amber for open, green for resolved and red for failed. When the service has
 more than 100 problems, a grey line above the table says the rest are in
-Records. A row opens to the whole record. Recheck (`x`) is not in the web app
-yet.
+Records. A row opens to the whole record.
+
+Check again (`x`) rechecks an open problem, as the terminal app does: it starts
+`mantik recover --operation recheck` for that problem as a run, with no
+question first, and says "Checking quote stale… Its output is in Runs." The
+section reads again when the run ends. On a problem that is resolved or failed
+it says "This problem is already over." and runs nothing.
 
 ### System › Services
 
@@ -825,8 +830,18 @@ hidden below 768 px.
 
 A row opens to what the unit does, its state and, for a timer, its next and
 last run, and below them its log: the newest 200 lines, newest first, read
-once when the row opens (**Reload** reads them again). The page only reads. It
-does not start, restart or stop a unit.
+once when the row opens (**Reload** reads them again).
+
+Start (`a`), restart (`t`) and stop (`x`) change the unit of the open row, as
+the terminal app's keys do. Each asks first, with the terminal app's warning:
+the supervisor's when it would be restarted or stopped, the collector's when it
+would be started, the safety quotes' when they would be restarted or stopped,
+and otherwise what the unit does. On yes it runs `systemctl --user <verb>
+<unit>` as a run, says "Restart mantik-supervisor.service… Its output is in
+Runs.", and reads the list again when the run ends. A container row says
+"Containers are changed with scripts/install.sh or docker compose." and
+runs nothing. The warnings come from `hostinfo.Unit.Warning`, which the
+terminal app and `GET /api/services` both call, so the two cannot differ.
 
 ### System › Data
 
@@ -1126,6 +1141,7 @@ first and then containers:
 | `description` | What it does. |
 | `next`, `last` | A timer's next and last run, and those of the service it starts. Left out when unknown. |
 | `docker`, `timed` | Whether it is a container, and whether a timer starts it. |
+| `warnings` | For a systemd unit, what the terminal app says before each change, by `start`, `restart` and `stop` (`hostinfo.Unit.Warning`). Left out for a container, which `scripts/install.sh` or `docker compose` changes. |
 
 Only `mantik-*` units that systemd lists for the user, and containers of
 Mantik's compose project (`COMPOSE_PROJECT_NAME`, else `mantik-dev`), are
@@ -1143,7 +1159,7 @@ Mantik unit or a container name (an option such as `-f`, a path, a space)
 runs no command at all. A log that cannot be read is `502 host_unreadable`.
 Neither service route runs a command that changes a unit.
 [`POST /api/jobs`](#get-apijobs-post-apijobs) starts, restarts or stops one of
-Mantik's units; System › Services has no keys for it yet.
+Mantik's units, which System › Services' `a`, `t` and `x` use.
 
 ### `GET /api/ideas`
 
@@ -1231,12 +1247,14 @@ program and its arguments from it and never starts a shell. It runs only:
 | `mantik` | `command`, `arguments`, `settings`, `confirmed` | `mantik <command> <arguments>` with the running `mantik` binary. `command` must be one that `GET /api/commands` lists. `arguments` are as typed; they are split as the terminal app splits them (`internal/commands`). `settings` names a file of `NAME=value` lines (read by `hostjob.ReadEnvFile`) whose values go only into the run's environment. |
 | `systemctl` | `verb`, `unit` | `systemctl --user <verb> <unit>`, where `verb` is `start`, `restart` or `stop`. |
 | `journalctl` | `unit` | `journalctl --user --no-pager --lines=200 --unit <unit>`. |
+| `recheck` | `exception` | `mantik recover --api-url <this server's service> --exception <exception> --operation recheck --request-id web-<time>`. `exception` is a recorded problem's id: letters, digits and `_ . : -`, at most 128, starting with a letter or digit. The server names the service and makes a new request identity for each run; the browser sends neither. It is the only way to run `recover`, and only with `recheck`. |
 
 For `systemctl` and `journalctl`, `unit` must be one of Mantik's own systemd
 user units (`mantik-*.service` or `mantik-*.timer`) that `GET /api/services`
-lists at that moment. A container is not a unit here. Every kind takes an
+lists at that moment. A container is not a unit here. A field that does not
+belong to the kind, such as `exception` with another kind, is refused. Every kind takes an
 optional `title` of at most 80 characters; without one the run is called
-`mantik <command>`, `Start <unit>` (with its verb) or `Log of <unit>`.
+`mantik <command>`, `Start <unit>` (with its verb), `Log of <unit>` or `Checking a problem`.
 
 Answers:
 

@@ -11,6 +11,7 @@ import { stockLink } from "@/lib/stock";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
 import { stockActions } from "./stock";
+import { problemActions, serviceActions } from "./system";
 import type { Action, Destination } from "./types";
 
 /** openRecords shows a service path under Records › Opened, as openRecords in
@@ -46,6 +47,8 @@ export const sectionActions: Record<string, Action[]> = {
   "portfolio/account": stockActions,
   "portfolio/orders": stockActions,
   "system/data": stockActions,
+  "system/problems": problemActions,
+  "system/services": serviceActions,
   // noteActions: its "n" is not built yet.
   "research/notes": [
     {

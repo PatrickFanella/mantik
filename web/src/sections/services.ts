@@ -20,6 +20,9 @@ export interface Unit {
   last?: string;
   docker: boolean;
   timed: boolean;
+  /** warnings is what the terminal app says before start, restart and stop
+   * (hostinfo.Unit.Warning), by verb. A container has none. */
+  warnings?: Record<string, string>;
 }
 
 /** ServiceLog is what GET /api/services/log answers: the newest 200 lines,
@@ -28,6 +31,9 @@ export interface ServiceLog {
   unit: string;
   lines: string[];
 }
+
+/** servicesPath is the local route the section reads. */
+export const servicesPath = "/api/services";
 
 const supervisor = "mantik-supervisor.service";
 const quotes = "mantik-safety-quotes.service";
@@ -67,7 +73,7 @@ export function servicesPane(units: Unit[], now: Date): Pane {
     return {
       key: u.unit,
       cells: [{ text: plain(u.unit) }, { text: plain(state), tone }, next, { text: plain(u.description) }],
-      detail: { title: u.unit, parts: [{ facts }], log: { heading: "Log, newest first", path: `/api/services/log?unit=${encodeURIComponent(u.unit)}` } },
+      detail: { title: u.unit, parts: [{ facts }], service: { docker: u.docker, warnings: u.warnings }, log: { heading: "Log, newest first", path: `/api/services/log?unit=${encodeURIComponent(u.unit)}` } },
     };
   });
   return {
