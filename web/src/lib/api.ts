@@ -60,16 +60,24 @@ export async function readService<T>(path: string, signal?: AbortSignal): Promis
   }
 }
 
+/** ReadOptions change how useServiceRead reads. */
+export interface ReadOptions<T> {
+  /** read replaces the single GET when a section needs more than one request. */
+  read?: (path: string, signal?: AbortSignal) => Promise<T>;
+  /** recover may turn a failed read into an answer, as the terminal app does
+   * for a 404 that means "not configured", or throw a better error; it makes
+   * the read its own query. */
+  recover?: (err: ServiceError) => T | undefined;
+}
+
 /** useServiceRead reads path now and again every everySeconds while the page
- * is visible. A failed read keeps the last answer. recover may turn a failed
- * read into an answer, as the terminal app does for a 404 that means "not
- * configured", or throw a better error; it makes the read its own query. */
-export function useServiceRead<T>(path: string, everySeconds: number, recover?: (err: ServiceError) => T | undefined) {
+ * is visible. A failed read keeps the last answer. */
+export function useServiceRead<T>(path: string, everySeconds: number, { read = readService<T>, recover }: ReadOptions<T> = {}) {
   return useQuery({
     queryKey: recover ? [path, "recovered"] : [path],
     queryFn: async ({ signal }) => {
       try {
-        return await readService<T>(path, signal);
+        return await read(path, signal);
       } catch (err) {
         const answer = err instanceof ServiceError ? recover?.(err) : undefined;
         if (answer === undefined) throw err;

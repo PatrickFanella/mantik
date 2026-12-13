@@ -876,8 +876,15 @@ func loadProblems(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return problemsPane(page), nil
+}
+
+// problemsPane lists recorded problems, open ones first and then newest first.
+// The web app's System › Problems (web/src/sections/problems.ts) copies it;
+// TestWebProblemsFixture keeps the two the same.
+func problemsPane(page domain.ExceptionPage) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Seen", width: 13}, {title: "State", width: 10}, {title: "Problem"}, {title: "Part", width: 24, optional: true}}, empty: "No problem has been recorded."}
-	items := page.Items
+	items := slices.Clone(page.Items)
 	slices.SortStableFunc(items, func(a, b domain.OperationalException) int {
 		if (a.Status == "open") != (b.Status == "open") {
 			if a.Status == "open" {
@@ -897,7 +904,7 @@ func loadProblems(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			return append([]string{titleLine(strings.ReplaceAll(plainText(x.Code), "_", " "))}, structLines(x, width)...)
 		}, cells: []tuiCell{timeCell(x.At), toneCell(x.Status, wordTone(x.Status)), textCell(strings.ReplaceAll(x.Code, "_", " ")), textCell(capabilityName(x.Capability))}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadUnits(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -941,6 +948,18 @@ func loadData(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
+	pane := dataPane(r)
+	for i := range pane.rows {
+		symbol := pane.rows[i].key
+		pane.rows[i].load = func() (func(int) []string, error) { return loadStock(e, symbol, nil) }
+	}
+	return pane, nil
+}
+
+// dataPane lists the stocks with retained daily prices, under the cash rates.
+// The web app's System › Data (web/src/sections/data.ts) copies it;
+// TestWebDataFixture keeps the two the same.
+func dataPane(r storage.TradingRecords) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "Stock", width: 10}, {title: "Days", width: 8, right: true}, {title: "From", width: 12}, {title: "To", width: 12}}, empty: "No daily price is retained."}
 	pane.head = func(width int) []string {
 		var out []string
@@ -950,9 +969,9 @@ func loadData(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		return append(out, "")
 	}
 	for _, b := range r.DailyBars {
-		pane.rows = append(pane.rows, tuiRow{key: b.Symbol, value: b.Symbol, cells: []tuiCell{textCell(b.Symbol), numCell(fmt.Sprint(b.Days), float64(b.Days)), textCell(b.First), textCell(b.Last)}, load: func() (func(int) []string, error) { return loadStock(e, b.Symbol, nil) }})
+		pane.rows = append(pane.rows, tuiRow{key: b.Symbol, value: b.Symbol, cells: []tuiCell{textCell(b.Symbol), numCell(fmt.Sprint(b.Days), float64(b.Days)), textCell(b.First), textCell(b.Last)}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadActivity(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -971,6 +990,13 @@ func loadActivity(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		return tuiPane{}, errors.New("the service's answer could not be read")
 	}
 	items, _ := jsonPath(v, "items").([]any)
+	return activityPane(items), nil
+}
+
+// activityPane lists the newest events first. The web app's System › Activity
+// (web/src/sections/activity.ts) copies it; TestWebActivityFixture keeps the
+// two the same.
+func activityPane(items []any) tuiPane {
 	pane := tuiPane{columns: []tuiColumn{{title: "When", width: 13}, {title: "Number", width: 8, right: true, optional: true}, {title: "What happened"}, {title: "About", optional: true}}, empty: "Nothing has happened yet."}
 	for _, item := range slices.Backward(items) {
 		number, _ := scalarText(jsonPath(item, "sequence"))
@@ -987,7 +1013,7 @@ func loadActivity(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			return append([]string{titleLine(strings.ReplaceAll(kind, ".", " "))}, recordLines(jsonPath(item, "event"), width)...)
 		}, cells: []tuiCell{timeCell(at), textCell(number), textCell(strings.ReplaceAll(strings.ReplaceAll(kind, ".", " "), "_", " ")), textCell(about)}})
 	}
-	return pane, nil
+	return pane
 }
 
 // --- records -----------------------------------------------------------------

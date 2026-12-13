@@ -48,3 +48,13 @@ export function ago(ms: number): string {
 export function unixSeconds(iso: string): number {
   return Math.floor(Date.parse(iso) / 1000);
 }
+
+/** compareTimes orders two RFC 3339 times as Go's Time.Compare does, down to
+ * the nanosecond that a Date cannot hold. */
+export function compareTimes(a: string, b: string): number {
+  const ms = Date.parse(a.replace(/(\.\d{3})\d+/, "$1")) - Date.parse(b.replace(/(\.\d{3})\d+/, "$1"));
+  if (ms !== 0) return Math.sign(ms);
+  const rest = (s: string) => (/\.\d{3}(\d+)/.exec(s)?.[1] ?? "").padEnd(6, "0");
+  const [x, y] = [rest(a), rest(b)];
+  return x < y ? -1 : x > y ? 1 : 0;
+}

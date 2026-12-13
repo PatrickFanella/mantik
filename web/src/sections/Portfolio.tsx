@@ -57,7 +57,7 @@ type BookChoice =
  * the service lists. A book in the URL is read at once; the list is only
  * needed to say when it is not there. */
 function useBookChoice(wanted: string | undefined): BookChoice & { ids: string[] } {
-  const list = useServiceRead<BookList>("/v1/trading-records", 60, recoverNoRecords);
+  const list = useServiceRead<BookList>("/v1/trading-records", 60, { recover: recoverNoRecords });
   const ids = (list.data?.books ?? []).map((b) => b.ID);
   if (wanted !== undefined) {
     if (list.data !== undefined && !ids.includes(wanted)) return { kind: "missing", id: wanted, ids };
