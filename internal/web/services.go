@@ -21,6 +21,15 @@ type ServiceLog struct {
 // it is refused before any command runs, so it can never be read as an option.
 var containerName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`)
 
+// ServiceRow is one unit as GET /api/services lists it: the unit, and for a
+// systemd unit what the terminal app warns before each change, by verb
+// (hostinfo.Unit.Warning). A container has no warnings, because scripts/
+// install.sh or docker compose changes it.
+type ServiceRow struct {
+	hostinfo.Unit
+	Warnings map[string]string `json:"warnings,omitempty"`
+}
+
 // services serves GET /api/services: the units the terminal app's System ›
 // Services lists, with their state and since when. They are Mantik's systemd
 // user units and the containers of Mantik's compose project, as
@@ -33,10 +42,17 @@ func (s *Server) services() http.Handler {
 			writeJSON(w, http.StatusBadGateway, err.Error(), "host_unreadable")
 			return
 		}
-		if units == nil {
-			units = []hostinfo.Unit{}
+		rows := make([]ServiceRow, len(units))
+		for i, u := range units {
+			rows[i].Unit = u
+			if !u.Docker {
+				rows[i].Warnings = map[string]string{}
+				for _, verb := range hostinfo.Verbs {
+					rows[i].Warnings[verb] = u.Warning(verb)
+				}
+			}
 		}
-		writeData(w, s, units)
+		writeData(w, s, rows)
 	}))
 }
 

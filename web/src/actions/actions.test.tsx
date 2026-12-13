@@ -260,4 +260,25 @@ describe("keys, the palette and actions", () => {
     await waitFor(() => expect(notice()).toBe("The service refused it."));
     expect(screen.getByRole("status").className).toContain("text-tone-bad");
   });
+
+  it("opens no dialog and runs nothing when an action's confirm says why and returns nothing", async () => {
+    sectionActions["system/health"] = [
+      {
+        key: "c",
+        label: "change it",
+        needsRow: true,
+        confirm: ({ say }) => {
+          say("It is changed somewhere else.");
+          return undefined;
+        },
+        run: (ctx) => ran("c", ctx),
+      },
+    ];
+    renderAt("/system/health?row=market_scan");
+    await screen.findByRole("heading", { name: "Market scan" });
+    press("c");
+    await waitFor(() => expect(notice()).toBe("It is changed somewhere else."));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(ran).not.toHaveBeenCalled();
+  });
 });

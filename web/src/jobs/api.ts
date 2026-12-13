@@ -24,6 +24,9 @@ export type JobRequest = (
   | { kind: "investigate"; symbol: string; question?: string; writer?: "claude" | "codex" | "none" }
   | { kind: "research" }
   | { kind: "daily-brief" }
+  /** recheck is mantik recover --operation recheck of one recorded problem; the
+   * server names the service and the request identity. */
+  | { kind: "recheck"; exception: string }
 ) & {
   /** title names the run in Runs › Output; without one the server names it. */
   title?: string;

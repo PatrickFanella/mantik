@@ -45,6 +45,18 @@ export type Part =
   | { heading?: string; facts: [label: string, text: string][]; value?: never }
   | { heading?: string; lines: NoteLine[]; value?: never };
 
+/** WatchTarget is what the actions of a followed account's row need: the
+ * terminal app's socialwatch.WatchView policy. */
+export interface WatchTarget {
+  provider: string;
+  /** accountId is what bluesky-watch's --account takes. */
+  accountId: string;
+  name: string;
+  enabled: boolean;
+  anyStock: boolean;
+  symbols: string[];
+}
+
 /** Detail is what an opened row shows: a title, then parts, each under an
  * optional heading, then, when the row has one, text lines read from a local
  * route. */
@@ -58,6 +70,14 @@ export interface Detail {
   /** question is what investigating the row's stock asks: a market scan
    * row's reason and "What explains that?". */
   question?: string;
+  /** watch is the followed account a Social › Accounts row stands for, which
+   * its actions change. */
+  watch?: WatchTarget;
+  /** service says what System › Services' actions need of a row: whether it
+   * is a container, and what the terminal app warns before each verb. */
+  service?: { docker: boolean; warnings?: Record<string, string> };
+  /** problem says what System › Problems' action needs of a row. */
+  problem?: { id: string; code: string; open: boolean };
   /** read is a record the row's own route answers. It is read once when the
    * row opens, and what toParts makes of it follows the parts. */
   read?: { path: string; toParts: (data: unknown) => Part[] };
@@ -65,10 +85,12 @@ export interface Detail {
    * after parts that are read when it opens. */
   after?: Part[];
   /** log is read when the row is opened: path answers {"lines": string[]}.
-   * With follow it is read again every second while the answer's state is
-   * "running", as Runs › Output follows a run. empty is said when it has no
-   * lines. */
-  log?: { heading: string; path: string; follow?: boolean; empty?: string };
+   * With stream, a server-sent event route (see web/src/jobs/stream.ts), the
+   * lines are followed over it instead, until it ends or drops, and then read
+   * once from path; Runs › Output gives a stream only while the run runs.
+   * With follow the log stays scrolled to its newest line. empty is said when
+   * it has no lines. */
+  log?: { heading: string; path: string; stream?: string; follow?: boolean; empty?: string };
 }
 
 /** lazy describes a record to read when its row opens. */

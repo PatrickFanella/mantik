@@ -47,6 +47,12 @@ func (h Host) Cycles() ([]service.QualCycleRecord, error) {
 	return hostinfo.CollectorCycles(hostinfo.CollectorSettings(h.CollectorSettings)["QUAL_JOURNAL"])
 }
 
+// CollectorSetup says where the collector's settings are kept and whether they
+// name a collector on this machine.
+func (h Host) CollectorSetup() (file string, configured bool) {
+	return h.CollectorSettings, len(hostinfo.CollectorSettings(h.CollectorSettings)) > 0
+}
+
 // Disk reads the space where the state directory is.
 func (h Host) Disk() (hostinfo.Disk, bool) { return hostinfo.DiskSpace(h.StateDir) }
 

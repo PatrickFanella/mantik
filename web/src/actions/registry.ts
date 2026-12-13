@@ -8,11 +8,14 @@ import { stopJob } from "@/jobs/api";
 import { askCommand } from "@/jobs/command";
 import { findSection } from "@/layout/tabs";
 import { stockLink } from "@/lib/stock";
+import { collectorUnit, collectorWarning } from "@/sections/collector";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
 import { askInvestigate } from "./investigate";
 import { runs } from "./runs";
+import { postActions, watchActions } from "./bluesky";
 import { stockActions } from "./stock";
+import { problemActions, serviceActions } from "./system";
 import type { Action, Destination } from "./types";
 
 /** openRecords shows a service path under Records › Opened, as openRecords in
@@ -48,6 +51,8 @@ export const sectionActions: Record<string, Action[]> = {
   "portfolio/account": stockActions,
   "portfolio/orders": stockActions,
   "system/data": stockActions,
+  "system/problems": problemActions,
+  "system/services": serviceActions,
   // noteActions: internal/cli's noteActions.
   "research/notes": [
     { key: "n", label: "new investigation", needsRow: false, run: (ctx) => askInvestigate(ctx) },
@@ -70,6 +75,29 @@ export const sectionActions: Record<string, Action[]> = {
       run: (ctx) => runs.find((r) => r.title === ctx.row?.key)?.start(ctx, findAction),
     },
   ],
+  "social/accounts": watchActions,
+  "social/posts": postActions,
+  // collectorActions: the unit check is the server's. It refuses a unit that
+  // System › Services does not list, and its reason is shown.
+  "trading/collector": [
+    {
+      key: "a",
+      label: "run it now",
+      needsRow: false,
+      confirm: () => ({ title: `Start ${collectorUnit}?`, warning: collectorWarning }),
+      run: async (ctx) => {
+        await ctx.startJob({ kind: "systemctl", verb: "start", unit: collectorUnit, title: `Start ${collectorUnit}` }, { reload: [["/api/collector"], ["/api/home"]] });
+      },
+    },
+    {
+      key: "v",
+      label: "its log",
+      needsRow: false,
+      run: async (ctx) => {
+        await ctx.startJob({ kind: "journalctl", unit: collectorUnit, title: "Collector log" });
+      },
+    },
+  ],
   "runs/jobs": [
     {
       key: "x",
@@ -85,16 +113,6 @@ export const sectionActions: Record<string, Action[]> = {
     },
   ],
   "runs/commands": [{ key: "a", label: "run it", needsRow: true, run: (ctx) => (ctx.row ? askCommand(ctx, ctx.row.key) : undefined) }],
-  // postActions: its "o" is not built yet.
-  "social/posts": [
-    {
-      key: "i",
-      label: "investigate its stock",
-      needsRow: false,
-      // The post's first stock, as the terminal app takes it.
-      run: (ctx) => askInvestigate(ctx, ctx.row?.detail?.stocks?.[0] ?? ""),
-    },
-  ],
   "records/lists": [
     {
       key: "enter",

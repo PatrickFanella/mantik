@@ -638,21 +638,28 @@ func loadCollector(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 	if err != nil {
 		return tuiPane{}, err
 	}
-	pane := tuiPane{columns: []tuiColumn{{title: "Run", width: 13}, {title: "Result", width: 10}, {title: "Window", width: 24, optional: true}, {title: "Why"}}, empty: "The collector has not run on this machine yet."}
-	if len(s) == 0 {
-		pane.empty = "No collector is set up on this machine. It is configured in " + collectorEnvFile() + "."
-	}
 	records, err := e.trading(ctx)
 	if err != nil {
 		return tuiPane{}, err
 	}
+	return collectorPane(cycles, records.Windows, len(s) > 0, collectorEnvFile()), nil
+}
+
+// collectorPane lists the collector's runs, newest first. configured says
+// whether a settings file names a collector here; file is where it is kept.
+// The web app's Trading › Collector (web/src/sections/collector.ts) copies it.
+func collectorPane(cycles []service.QualCycleRecord, windows []forward.Record, configured bool, file string) tuiPane {
+	pane := tuiPane{columns: []tuiColumn{{title: "Run", width: 13}, {title: "Result", width: 10}, {title: "Window", width: 24, optional: true}, {title: "Why"}}, empty: "The collector has not run on this machine yet."}
+	if !configured {
+		pane.empty = "No collector is set up on this machine. It is configured in " + file + "."
+	}
 	for i, c := range cycles {
-		state, why, t := cycleState(c, records.Windows)
+		state, why, t := cycleState(c, windows)
 		pane.rows = append(pane.rows, tuiRow{key: fmt.Sprint(len(cycles) - i), detail: func(width int) []string {
 			return append([]string{titleLine("Collector run")}, structLines(c, width)...)
 		}, cells: []tuiCell{timeCell(c.At), toneCell(state, t), textCell(c.DeclarationID), textCell(why)}})
 	}
-	return pane, nil
+	return pane
 }
 
 func loadGates(ctx context.Context, e *tuiEnv) (tuiPane, error) {

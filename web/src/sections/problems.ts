@@ -46,6 +46,9 @@ export function wordTone(s: string): Tone {
   return "none";
 }
 
+/** problemsPath is the service route the section reads. */
+export const problemsPath = "/v1/exceptions?limit=100";
+
 const words = (s: string) => s.replaceAll("_", " ");
 
 /** problemsPane builds the table; now writes the times. */
@@ -59,7 +62,7 @@ export function problemsPane(page: domain.ExceptionPage, now: Date): Pane {
   const rows: Row[] = items.map((x) => ({
     key: x.id,
     cells: [timeCell(x.at, now), { text: plain(x.status), tone: wordTone(x.status) }, { text: plain(words(x.code)) }, { text: plain(capabilityName(x.capability ?? "")) }],
-    detail: { title: words(plain(x.code)), parts: [{ value: x }] },
+    detail: { title: words(plain(x.code)), parts: [{ value: x }], problem: { id: x.id, code: x.code, open: x.status === "open" } },
   }));
   return {
     columns: [

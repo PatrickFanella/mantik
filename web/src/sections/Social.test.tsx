@@ -37,7 +37,7 @@ describe("Social", () => {
     open("/social/accounts");
     expect(await screen.findByText("ann.bsky.social")).toBeTruthy();
     expect(paths()).toEqual(["/v1/social-history"]);
-    expect(columns()).toEqual(["Account", "Stocks", "Posts", "State", "Last read"]);
+    expect(columns()).toEqual(["Account", "Stocks", "Posts", "State", "Last read", "Actions"]); // the last is each row's menu
     const bob = screen.getByText("any stock").closest("tr")!;
     expect(within(bob).getByText("failing")).toBeTruthy();
     expect(screen.getByText("6 rows")).toBeTruthy();
@@ -59,7 +59,7 @@ describe("Social", () => {
     expect(await screen.findByText("An archived post about $SPY")).toBeTruthy();
     expect(paths()).toContain("/v1/social-archive?kind=entry");
     expect(screen.getByText("7 rows")).toBeTruthy();
-    expect(columns()).toEqual(["Posted", "Account", "Stocks", "Post"]);
+    expect(columns()).toEqual(["Posted", "Account", "Stocks", "Post", "Actions"]); // the last is each row's menu
   });
 
   it("Posts shows the journal's posts when the archive cannot be read", async () => {

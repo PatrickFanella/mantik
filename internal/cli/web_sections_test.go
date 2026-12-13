@@ -13,7 +13,10 @@ import (
 
 	"git.subcult.tv/subculture-collective/mantik/internal/domain"
 	"git.subcult.tv/subculture-collective/mantik/internal/exchangecalendar"
+	"git.subcult.tv/subculture-collective/mantik/internal/forward"
 	"git.subcult.tv/subculture-collective/mantik/internal/hostinfo"
+	"git.subcult.tv/subculture-collective/mantik/internal/service"
+	"git.subcult.tv/subculture-collective/mantik/internal/web"
 )
 
 // The web app (web/) copies the terminal app's tabs. web/src/tabs.json names
@@ -26,11 +29,6 @@ import (
 // when its section or action is added to web/src/sections.json.
 var webPending = []string{
 	"portfolio/book p", "portfolio/book u", "portfolio/book x", "portfolio/book c", "portfolio/book d", "portfolio/book n",
-	"social/accounts b", "social/accounts e", "social/accounts a", "social/accounts p",
-	"social/posts o",
-	"trading/collector", "trading/collector a", "trading/collector v",
-	"system/problems x",
-	"system/services a", "system/services t", "system/services x",
 }
 
 type webTab struct {
@@ -318,6 +316,88 @@ func TestWebServicesFixture(t *testing.T) {
 		}
 		if !bytes.Equal(got, want) {
 			t.Errorf("web/src/sections/testdata/%s is out of date; run UPDATE_WEB_FIXTURES=1 go test -run TestWebServicesFixture ./internal/cli", name)
+		}
+	}
+}
+
+// TestWebCollectorFixture writes a collector journal and the windows beside
+// it, as GET /api/collector sends them, and the rows collectorPane makes of
+// them. The web app's tests read both files and expect its Trading › Collector
+// to give the same rows, order and tones. Run with UPDATE_WEB_FIXTURES=1 to
+// rewrite them.
+func TestWebCollectorFixture(t *testing.T) {
+	at := time.Date(2026, 12, 12, 14, 45, 0, 0, time.UTC)
+	// Newest first, as hostinfo.CollectorCycles lists them.
+	cycles := []service.QualCycleRecord{
+		{At: at.Add(96 * time.Hour), Status: "collected", DeclarationID: "window-1", PlanID: "plan-1", CycleID: "cycle-9"},
+		{At: at.Add(72 * time.Hour), Status: "failed", Reason: "the quote feed\tis  down\u200b", DeclarationID: "window-1", PlanID: "plan-1"},
+		{At: at.Add(48 * time.Hour), Status: "missed", Reason: "no quote", DeclarationID: "window-1", PlanID: "plan-1"},
+		{At: at.Add(24 * time.Hour), Status: "missed", Reason: "window closed", DeclarationID: "window-2", PlanID: "plan-2"},
+		// A missed run before its window opened missed nothing.
+		{At: at, Status: "missed", Reason: "window closed", DeclarationID: "window-1", PlanID: "plan-1"},
+	}
+	var opens forward.Record
+	opens.Declaration.ID = "window-1"
+	opens.Declaration.WindowStart = at.Add(12 * time.Hour)
+	windows := []forward.Record{opens}
+	const file = "/home/x/.config/mantik/qual-collect.env"
+
+	toneName := map[tone]string{toneNone: "none", toneDim: "dim", toneGood: "good", toneBad: "bad", toneWarn: "warn"}
+	type cell struct {
+		Text string   `json:"text"`
+		Tone string   `json:"tone"`
+		Num  *float64 `json:"num,omitempty"`
+	}
+	type row struct {
+		Key   string `json:"key"`
+		Cells []cell `json:"cells"`
+	}
+	pane := collectorPane(cycles, windows, true, file)
+	var rows []row
+	for _, r := range pane.rows {
+		got := row{Key: r.key}
+		for i, c := range r.cells {
+			if i == 0 { // times are written by the browser in its own zone
+				c.text = ""
+			}
+			out := cell{Text: c.text, Tone: toneName[c.tone]}
+			if c.numeric {
+				out.Num = &c.num
+			}
+			got.Cells = append(got.Cells, out)
+		}
+		rows = append(rows, got)
+	}
+	var columns []map[string]any
+	for _, c := range pane.columns {
+		columns = append(columns, map[string]any{"title": c.title, "width": c.width, "optional": c.optional})
+	}
+	expected := map[string]any{
+		"columns":            columns,
+		"rows":               rows,
+		"empty":              pane.empty,
+		"empty_unconfigured": collectorPane(nil, nil, false, file).empty,
+	}
+
+	for name, value := range map[string]any{"collector.json": web.NewCollector(cycles, windows, file, true), "collector-rows.json": expected} {
+		want, err := json.MarshalIndent(value, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		want = append(want, '\n')
+		path := filepath.Join("..", "..", "web", "src", "sections", "testdata", name)
+		if os.Getenv("UPDATE_WEB_FIXTURES") != "" {
+			if err := os.WriteFile(path, want, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		got, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("web/src/sections/testdata/%s is out of date; run UPDATE_WEB_FIXTURES=1 go test -run TestWebCollectorFixture ./internal/cli", name)
 		}
 	}
 }

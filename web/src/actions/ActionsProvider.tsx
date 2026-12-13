@@ -12,6 +12,7 @@ import type { JobRequest } from "@/jobs/api";
 import { startJob, type StartOptions } from "@/jobs/start";
 import { AskDialog, ConfirmDialog, FormDialog, KeysDialog, StockDialog } from "./Dialogs";
 import { focusFilter, isControl, isTextField, keyName, layerOpen } from "./keys";
+import { askBluesky } from "./bluesky";
 import { Palette } from "./Palette";
 import type { PaletteChoice } from "./palette";
 import { askInvestigate } from "./investigate";
@@ -125,7 +126,8 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        setLayer({ kind: "confirm", confirmation: action.confirm(context(row)), onYes: () => run(action, row), onNo: () => {} });
+        const confirmation = action.confirm(context(row));
+        if (confirmation) setLayer({ kind: "confirm", confirmation, onYes: () => run(action, row), onNo: () => {} });
       } catch (e) {
         say(message(e), "bad");
       }
@@ -195,6 +197,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         // Where a section has no `i` of its own, as in the terminal app.
         handled();
         askInvestigate(context());
+        return;
+      case "b":
+        handled();
+        askBluesky(context());
         return;
       case "right":
       case "l":

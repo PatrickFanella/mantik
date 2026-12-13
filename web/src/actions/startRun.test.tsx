@@ -101,11 +101,11 @@ describe("Runs › Start a run", () => {
     expect(posted).toEqual(['/api/jobs {"kind":"daily-brief"}']);
   });
 
-  it("says a run that is another section's key is not in the web app yet", async () => {
+  it("runs another section's key: Follow a Bluesky account opens Social › Accounts' form", async () => {
     renderAt("/runs/start?row=Follow%20a%20Bluesky%20account");
     await screen.findByRole("region", { name: "Follow a Bluesky account" });
     press("Enter");
-    await waitFor(() => expect(notice()).toBe("The web app cannot do this yet. Use the terminal app."));
+    await screen.findByRole("dialog", { name: "Follow a Bluesky account" });
     expect(posted).toEqual([]);
   });
 });
@@ -209,7 +209,10 @@ describe("investigate on Social › Posts", () => {
   };
 
   it("is the terminal app's key and label", () => {
-    expect(sectionActions["social/posts"].map((a) => [a.key, a.label, a.needsRow])).toEqual([["i", "investigate its stock", false]]);
+    expect(sectionActions["social/posts"].map((a) => [a.key, a.label, a.needsRow])).toEqual([
+      ["i", "investigate its stock", false],
+      ["o", "open its stock", true],
+    ]);
   });
 
   it("asks about the post's first stock, or none", () => {

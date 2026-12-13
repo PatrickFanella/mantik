@@ -48,7 +48,7 @@ export function jobsPane(data: JobList, now: Date): Pane {
       detail: {
         title,
         parts: [{ lines: [{ kind: "meta", text: j.command }, ...(j.error ? [{ kind: "text" as const, text: `Failed: ${j.error}` }] : [])] }],
-        log: { heading: "Output", path: `/api/jobs/${j.id}`, follow: true, empty: "It has printed nothing." },
+        log: { heading: "Output", path: `/api/jobs/${j.id}`, ...(j.state === "running" ? { stream: `/api/jobs/${j.id}/events` } : {}), follow: true, empty: "It has printed nothing." },
       },
     };
   });
