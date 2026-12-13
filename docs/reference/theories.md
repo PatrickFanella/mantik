@@ -262,6 +262,13 @@ outcome. `t` on a stock opens every theory tried on it. A note under
 its stock. **Research → Theory outcomes** shows the outcome counts: one row
 for all kept theories, then one per kind, signal and cadence.
 
+## In the web app
+
+[Research › Theories and Theory outcomes](web-app.md#research--theories) show
+the same tables and details, with the same Stage values and words. `t` on a
+stock row, and a link on the stock's page, open `/v1/theory-records/stocks/{symbol}`
+in Records › Opened. Both are read-only.
+
 ## Rollback
 
 Releases before this change refuse schema 136. Going back to one needs the

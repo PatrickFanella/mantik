@@ -86,7 +86,7 @@ describe("System › Data", () => {
     const rate = (series: string) => screen.getByText(new RegExp(`^Cash rate ${series}:`)).closest("p")?.textContent;
     expect(rate("DTB3")).toBe("Cash rate DTB3: 3.6% on 2026-12-10 (1.3K days)");
     expect(rate("SOFR")).toBe("Cash rate SOFR: 3.65% on 2026-12-11 (1 day)");
-    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Stock", "Days", "From", "To"]);
+    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Stock", "Days", "From", "To", "Actions"]); // the last is each row's menu, for the key t
   });
 
   it("opens the stock page when the row is pressed, not a detail", async () => {

@@ -65,16 +65,22 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [notice]);
 
+  // The path is in the URL, so Back returns to the section that opened it.
+  const openRecords = useCallback(
+    (path: string) => void navigate({ to: "/$tab/$section", params: { tab: "records", section: "list" }, search: { path } }),
+    [navigate],
+  );
+
   const run = useCallback(
     (action: Action, row?: Row) => {
       try {
-        const done = action.run({ row, say });
+        const done = action.run({ row, say, openRecords });
         if (done instanceof Promise) done.catch((e: unknown) => say(message(e), "bad"));
       } catch (e) {
         say(message(e), "bad");
       }
     },
-    [say],
+    [say, openRecords],
   );
 
   const perform = useCallback(
@@ -88,12 +94,12 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        setLayer({ kind: "confirm", action, row, confirmation: action.confirm({ row, say }) });
+        setLayer({ kind: "confirm", action, row, confirmation: action.confirm({ row, say, openRecords }) });
       } catch (e) {
         say(message(e), "bad");
       }
     },
-    [run, say],
+    [run, say, openRecords],
   );
 
   const pick = (c: PaletteChoice) => {

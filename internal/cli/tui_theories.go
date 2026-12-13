@@ -71,6 +71,64 @@ func theoryKind(kind string) string {
 	return kind + " recipe"
 }
 
+// latestTheoryChecks keeps each theory's latest attempt, by theoryCheckKey.
+func latestTheoryChecks(list []theory.Check) map[string]*theory.Check {
+	checks := map[string]*theory.Check{}
+	for i := range list {
+		c := &list[i]
+		if k := theoryCheckKey(c.SetID, c.Number); checks[k] == nil || checks[k].Attempt < c.Attempt {
+			checks[k] = c
+		}
+	}
+	return checks
+}
+
+// theoryRecordsByKey matches each record to its theory's row.
+func theoryRecordsByKey(list []theoryrecord.Record) map[string]*theoryrecord.Record {
+	records := map[string]*theoryrecord.Record{}
+	for i := range list {
+		records[theoryRecordKey(list[i])] = &list[i]
+	}
+	return records
+}
+
+// theoriesHead says what the theories are and what happens to them next.
+func theoriesHead(kept, investigations int) string {
+	return fmt.Sprintf("%s kept from %s. A kept theory compiled and reads only prices and volume; the history check then tests it on five years of daily bars and keeps it as a lead or drops it, and the best leads go to forward paper trials. A lead passed a filter and nothing more. A theory that repeats one already tried on the same stocks is dropped. None of these can place an order.", theoryCount(kept), plural(investigations, "investigation"))
+}
+
+// theoriesPane shows the theories investigations proposed, one row per theory.
+// load, when it is set, gives a row the detail read when it opens.
+func theoriesPane(sets []theory.Summary, checks map[string]*theory.Check, records map[string]*theoryrecord.Record,
+	load func(s theory.Summary, t theory.Theory, check *theory.Check, record *theoryrecord.Record) func() (func(int) []string, error)) tuiPane {
+	pane := tuiPane{columns: []tuiColumn{{title: "Proposed", width: 13}, {title: "From", width: 7}, {title: "Status", width: 8}, {title: "Stage", width: 18}, {title: "Theory", width: 24}, {title: "Trades", width: 16, optional: true}, {title: "Why", optional: true}},
+		empty: "No investigation has proposed a theory yet. Research asks for up to three with each write-up."}
+	kept := 0
+	for _, s := range sets {
+		for _, t := range s.Theories {
+			name, status := t.Name+" ("+t.Cadence+")", toneCell("kept", toneGood)
+			if t.Status == theory.Dropped {
+				name, status = t.Dropped, toneCell("dropped", toneDim)
+			} else {
+				kept++
+			}
+			key := theoryCheckKey(s.ID, t.Number)
+			check, record := checks[key], records[key]
+			row := tuiRow{key: key, value: t,
+				cells: []tuiCell{timeCell(s.NoteAt), textCell(s.Symbol), status, theoryStageCell(t, check, record), textCell(name), textCell(strings.Join(t.Symbols, " ")), textCell(t.Reason)},
+				detail: func(width int) []string {
+					return append(append(theoryLines(s.Symbol, s.Proposer, t, nil, width), theoryCheckLines(t, check, width)...), theoryRecordLines(record, width)...)
+				}}
+			if load != nil {
+				row.load = load(s, t, check, record)
+			}
+			pane.rows = append(pane.rows, row)
+		}
+	}
+	pane.head = func(width int) []string { return paragraph(toneDim, theoriesHead(kept, len(sets)), width) }
+	return pane
+}
+
 // loadTheories shows the theories investigations proposed, newest first, one
 // row per theory.
 func loadTheories(ctx context.Context, e *tuiEnv) (tuiPane, error) {
@@ -81,102 +139,100 @@ func loadTheories(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		return tuiPane{}, err
 	}
 	// The checks are extra: without them every kept theory reads as waiting.
-	checks := map[string]*theory.Check{}
+	var checks []theory.Check
 	if got, err := tuiGet[struct {
 		Checks []theory.Check `json:"checks"`
 	}](ctx, e, "/v1/theory-checks", tuiSlower); err == nil {
-		for i := range got.Checks {
-			c := &got.Checks[i]
-			if k := theoryCheckKey(c.SetID, c.Number); checks[k] == nil || checks[k].Attempt < c.Attempt {
-				checks[k] = c
-			}
-		}
+		checks = got.Checks
 	}
 	// So are the records: each theory's trial, outcome or repeat.
-	records := map[string]*theoryrecord.Record{}
+	var records []theoryrecord.Record
 	if got, err := tuiGet[service.TheoryRecords](ctx, e, "/v1/theory-records", tuiSlower); err == nil {
-		for i := range got.Records {
-			records[theoryRecordKey(got.Records[i])] = &got.Records[i]
-		}
+		records = got.Records
 	}
-	pane := tuiPane{columns: []tuiColumn{{title: "Proposed", width: 13}, {title: "From", width: 7}, {title: "Status", width: 8}, {title: "Stage", width: 18}, {title: "Theory", width: 24}, {title: "Trades", width: 16, optional: true}, {title: "Why", optional: true}},
-		empty: "No investigation has proposed a theory yet. Research asks for up to three with each write-up."}
-	kept := 0
-	for _, s := range list.Sets {
-		for _, t := range s.Theories {
-			name, status := t.Name+" ("+t.Cadence+")", toneCell("kept", toneGood)
-			if t.Status == theory.Dropped {
-				name, status = t.Dropped, toneCell("dropped", toneDim)
-			} else {
-				kept++
+	return theoriesPane(list.Sets, latestTheoryChecks(checks), theoryRecordsByKey(records), func(s theory.Summary, t theory.Theory, check *theory.Check, record *theoryrecord.Record) func() (func(int) []string, error) {
+		id := s.ID
+		return func() (func(int) []string, error) {
+			full, err := tuiGet[theory.Set](e.ctx, e, "/v1/theories/"+id, tuiSlower)
+			if err != nil {
+				return nil, err
 			}
-			id, key := s.ID, theoryCheckKey(s.ID, t.Number)
-			check, record := checks[key], records[key]
-			pane.rows = append(pane.rows, tuiRow{key: key, value: t,
-				cells: []tuiCell{timeCell(s.NoteAt), textCell(s.Symbol), status, theoryStageCell(t, check, record), textCell(name), textCell(strings.Join(t.Symbols, " ")), textCell(t.Reason)},
-				detail: func(width int) []string {
-					return append(append(theoryLines(s.Symbol, s.Proposer, t, nil, width), theoryCheckLines(t, check, width)...), theoryRecordLines(record, width)...)
-				},
-				load: func() (func(int) []string, error) {
-					full, err := tuiGet[theory.Set](e.ctx, e, "/v1/theories/"+id, tuiSlower)
-					if err != nil {
-						return nil, err
-					}
-					latest := check
-					if t.Status == theory.Kept {
-						got, err := tuiGet[theory.Check](e.ctx, e, "/v1/theory-checks/"+id+"/"+strconv.Itoa(t.Number), tuiSlower)
-						switch {
-						case err == nil:
-							latest = &got
-						case !isStatus(err, 404):
-							return nil, err
-						}
-					}
-					return func(width int) []string {
-						return append(append(theoryLines(s.Symbol, s.Proposer, t, full.Evidence, width), theoryCheckLines(t, latest, width)...), theoryRecordLines(record, width)...)
-					}, nil
-				}})
+			latest := check
+			if t.Status == theory.Kept {
+				got, err := tuiGet[theory.Check](e.ctx, e, "/v1/theory-checks/"+id+"/"+strconv.Itoa(t.Number), tuiSlower)
+				switch {
+				case err == nil:
+					latest = &got
+				case !isStatus(err, 404):
+					return nil, err
+				}
+			}
+			return func(width int) []string {
+				return append(append(theoryLines(s.Symbol, s.Proposer, t, full.Evidence, width), theoryCheckLines(t, latest, width)...), theoryRecordLines(record, width)...)
+			}, nil
 		}
-	}
-	pane.head = func(width int) []string {
-		return paragraph(toneDim, fmt.Sprintf("%s kept from %s. A kept theory compiled and reads only prices and volume; the history check then tests it on five years of daily bars and keeps it as a lead or drops it, and the best leads go to forward paper trials. A lead passed a filter and nothing more. A theory that repeats one already tried on the same stocks is dropped. None of these can place an order.", theoryCount(kept), plural(len(list.Sets), "investigation")), width)
-	}
-	return pane, nil
+	}), nil
 }
 
-// theoryLines draws one theory with the evidence it cites.
-func theoryLines(symbol string, p theory.Proposer, t theory.Theory, evidence []theory.Fact, width int) []string {
+// theoryTitle is "Theory 2 from LEE: lee_fall".
+func theoryTitle(symbol string, t theory.Theory) string {
 	title := "Theory " + strconv.Itoa(t.Number) + " from " + symbol
 	if t.Name != "" {
 		title += ": " + t.Name
 	}
-	out := []string{titleLine(title), ""}
-	out = append(out, wrapText(t.Reason, width)...)
+	return title
+}
+
+// theoryFacts are the labelled lines under a theory's reason.
+func theoryFacts(p theory.Proposer, t theory.Theory) [][2]string {
 	who := p.Provider
 	if p.Model != "" {
 		who += " (" + p.Model + ")"
 	}
 	facts := [][2]string{{"Status", t.Status}, {"Trades", strings.Join(t.Symbols, ", ")}, {"Proposed by", who}}
 	if t.Status == theory.Dropped {
-		facts = append(facts, [2]string{"Dropped because", t.Dropped})
-	} else {
-		facts = append(facts, [2]string{"Kind", theoryKind(t.Kind)}, [2]string{"Cadence", t.Cadence}, [2]string{"Warm-up", plural(t.Warmup, "session")}, [2]string{"Strategy", t.StrategyID})
+		return append(facts, [2]string{"Dropped because", t.Dropped})
 	}
-	out = append(append(out, ""), factLines(facts, width)...)
+	return append(facts, [2]string{"Kind", theoryKind(t.Kind)}, [2]string{"Cadence", t.Cadence}, [2]string{"Warm-up", plural(t.Warmup, "session")}, [2]string{"Strategy", t.StrategyID})
+}
+
+// theorySpecText is the spec indented, or "" when it cannot be read.
+func theorySpecText(t theory.Theory) string {
 	var spec bytes.Buffer
-	if json.Indent(&spec, t.Spec, "", "  ") == nil {
+	if json.Indent(&spec, t.Spec, "", "  ") != nil {
+		return ""
+	}
+	return spec.String()
+}
+
+// theoryEvidenceText is each piece of evidence a theory cites: the whole of
+// it when the set's evidence was read, else its ID.
+func theoryEvidenceText(t theory.Theory, evidence []theory.Fact) []string {
+	var out []string
+	for _, id := range t.Evidence {
+		text := id
+		for _, f := range evidence {
+			if f.ID == id {
+				text = strings.TrimSpace(id + "  " + f.At + "  " + f.Source + ": " + f.Text)
+			}
+		}
+		out = append(out, text)
+	}
+	return out
+}
+
+// theoryLines draws one theory with the evidence it cites.
+func theoryLines(symbol string, p theory.Proposer, t theory.Theory, evidence []theory.Fact, width int) []string {
+	out := []string{titleLine(theoryTitle(symbol, t)), ""}
+	out = append(out, wrapText(t.Reason, width)...)
+	out = append(append(out, ""), factLines(theoryFacts(p, t), width)...)
+	if spec := theorySpecText(t); spec != "" {
 		out = append(out, "", "SPEC")
-		out = append(out, strings.Split(spec.String(), "\n")...)
+		out = append(out, strings.Split(spec, "\n")...)
 	}
 	if len(t.Evidence) > 0 {
 		out = append(out, "", "EVIDENCE CITED")
-		for _, id := range t.Evidence {
-			text := id
-			for _, f := range evidence {
-				if f.ID == id {
-					text = strings.TrimSpace(id + "  " + f.At + "  " + f.Source + ": " + f.Text)
-				}
-			}
+		for _, text := range theoryEvidenceText(t, evidence) {
 			out = append(out, wrapText(text, width-2)...)
 		}
 	}

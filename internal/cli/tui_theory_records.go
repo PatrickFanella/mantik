@@ -39,14 +39,10 @@ func theoryStageCell(t theory.Theory, c *theory.Check, r *theoryrecord.Record) t
 	return theoryCheckCell(t, c)
 }
 
-// theoryRecordLines draws where a theory stands after its history check: a
-// repeat, its forward trial and the trial's outcome.
-func theoryRecordLines(r *theoryrecord.Record, width int) []string {
-	if r == nil {
-		return nil
-	}
-	out := []string{"", "RECORD"}
-	facts := [][2]string{{"Stage", strings.ReplaceAll(r.Stage, "_", " ")}, {"Why", r.Reason}}
+// theoryRecordText is what a theory's RECORD says: labelled facts, then a
+// note.
+func theoryRecordText(r *theoryrecord.Record) (facts [][2]string, note string) {
+	facts = [][2]string{{"Stage", strings.ReplaceAll(r.Stage, "_", " ")}, {"Why", r.Reason}}
 	if r.Repeats != nil {
 		facts = append(facts, [2]string{"Repeats", "theory " + r.Repeats.String() + ", the same rule on the same stocks"})
 	}
@@ -62,24 +58,48 @@ func theoryRecordLines(r *theoryrecord.Record, width int) []string {
 	if o := r.Outcome; o != nil {
 		facts = append(facts, [2]string{"Outcome", strings.ReplaceAll(o.Status, "_", " ") + " on " + o.At.Format("2006-01-02") + ": " + o.Reason})
 	}
-	out = append(out, factLines(facts, width)...)
-	note := "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
+	note = "A theory is tried once on its stocks: a later theory with the same rule is dropped as a repeat unless every history check of this one failed."
 	if r.Stage == theoryrecord.Passed {
 		note = "A pass is forward evidence on paper, not proof that the rule makes money. " + note
 	}
-	return append(append(out, ""), paragraph(toneDim, note, width)...)
+	return facts, note
+}
+
+// theoryRecordLines draws where a theory stands after its history check: a
+// repeat, its forward trial and the trial's outcome.
+func theoryRecordLines(r *theoryrecord.Record, width int) []string {
+	if r == nil {
+		return nil
+	}
+	facts, note := theoryRecordText(r)
+	return append(append(append([]string{"", "RECORD"}, factLines(facts, width)...), ""), paragraph(toneDim, note, width)...)
 }
 
 // theoryRecordKey matches a record to its theory's row.
 func theoryRecordKey(r theoryrecord.Record) string { return theoryCheckKey(r.SetID, r.Number) }
 
-// loadTheoryOutcomes counts how kept theories fared, by kind, signal and
-// cadence: the counts a research desk declaration may carry.
-func loadTheoryOutcomes(ctx context.Context, e *tuiEnv) (tuiPane, error) {
-	o, err := tuiGet[theory.Outcomes](ctx, e, "/v1/theory-outcomes", tuiSlower)
-	if err != nil {
-		return tuiPane{}, err
+// theoryOutcomeFacts are a row's counts as labelled lines.
+func theoryOutcomeFacts(c theory.OutcomeCounts) [][2]string {
+	return [][2]string{{"Tried", strconv.Itoa(c.Tried)}, {"Waiting", strconv.Itoa(c.Waiting)}, {"No verdict", strconv.Itoa(c.Unchecked)}, {"Check dropped", strconv.Itoa(c.CheckDropped)},
+		{"Leads", strconv.Itoa(c.Leads)}, {"In trial", strconv.Itoa(c.InTrial)}, {"Trial passed", strconv.Itoa(c.TrialPassed)}, {"Trial failed", strconv.Itoa(c.TrialFailed)}, {"Trial aborted", strconv.Itoa(c.TrialAborted)}}
+}
+
+// theoryOutcomesNote explains the counts of an opened row.
+const theoryOutcomesNote = "Waiting: for or in the history check. No verdict: all three check attempts failed. Check dropped: the history check dropped it. Trial aborted: an outage ended its forward trial."
+
+// theoryOutcomesHead says where the counts come from.
+func theoryOutcomesHead(o theory.Outcomes) string {
+	older := ""
+	if o.Limited {
+		older = " Older investigations are left out."
 	}
+	return fmt.Sprintf("From the latest %s: %s proposed, %d kept, %d not kept when proposed and %d dropped as repeats.%s A signal is what a rule's score reads; one rule can count under several. Passed and failed are forward paper trials: a pass is forward evidence on paper, not proof that a rule makes money. `mantik theory-outcomes` prints these counts for a research desk declaration.",
+		plural(o.Investigations, "investigation"), theoryCount(o.Proposed), o.Kept.Tried, o.NotKept, o.Repeats, older)
+}
+
+// theoryOutcomesPane counts how kept theories fared, by kind, signal and
+// cadence: the counts a research desk declaration may carry.
+func theoryOutcomesPane(o theory.Outcomes) tuiPane {
 	number := func(n int) tuiCell { return textCell(strconv.Itoa(n)) }
 	pane := tuiPane{columns: []tuiColumn{{title: "By", width: 8}, {title: "Value", width: 12}, {title: "Tried", width: 6, right: true}, {title: "Waiting", width: 8, right: true},
 		{title: "No verdict", width: 10, right: true, optional: true}, {title: "Dropped", width: 8, right: true}, {title: "Leads", width: 6, right: true}, {title: "In trial", width: 9, right: true},
@@ -90,10 +110,8 @@ func loadTheoryOutcomes(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 		pane.rows = append(pane.rows, tuiRow{key: by + "/" + r.Value, value: r,
 			cells: []tuiCell{textCell(by), textCell(r.Value), number(c.Tried), number(c.Waiting), number(c.Unchecked), number(c.CheckDropped), number(c.Leads), number(c.InTrial), number(c.TrialPassed), number(c.TrialFailed), number(c.TrialAborted)},
 			detail: func(width int) []string {
-				facts := [][2]string{{"Tried", strconv.Itoa(c.Tried)}, {"Waiting", strconv.Itoa(c.Waiting)}, {"No verdict", strconv.Itoa(c.Unchecked)}, {"Check dropped", strconv.Itoa(c.CheckDropped)},
-					{"Leads", strconv.Itoa(c.Leads)}, {"In trial", strconv.Itoa(c.InTrial)}, {"Trial passed", strconv.Itoa(c.TrialPassed)}, {"Trial failed", strconv.Itoa(c.TrialFailed)}, {"Trial aborted", strconv.Itoa(c.TrialAborted)}}
-				out := append([]string{titleLine(by + ": " + r.Value), ""}, factLines(facts, width)...)
-				return append(append(out, ""), paragraph(toneDim, "Waiting: for or in the history check. No verdict: all three check attempts failed. Check dropped: the history check dropped it. Trial aborted: an outage ended its forward trial.", width)...)
+				out := append([]string{titleLine(by + ": " + r.Value), ""}, factLines(theoryOutcomeFacts(c), width)...)
+				return append(append(out, ""), paragraph(toneDim, theoryOutcomesNote, width)...)
 			}})
 	}
 	if o.Kept.Tried > 0 {
@@ -107,13 +125,15 @@ func loadTheoryOutcomes(ctx context.Context, e *tuiEnv) (tuiPane, error) {
 			add(part.by, r)
 		}
 	}
-	pane.head = func(width int) []string {
-		older := ""
-		if o.Limited {
-			older = " Older investigations are left out."
-		}
-		return paragraph(toneDim, fmt.Sprintf("From the latest %s: %s proposed, %d kept, %d not kept when proposed and %d dropped as repeats.%s A signal is what a rule's score reads; one rule can count under several. Passed and failed are forward paper trials: a pass is forward evidence on paper, not proof that a rule makes money. `mantik theory-outcomes` prints these counts for a research desk declaration.",
-			plural(o.Investigations, "investigation"), theoryCount(o.Proposed), o.Kept.Tried, o.NotKept, o.Repeats, older), width)
+	pane.head = func(width int) []string { return paragraph(toneDim, theoryOutcomesHead(o), width) }
+	return pane
+}
+
+// loadTheoryOutcomes reads the counts.
+func loadTheoryOutcomes(ctx context.Context, e *tuiEnv) (tuiPane, error) {
+	o, err := tuiGet[theory.Outcomes](ctx, e, "/v1/theory-outcomes", tuiSlower)
+	if err != nil {
+		return tuiPane{}, err
 	}
-	return pane, nil
+	return theoryOutcomesPane(o), nil
 }
