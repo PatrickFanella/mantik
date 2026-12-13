@@ -1,12 +1,14 @@
 // A section that reads one service path, refetches it on the section's
 // interval and shows it as a table whose rows open to their details.
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { ActionMenu } from "@/actions/ActionMenu";
+import { useActions } from "@/actions/ActionsProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useServiceRead } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { DataTable, useDataTable, visibleRows } from "@/table/DataTable";
-import type { Pane } from "@/table/pane";
+import type { Pane, Row } from "@/table/pane";
 import { CloseButton, RowDetail } from "@/table/RowDetail";
 import { ReadStatus } from "./ReadStatus";
 import type { SectionProps } from "./types";
@@ -28,6 +30,14 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
   const opened = view.row === undefined ? undefined : pane?.rows.find((r) => r.key === view.row);
   const close = () => setView({ row: undefined }, true);
 
+  // Keys and the palette act on the opened row.
+  const { actions, select } = useActions();
+  useEffect(() => {
+    select(opened);
+    return () => select(undefined);
+  }, [opened, select]);
+  const rowMenu = (r: Row) => <ActionMenu actions={actions} row={r} label={`Actions for ${r.cells[0]?.text || r.key}`} />;
+
   let body;
   if (!pane) {
     body = query.error ? (
@@ -45,7 +55,7 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
   } else {
     body = (
       <>
-        <DataTable table={table} pane={pane} opened={view.row} onOpen={(key) => setView({ row: key }, true)} />
+        <DataTable table={table} pane={pane} opened={view.row} onOpen={(key) => setView({ row: key }, true)} rowMenu={actions.length > 0 ? rowMenu : undefined} />
         {rows.length === 0 && (
           <div className="flex items-center gap-2 p-3 text-tone-dim">
             No row matches “{view.q}”.
@@ -63,11 +73,17 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5">
         <Input
           type="search"
+          data-section-filter
           className="h-7 w-full sm:w-60"
           placeholder="Filter"
           aria-label="Filter rows"
           value={view.q ?? ""}
           onChange={(e) => setView({ q: e.target.value || undefined })}
+          onKeyDown={(e) => {
+            // As in the terminal app: Enter keeps the filter and leaves it, Esc clears it.
+            if (e.key === "Escape") setView({ q: undefined });
+            if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+          }}
         />
         {pane && pane.rows.length > 0 && (
           <span className="text-xs text-tone-dim tabular-nums">
@@ -75,13 +91,14 @@ export function TableSection<T>({ path, toPane, everySeconds, view, setView }: T
           </span>
         )}
         <ReadStatus className="sm:ml-auto" everySeconds={everySeconds} read={{ hasData: pane !== undefined, dataUpdatedAt: query.dataUpdatedAt, error: query.error }} />
+        <ActionMenu actions={actions.filter((a) => !a.needsRow)} row={opened} label="Actions on this page" text="Actions" />
       </div>
       <div className="flex min-h-0 flex-1">
         <div className={cn("min-h-0 min-w-0 flex-1 overflow-auto", view.row !== undefined && "hidden lg:block")}>{body}</div>
         {view.row !== undefined && (
           <aside aria-label="Opened row" className="min-h-0 w-full overflow-auto p-3 lg:w-[32rem] lg:flex-none lg:border-l">
             {opened?.detail ? (
-              <RowDetail detail={opened.detail} onClose={close} />
+              <RowDetail detail={opened.detail} onClose={close} menu={rowMenu(opened)} />
             ) : (
               <div className="flex items-start gap-2">
                 <p className="flex-1 text-tone-dim">{pane ? `This section has no row “${view.row}” now.` : "Reading…"}</p>

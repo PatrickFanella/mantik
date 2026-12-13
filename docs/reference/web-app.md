@@ -157,6 +157,57 @@ The theme follows the system's light or dark setting. The button beside
 **Sign out** switches to light, then dark, then back to the system setting;
 the choice is kept in that browser's local storage.
 
+### Keys
+
+Keys are read in the terminal app's order (`key` in `internal/cli/tui.go`):
+an open box or menu takes every key; then a focused text field, where no
+single key works; then the open section's actions; then the app's own keys. A
+section's key therefore wins over an app key with the same letter. No key works
+with Alt or Meta (Cmd) held.
+
+| Key | What it does |
+|---|---|
+| `:`, Ctrl+K, Ctrl+P | Opens the palette. |
+| `/` | Puts the caret in the section's filter. In the filter, Enter leaves it and keeps the text; Esc clears the text and leaves. |
+| `?` | Lists these keys, then the section's actions under "On this page". |
+| Esc | Closes a box or a menu. |
+| A section's key | Runs that action. |
+
+Enter and Space on a focused button or link press it, as anywhere in a
+browser, rather than running a section's `enter` action.
+
+**The palette** ("What do you want to do?") lists the open section's actions,
+then every other section's actions, then every tab and section, built or not.
+Typing narrows it as the terminal app's palette does: titles that start with
+what was typed come first, then titles that contain every typed word, then
+those that match only with the hint beside them ("go to", "this page", or the
+section an action belongs to). Up and Down (or Ctrl+N and Ctrl+P) move, Enter
+or a tap runs the choice, and Esc closes it. Picking another section's action
+opens that section first. The **Do anything** button beside the theme button
+opens the palette on a touch screen. Unlike the terminal app's palette, it does
+not list runs, commands, stocks or record paths yet, and Enter does nothing
+when no choice matches.
+
+**Actions.** Each section's actions are in `web/src/actions/registry.ts`, with
+the terminal app's key and label, whether the action needs a row, and the text
+of its confirmation when it changes something. An action that needs a row acts
+on the opened row; with no row open it says "Open a row first." (the terminal
+app acts on the row under its cursor). Every action can also be reached by
+touch: the **Actions** menu above the table lists the section's actions that
+need no row, and the menu at the end of each row, and beside **Close** on an
+opened row, lists all of them for that row. Each menu item shows its key. No
+section has an action yet.
+
+**Confirmation.** An action that changes something asks first, in a dialog
+with its question, its warning and the exact terms it will send, such as the
+paper book and the change it expects. **No** has the focus, so Enter, `n`, Esc
+and a tap outside the dialog all cancel, and the page says "Cancelled. Nothing
+was changed." **Yes** or `y` runs the action. In the terminal app, too, `y`
+says yes and any other key says no.
+
+What an action reports, and its errors, show in a line at the foot of the page
+for 12 seconds, like the terminal app's status line.
+
 ### System › Health
 
 The same table as the terminal app's System › Health, from `GET
@@ -183,7 +234,11 @@ Three files keep the web app in step with the terminal app:
   from `tuiTabs()`. `web/src/sections/registry.test.ts` fails when the
   manifest and the app's section list differ. A section is added by building
   it, registering it in `web/src/sections/registry.ts`, listing it in the
-  manifest and removing it from `webPending`.
+  manifest and removing it from `webPending`. An action is added to
+  `web/src/actions/registry.ts`, its key to the section's `actions` in the
+  manifest, and its `"tab/section key"` entry is removed from `webPending`;
+  `web/src/actions/registry.test.ts` fails when the registry and the manifest
+  differ.
 - Go writes test fixtures that the web tests read, so a ported mapping cannot
   drift from the Go one. `TestWebHealthFixture` writes an operations snapshot
   and the rows `healthPane` makes of it, in and outside regular hours, to
@@ -239,7 +294,7 @@ shows the first paper book; picking another is not yet possible.
 The source is in `web/`: React, TypeScript, Vite, pnpm and Vitest, with
 TanStack Router, Query and Table, Tailwind CSS 4 and the shadcn/ui components
 the app uses (in `web/src/components/ui`; `web/components.json` configures the
-shadcn CLI). `@/` in an import is `web/src/`. `make web`
+shadcn CLI), built on Radix and cmdk. `@/` in an import is `web/src/`. `make web`
 installs packages from `web/pnpm-lock.yaml`, type-checks, lints, runs the tests
 and builds. Vite writes the build to `internal/web/dist`, which
 `internal/web/app.go` embeds with `//go:embed all:dist`. `make build` and
@@ -357,5 +412,5 @@ before the host firewall sees it, so the sign-in is what limits access.
 ## Not yet
 
 - Every section but System › Health, and every action.
-- The command palette and the terminal app's key bindings.
+- The terminal app's movement keys (#378).
 - Local routes for logs, private files and jobs.
