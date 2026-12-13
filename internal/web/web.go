@@ -124,6 +124,7 @@ func New(cfg Config) (*Server, error) {
 	mux.Handle("/api/jobs/{id}/stop", s.signedIn(s.stopJob()))
 	mux.Handle("/api/commands", s.signedIn(s.commandList()))
 	mux.Handle("/api/commands/{name}/help", s.signedIn(s.commandHelp()))
+	mux.Handle("/api/book-actions", s.signedIn(s.bookActions()))
 	mux.Handle("/api/", s.signedIn(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, "there is no such route", "not_found")
 	})))

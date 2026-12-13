@@ -19,10 +19,29 @@ export type JobRequest = (
     }
   | { kind: "systemctl"; verb: "start" | "restart" | "stop"; unit: string }
   | { kind: "journalctl"; unit: string }
+  | ({
+      kind: "book";
+      /** book is the paper book's ID. */
+      book: string;
+      /** version is the book's version the owner decided on, from GET
+       * /api/book-actions. */
+      version: number;
+      /** action is pause_strategy, resume_strategy, retire_strategy,
+       * owner_clear_halt or deposit. The server builds its terms. */
+      action: string;
+    } & BookChoice)
 ) & {
   /** title names the run in Runs › Output; without one the server names it. */
   title?: string;
 };
+
+/** BookChoice is what the owner chose for a book action: the strategy a
+ * pause, resume or retire changes, or a deposit's time and receipt as typed. */
+export interface BookChoice {
+  strategy?: string;
+  received_at?: string;
+  receipt?: string;
+}
 
 /** Job is web.JobView: one run, as GET /api/jobs lists them, newest first. */
 export interface Job {
@@ -43,18 +62,28 @@ export interface JobOutput extends Job {
   lines: string[];
 }
 
+/** Resend is what a confirmed book action sends back: the action ID and
+ * confirmation pin of the terms the owner was shown. */
+export interface Resend {
+  action_id: string;
+  pin: string;
+}
+
 /** NeedsYes is the 409 answer to a run that waits for the owner's yes: the
- * terminal app's question and warning, from internal/commands. */
+ * terminal app's question and warning, from internal/commands. A book action
+ * adds its exact terms and what the confirmed request sends back. */
 export class NeedsYes extends ServiceError {
   constructor(
     readonly title: string,
     readonly warning: string,
+    readonly terms?: string,
+    readonly resend?: Resend,
   ) {
     super(warning, 409, "confirm_required", warning);
   }
 }
 
-type Failure = { error?: string; code?: string; title?: string; warning?: string } | undefined;
+type Failure = { error?: string; code?: string; title?: string; warning?: string; terms?: string; action_id?: string; pin?: string } | undefined;
 
 async function send<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
@@ -69,7 +98,10 @@ async function send<T>(path: string, body?: unknown): Promise<T> {
   }
   if (res.ok) return (await res.json()) as T;
   const answer = (await res.json().catch(() => undefined)) as Failure;
-  if (res.status === 409 && answer?.code === "confirm_required") throw new NeedsYes(answer.title ?? "Run it?", answer.warning ?? "");
+  if (res.status === 409 && answer?.code === "confirm_required") {
+    const resend = answer.action_id && answer.pin ? { action_id: answer.action_id, pin: answer.pin } : undefined;
+    throw new NeedsYes(answer.title ?? "Run it?", answer.warning ?? "", answer.terms, resend);
+  }
   if (res.status === 401 && answer?.code === "sign_in_required") {
     browser.signIn();
     throw new ServiceError("The session has ended. Sign in again.");
@@ -81,7 +113,7 @@ async function send<T>(path: string, body?: unknown): Promise<T> {
 /** postJob asks mantik web to start a run. It throws NeedsYes when the run
  * waits for a yes (send it again with confirmed), and a ServiceError with the
  * server's reason when it is refused. */
-export function postJob(request: JobRequest & { confirmed?: boolean }): Promise<Job> {
+export function postJob(request: JobRequest & { confirmed?: boolean } & Partial<Resend>): Promise<Job> {
   return send<Job>("/api/jobs", request);
 }
 

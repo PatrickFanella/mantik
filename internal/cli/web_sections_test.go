@@ -30,7 +30,6 @@ var webPending = []string{
 	"stocks/all i",
 	"portfolio/account i",
 	"portfolio/orders i",
-	"portfolio/book p", "portfolio/book u", "portfolio/book x", "portfolio/book c", "portfolio/book d", "portfolio/book n",
 	"social/accounts b", "social/accounts e", "social/accounts a", "social/accounts p",
 	"social/posts i", "social/posts o",
 	"trading/collector", "trading/collector a", "trading/collector v",

@@ -27,6 +27,9 @@ export interface ActionContext {
   /** row is the row it acts on: the opened row, or the row whose menu was
    * used. It is undefined when there is none. */
   row?: Row;
+  /** view is the open page's view from its URL, such as the paper book
+   * Portfolio shows (?book=). */
+  view?: TableView;
   /** say shows a line at the foot of the page, like the terminal app's status
    * line. */
   say: (text: string, tone?: Tone) => void;
@@ -49,13 +52,17 @@ export interface ActionContext {
   startJob: (request: JobRequest, options?: StartOptions) => Promise<number | undefined>;
 }
 
-/** FormField is one text field of a form, like the terminal app's textField. */
+/** FormField is one field of a form: a text field, like the terminal app's
+ * textField, or with choices a list to pick from, like its choiceField. */
 export interface FormField {
   label: string;
   /** hint is said under the field. */
   hint?: string;
-  /** value is what the field starts with. */
+  /** value is what the field starts with; a choice field starts with its
+   * first choice without one. */
   value?: string;
+  /** choices make the field a list of these values. */
+  choices?: string[];
 }
 
 /** Form is what form shows: a title, an introduction and text fields. */

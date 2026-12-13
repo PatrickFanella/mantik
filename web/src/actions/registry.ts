@@ -10,6 +10,7 @@ import { findSection } from "@/layout/tabs";
 import { stockLink } from "@/lib/stock";
 import { servicePath } from "@/sections/records";
 import { runState } from "@/sections/runs";
+import { bookActions } from "./book";
 import { stockActions } from "./stock";
 import type { Action, Destination } from "./types";
 
@@ -45,6 +46,7 @@ export const sectionActions: Record<string, Action[]> = {
   "stocks/all": stockActions,
   "portfolio/account": stockActions,
   "portfolio/orders": stockActions,
+  "portfolio/book": bookActions,
   "system/data": stockActions,
   // noteActions: its "n" is not built yet.
   "research/notes": [

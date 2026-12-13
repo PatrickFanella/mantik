@@ -16,9 +16,10 @@
 //     ServiceError with the server's reason, so a form can show it and stay
 //     open.
 //  2. When the server answers 409 (a command that can place or cancel paper
-//     orders), it shows the server's question and warning in the
-//     confirmation dialog. On yes it sends the request again with
-//     confirmed: true; on no it resolves undefined and the page says
+//     orders, or an action on a paper book), it shows the server's question,
+//     warning and terms in the confirmation dialog. On yes it sends the
+//     request again with confirmed: true, and for a book action the action
+//     ID and pin it was shown; on no it resolves undefined and the page says
 //     "Cancelled. Nothing was changed." Errors after the dialog are said at
 //     the foot of the page, because the form that asked has closed.
 //  3. Says "<title>… Its output is in Runs." With open, it shows Runs › Output
@@ -48,7 +49,7 @@ export interface StartOptions {
 export interface JobHost {
   say: (text: string, tone?: Tone) => void;
   /** confirm shows the confirmation dialog and resolves with the answer. */
-  confirm: (c: { title: string; warning: string }) => Promise<boolean>;
+  confirm: (c: { title: string; warning: string; terms?: string }) => Promise<boolean>;
   /** open shows Runs › Output with run id opened. */
   open: (id: number) => void;
   queryClient: QueryClient;
@@ -62,9 +63,9 @@ export async function startJob(request: JobRequest, options: StartOptions, host:
     job = await postJob(request);
   } catch (e) {
     if (!(e instanceof NeedsYes)) throw e;
-    if (!(await host.confirm({ title: e.title, warning: e.warning }))) return undefined;
+    if (!(await host.confirm({ title: e.title, warning: e.warning, ...(e.terms ? { terms: e.terms } : {}) }))) return undefined;
     try {
-      job = await postJob({ ...request, confirmed: true });
+      job = await postJob({ ...request, ...e.resend, confirmed: true });
     } catch (again) {
       host.say(message(again), "bad");
       return undefined;
