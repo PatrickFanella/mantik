@@ -1,3 +1,4 @@
 [
+  { "tab": "home", "section": "home", "everySeconds": 15, "actions": [] },
   { "tab": "system", "section": "health", "everySeconds": 15, "actions": [] }
 ]

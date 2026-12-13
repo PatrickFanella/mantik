@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
+	"git.subcult.tv/subculture-collective/mantik/internal/overview"
 	"git.subcult.tv/subculture-collective/mantik/internal/words"
 )
 
@@ -54,14 +55,17 @@ func paint(t tone, s string) string {
 }
 
 // moveTone colours a gain or a loss.
-func moveTone(v float64) tone {
+func moveTone(v float64) tone { return toneOf(moveWord(v)) }
+
+// moveWord is moveTone as the overview's word for a tone.
+func moveWord(v float64) overview.Tone {
 	switch {
 	case !known(v) || v > -0.005 && v < 0.005:
-		return toneDim
+		return overview.Dim
 	case v > 0:
-		return toneGood
+		return overview.Good
 	}
-	return toneBad
+	return overview.Bad
 }
 
 // tuiCell is one value in a table. Text must already be plain.
@@ -84,11 +88,14 @@ func timeCell(t time.Time) tuiCell {
 }
 
 // shortTime is local and omits what the reader already knows.
-func shortTime(t time.Time) string {
+func shortTime(t time.Time) string { return shortTimeAt(t, time.Now()) }
+
+// shortTimeAt is shortTime with the clock given.
+func shortTimeAt(t, now time.Time) string {
 	if t.IsZero() || t.Year() < 1900 {
 		return "—"
 	}
-	t, now := t.Local(), time.Now()
+	t, now = t.Local(), now.Local()
 	switch {
 	case t.Year() == now.Year() && t.YearDay() == now.YearDay():
 		return t.Format("15:04:05")

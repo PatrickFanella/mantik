@@ -5,8 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { makeRouter } from "./router";
 
+function renderAt(url: string) {
+  render(<App router={makeRouter(createMemoryHistory({ initialEntries: [url] }))} queryClient={new QueryClient()} />);
+}
+
+// Home reads the overview; these tests do not look at it.
 function renderHome() {
-  render(<App router={makeRouter(createMemoryHistory({ initialEntries: ["/home/home"] }))} queryClient={new QueryClient()} />);
+  vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+  renderAt("/home/home");
 }
 
 describe("App", () => {
@@ -35,8 +41,8 @@ describe("App", () => {
   it("starts no network request on a section it has not built", async () => {
     const fetch = vi.fn(() => Promise.reject(new Error("unexpected fetch")));
     vi.stubGlobal("fetch", fetch);
-    renderHome();
-    await screen.findByText("Home › Overview is not in the web app yet.");
+    renderAt("/system/problems");
+    await screen.findByText("System › Problems is not in the web app yet.");
     expect(fetch).not.toHaveBeenCalled();
   });
 

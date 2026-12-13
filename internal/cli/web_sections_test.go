@@ -24,7 +24,6 @@ import (
 // section as "tab/section", an action as "tab/section key". Remove an entry
 // when its section or action is added to web/src/sections.json.
 var webPending = []string{
-	"home/home",
 	"stocks/stocks", "stocks/stocks i", "stocks/stocks w", "stocks/stocks t",
 	"stocks/scan", "stocks/scan i", "stocks/scan w", "stocks/scan t",
 	"stocks/all", "stocks/all i", "stocks/all w", "stocks/all t",

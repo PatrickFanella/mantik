@@ -4,6 +4,7 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { makeRouter } from "./router";
+import home from "./sections/testdata/home.json";
 import operations from "./sections/testdata/operations.json";
 import tabs from "./tabs.json";
 
@@ -18,7 +19,10 @@ const href = (router: ReturnType<typeof makeRouter>) => router.state.location.hr
 describe("routes", () => {
   beforeEach(() => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {}); // jsdom has no scrolling; the router resets it on navigation
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(operations), { headers: { "Content-Type": "application/json" } })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => new Response(JSON.stringify(url === "/api/home" ? home.cases[0].overview : operations), { headers: { "Content-Type": "application/json" } })),
+    );
   });
   afterEach(() => {
     cleanup();
@@ -28,9 +32,9 @@ describe("routes", () => {
 
   it("opens Home first, as the terminal app does", async () => {
     const router = renderAt("/");
-    expect(await screen.findByText("Home › Overview is not in the web app yet.")).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Alpaca paper account" })).toBeTruthy();
     expect(href(router)).toBe("/home/home");
-    expect(fetch).not.toHaveBeenCalled();
+    expect(vi.mocked(fetch).mock.calls.map((c) => c[0])).toEqual(["/api/home"]);
   });
 
   it("opens a tab on its first section", async () => {

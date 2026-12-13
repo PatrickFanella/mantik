@@ -3,8 +3,10 @@
 // sections.json with the terminal app.
 import type { ComponentType } from "react";
 import { HealthSection } from "./Health";
+import { HomeSection } from "./Home";
 import type { SectionProps } from "./types";
 
 export const sectionViews: Record<string, ComponentType<SectionProps>> = {
+  "home/home": HomeSection,
   "system/health": HealthSection,
 };
