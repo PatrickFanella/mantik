@@ -4,74 +4,10 @@
 // rows for testdata/forward-trials.json to testdata/forward-trials-rows.json,
 // and forwardTrials.test.ts expects the same rows here.
 import type { account, forwardtrial, service } from "@/api/types.gen";
-import { shortTime, unixSeconds } from "@/lib/time";
-import { compareText, type Cell, type Detail, type Pane, type Row, type Tone } from "@/table/pane";
-
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const two = (n: number) => String(n).padStart(2, "0");
-
-/** minuteTime writes 2 Jan 2006 15:04 in the browser's zone, as the terminal
- * app's detail does. */
-export function minuteTime(iso: string): string {
-  const t = new Date(iso);
-  return `${t.getDate()} ${months[t.getMonth()]} ${t.getFullYear()} ${two(t.getHours())}:${two(t.getMinutes())}`;
-}
-
-const space = /[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/;
-const dropped = /[\p{Cc}\p{Cf}\ufffd]/u;
-
-/** plain is words.Plain: runs of space become one space, control and format
- * characters go. */
-export function plain(s: string): string {
-  let out = "";
-  for (const ch of s) {
-    if (space.test(ch)) out += " ";
-    else if (!dropped.test(ch)) out += ch;
-  }
-  return out.split(" ").filter(Boolean).join(" ");
-}
-
-/** fixed is strconv.FormatFloat(x, 'f', digits, 64): a value exactly halfway
- * rounds to the even digit, where toFixed rounds it up. */
-export function fixed(x: number, digits: number): string {
-  const half = Math.abs(x) * 2 ** (digits + 1);
-  if (Number.isInteger(half) && half % 2 === 1) {
-    const lower = Math.floor(Math.abs(x) * 10 ** digits);
-    const even = lower % 2 === 0 ? lower : lower + 1;
-    return (x < 0 ? "-" : "") + (even / 10 ** digits).toFixed(digits);
-  }
-  return x.toFixed(digits);
-}
-
-/** compact is words.Compact for a count: 999, 1.3K. */
-function compact(v: number): string {
-  for (const [size, name] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]] as const) {
-    if (Math.abs(v) >= size) return fixed(v / size, 1) + name;
-  }
-  return fixed(v, 0);
-}
-
-/** count is words.Plural: "1 fill", "2 fills". */
-const count = (n: number, name: string) => `${compact(n)} ${name}${n === 1 ? "" : "s"}`;
-
-/** trimDecimal drops the zeros a stored decimal ends with. */
-export function trimDecimal(s: string): string {
-  if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.+$/, "");
-  return plain(s);
-}
-
-/** usd writes a decimal string as dollars and cents; "-" is not reported. */
-export function usd(decimal: string): string {
-  const m = /^([+-]?)(\d*)(?:\.(\d*))?$/.exec(decimal);
-  if (!m || (m[2] === "" && !m[3])) return "-";
-  const frac = m[3] ?? "";
-  // Cents, rounded half away from zero as big.Rat's FloatString does.
-  let cents = BigInt(m[2] || "0") * 100n + BigInt(frac.slice(0, 2).padEnd(2, "0"));
-  if (frac.length > 2 && frac.charCodeAt(2) >= 53) cents += 1n;
-  const whole = (cents / 100n).toString().replace(/\B(?=(\d{3})+$)/g, ",");
-  const sign = m[1] === "-" && /[1-9]/.test(m[2] + frac) ? "-" : "";
-  return `${sign}$${whole}.${(cents % 100n).toString().padStart(2, "0")}`;
-}
+import { fixed, plainText, plural, trimDecimal, usd } from "@/lib/money";
+import { compareTimes } from "@/lib/time";
+import { compareText, timeCell, type Cell, type Detail, type Pane, type Row, type Tone } from "@/table/pane";
+import { dateTime } from "./trading-words";
 
 /** holdingsText lists what a sleeve holds, by stock. */
 export function holdingsText(h: { [key: string]: string } | null | undefined): string {
@@ -130,34 +66,21 @@ export function trialStateTone(state: string): Tone {
  * of it. */
 export function trialStandingFacts(s: service.TrialStanding): [string, string][] {
   const out: [string, string][] = [
-    ["Result", `${plain(s.status)} (${plain(s.reason)})`],
-    ["Assessed", minuteTime(s.at)],
+    ["Result", `${plainText(s.status)} (${plainText(s.reason)})`],
+    ["Assessed", dateTime(s.at)],
   ];
   if (s.alpha_t && s.critical_t) {
-    out.push(["Forward t", `${plain(s.alpha_t)}, needed ${plain(s.critical_t)} with ${count(s.programme_total, "trial")} in the programme`]);
+    out.push(["Forward t", `${plainText(s.alpha_t)}, needed ${plainText(s.critical_t)} with ${plural(s.programme_total, "trial")} in the programme`]);
   }
   let promotion = "not promoted";
   if (s.promotion === "promoted") promotion = "promoted to a qualified sleeve on the trial book";
   else if (s.promotion === "demoted" || s.promotion === "retired") promotion = `${s.promotion} by a daily review`;
   out.push(["Promotion", promotion]);
-  if (s.review) out.push(["Last review", `${plain(s.review)}, ${s.reviewed_at ? minuteTime(s.reviewed_at) : "—"}`]);
+  if (s.review) out.push(["Last review", `${plainText(s.review)}, ${s.reviewed_at ? dateTime(s.reviewed_at) : "—"}`]);
   return out;
 }
 
 const facts = (pairs: [string, string][]) => Object.fromEntries(pairs);
-
-function timeCell(iso: string, now: Date): Cell {
-  return { text: shortTime(new Date(iso), now), tone: "dim", num: unixSeconds(iso) };
-}
-
-/** later orders by time, down to the nanoseconds Date.parse drops. */
-function compareInstants(a: string, b: string): number {
-  const sub = (iso: string) => {
-    const m = /\.(\d+)/.exec(iso);
-    return m ? Number(m[1].padEnd(9, "0").slice(3)) : 0;
-  };
-  return Date.parse(a) - Date.parse(b) || sub(a) - sub(b);
-}
 
 const trialNote = "A trial trades paper money with at most 1% of the trial account. Its record is evidence for a later assessment, not proof that the rule works.";
 const promotedNote = "A promoted trial trades paper money from the qualified share, up to 20% of the trial account. Its pass is forward evidence on paper, not proof that the rule makes money.";
@@ -167,7 +90,7 @@ const promotedNote = "A promoted trial trades paper money from the qualified sha
  * that read is not made here. */
 export function forwardTrialsPane(r: service.ForwardTrialListing, now: Date): Pane {
   const rows: Row[] = [];
-  const trials = [...(r.trials ?? [])].sort((a, b) => compareInstants(b.admitted_at, a.admitted_at));
+  const trials = [...(r.trials ?? [])].sort((a, b) => compareTimes(b.admitted_at, a.admitted_at));
   for (const t of trials) {
     const book = r.books?.[t.book_id];
     const rec = book?.sleeves?.[t.sleeve_id] ?? noRecord;
@@ -179,41 +102,41 @@ export function forwardTrialsPane(r: service.ForwardTrialListing, now: Date): Pa
       ["Holds", holdingsText(rec.holdings)],
       ["Last target", trialTargetText(rec)],
       ["Cycles", String(rec.cycles)],
-      ["Orders", `${rec.orders}, ${rec.open_orders} still open, ${count(rec.fills, "fill")}`],
+      ["Orders", `${rec.orders}, ${rec.open_orders} still open, ${plural(rec.fills, "fill")}`],
     ];
-    if (rec.allocation) record.push(["Budget", `${usd(rec.allocation.Budget)} (${plain(rec.allocation.Status)})`]);
-    if (!isZero(rec.last_cycle)) record.push(["First cycle", minuteTime(rec.first_cycle)], ["Last cycle", minuteTime(rec.last_cycle)]);
+    if (rec.allocation) record.push(["Budget", `${usd(rec.allocation.Budget)} (${plainText(rec.allocation.Status)})`]);
+    if (!isZero(rec.last_cycle)) record.push(["First cycle", dateTime(rec.first_cycle)], ["Last cycle", dateTime(rec.last_cycle)]);
     const unavailable = book?.unavailable;
-    const title = `${plain(t.name)} on ${symbols.join(", ")}`;
+    const title = `${plainText(t.name)} on ${symbols.join(", ")}`;
     const detail: Detail = {
       title,
       parts: [
         {
           value: facts([
             ["State", state],
-            ["Theory", `${plain(t.set_id)} #${t.number}, proposed from ${plain(t.symbol)}`],
+            ["Theory", `${plainText(t.set_id)} #${t.number}, proposed from ${plainText(t.symbol)}`],
             ["History score", scoreText(t.score)],
-            ["Trial book", plain(t.book_id)],
-            ["Sleeve", plain(t.sleeve_id)],
-            ["Strategy", plain(t.strategy_id)],
-            ["Admitted", minuteTime(t.admitted_at)],
-            ["Opens", minuteTime(t.window_start)],
-            ["Ends", minuteTime(t.window_end)],
-            ["All sold by", minuteTime(t.outcome_deadline)],
+            ["Trial book", plainText(t.book_id)],
+            ["Sleeve", plainText(t.sleeve_id)],
+            ["Strategy", plainText(t.strategy_id)],
+            ["Admitted", dateTime(t.admitted_at)],
+            ["Opens", dateTime(t.window_start)],
+            ["Ends", dateTime(t.window_end)],
+            ["All sold by", dateTime(t.outcome_deadline)],
           ]),
         },
-        { heading: "Forward record", value: facts(unavailable ? [["Book", `unavailable (${plain(unavailable)})`]] : record) },
+        { heading: "Forward record", value: facts(unavailable ? [["Book", `unavailable (${plainText(unavailable)})`]] : record) },
         ...(standing ? [{ heading: "Assessment", value: facts(trialStandingFacts(standing)) }] : []),
-        { heading: "Records", value: facts([["Gate", plain(t.gate_id)], ["Window", plain(t.declaration_id)], ["Assessment plan", plain(t.plan_id)], ["Admission run", plain(t.run_id)]]) },
+        { heading: "Records", value: facts([["Gate", plainText(t.gate_id)], ["Window", plainText(t.declaration_id)], ["Assessment plan", plainText(t.plan_id)], ["Admission run", plainText(t.run_id)]]) },
         { value: { note: standing?.promotion === "promoted" ? promotedNote : trialNote } },
       ],
     };
     rows.push({
       key: t.id,
       cells: [
-        { text: plain(t.name) },
+        { text: plainText(t.name) },
         { text: state, tone: trialStateTone(state) },
-        { text: plain(symbols.join(" ")) },
+        { text: plainText(symbols.join(" ")) },
         { text: holdingsText(rec.holdings) },
         { text: String(rec.cycles), num: rec.cycles },
         timeCell(t.window_start, now),
@@ -238,7 +161,7 @@ export function forwardTrialsPane(r: service.ForwardTrialListing, now: Date): Pa
 /** decisionLine is one admission decision, as the terminal app words it. */
 function decisionLine(d: forwardtrial.Decision): string {
   const score = d.score === undefined ? "" : ` (score ${scoreText(d.score)})`;
-  return `${d.status} ${plain(d.set_id)} #${d.number} on ${(d.symbols ?? []).join(", ")}${score}: ${plain(d.reason)}`;
+  return `${d.status} ${plainText(d.set_id)} #${d.number} on ${(d.symbols ?? []).join(", ")}${score}: ${plainText(d.reason)}`;
 }
 
 /** trialAdmissionsPane lists each admission run, as the service gives them. */
@@ -252,15 +175,15 @@ export function trialAdmissionsPane(r: service.ForwardTrialListing, now: Date): 
     const num = (n: number): Cell => ({ text: String(n), num: n });
     rows.push({
       key: run.id,
-      cells: [timeCell(run.at, now), { text: plain(run.book_id) }, num(admitted), num(skipped), num(run.running), num(symbols.length)],
+      cells: [timeCell(run.at, now), { text: plainText(run.book_id) }, num(admitted), num(skipped), num(run.running), num(symbols.length)],
       detail: {
-        title: `Admission run ${plain(run.id)}`,
+        title: `Admission run ${plainText(run.id)}`,
         parts: [
           {
             value: facts([
-              ["Book", plain(run.book_id)],
-              ["Ran", minuteTime(run.at)],
-              ["Windows open", minuteTime(run.window_start)],
+              ["Book", plainText(run.book_id)],
+              ["Ran", dateTime(run.at)],
+              ["Windows open", dateTime(run.window_start)],
               ["Leads waiting", String(run.leads)],
               ["Trials running after", String(run.running)],
               ["Book's stocks", symbols.join(" ")],

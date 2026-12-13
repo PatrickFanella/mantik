@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { service } from "@/api/types.gen";
-import { fixed, forwardTrialsPane, holdingsText, minuteTime, plain, scoreText, trialAdmissionsPane, trialStandingFacts, trimDecimal, usd } from "./forwardTrials";
+import { fixed, plainText, trimDecimal, usd } from "@/lib/money";
+import { forwardTrialsPane, holdingsText, scoreText, trialAdmissionsPane, trialStandingFacts } from "./forwardTrials";
+import { dateTime } from "./trading-words";
 import expected from "./testdata/forward-trials-rows.json";
 import listingJson from "./testdata/forward-trials.json";
 
@@ -176,12 +178,12 @@ describe("text helpers", () => {
   });
 
   it("cleans text as the terminal app does", () => {
-    expect(plain("  Dip\tbuyer\n")).toBe("Dip buyer");
-    expect(plain("a\u0007b\u200bc")).toBe("abc");
+    expect(plainText("  Dip\tbuyer\n")).toBe("Dip buyer");
+    expect(plainText("a\u0007b\u200bc")).toBe("abc");
   });
 
   it("writes a time to the minute", () => {
-    expect(minuteTime("2026-12-14T15:04:59Z")).toMatch(/^1[45] Dec 2026 \d\d:04$/);
+    expect(dateTime("2026-12-14T15:04:59Z")).toMatch(/^1[45] Dec 2026 \d\d:04$/);
   });
 
   it("describes a withdrawn promotion and a review", () => {
