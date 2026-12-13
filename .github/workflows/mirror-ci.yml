@@ -204,6 +204,35 @@ jobs:
           python3 scripts/test-integration.py --package cli --parts 7 --shard "$shard"
         done
     if: github.repository == 'subculture-collective/mantik'
+  # Browser checks of `mantik web` (web/e2e) against a fake service, in
+  # Playwright's pinned Chromium: the version of @playwright/test in
+  # web/package.json decides which build `playwright install` downloads.
+  web-e2e:
+    name: Web browser checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+      with:
+        go-version-file: go.mod
+        cache: true
+        cache-dependency-path: go.sum
+    # Same versions as mise.toml and web/package.json; scripts/test_web_build.py
+    # fails when they drift apart.
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      with:
+        package_json_file: web/package.json
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      with:
+        node-version: 26.15.0
+        cache: pnpm
+        cache-dependency-path: web/pnpm-lock.yaml
+    - name: Build mantik, install Chromium and run the browser checks
+      run: make web-e2e WEB_E2E_INSTALL=--with-deps
+    if: github.repository == 'subculture-collective/mantik'
   mirror-gate:
     name: Mirror CI gate
     if: always() && github.repository == 'subculture-collective/mantik'
@@ -216,6 +245,7 @@ jobs:
     - integration-storage
     - integration-cli
     - integration-cli-short
+    - web-e2e
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -227,7 +257,7 @@ jobs:
         import json, os
         results = json.loads(os.environ["RESULTS"])
         expected = {'verify', 'race-other', 'race-service', 'race-cli', 'race-storage', 'integration-storage',
-                    'integration-cli', 'integration-cli-short'}
+                    'integration-cli', 'integration-cli-short', 'web-e2e'}
         assert set(results) == expected, results
         for name, result in results.items():
             assert result["result"] == "success", name + " did not pass"

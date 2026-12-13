@@ -44,6 +44,19 @@ compose-build: ## Build local container images without starting services
 web: ## Check and build the web app into internal/web/dist (needs Node and pnpm from mise.toml)
 	cd web && pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm test && pnpm build
 
+# The browser checks (web/e2e) are not part of `make verify`: they need a
+# browser, which `pnpm exec playwright install` downloads into
+# ~/.cache/ms-playwright. CI runs them in their own job (mirror-ci.yml).
+# Set WEB_E2E_INSTALL=--with-deps in CI to install Chromium's system libraries.
+WEB_E2E_INSTALL ?=
+
+.PHONY: web-e2e
+web-e2e: ## Run the browser checks of `mantik web` against a fake service (needs Chromium; not part of verify)
+	cd web && pnpm install --frozen-lockfile && pnpm build
+	go build -trimpath -o bin/mantik ./cmd/mantik
+	cd web && pnpm exec playwright install $(WEB_E2E_INSTALL) chromium
+	cd web && MANTIK_BIN=$(CURDIR)/bin/mantik pnpm e2e
+
 WEB_TYPES_OUT ?= web/src/api/types.gen.ts
 
 .PHONY: web-types web-types-check

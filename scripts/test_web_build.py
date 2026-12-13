@@ -31,7 +31,8 @@ class WebBuildTest(unittest.TestCase):
         self.assertIn("FROM node:%s-alpine" % MISE["node"], DOCKERFILE)
         for name, text in WORKFLOWS.items():
             versions = re.findall(r"node-version: (\S+)", text)
-            self.assertEqual(versions, [MISE["node"]], name)
+            self.assertTrue(versions, name)
+            self.assertEqual(set(versions), {MISE["node"]}, name)
 
     def test_workflows_install_pnpm_before_verify(self):
         for name, text in WORKFLOWS.items():
@@ -39,6 +40,10 @@ class WebBuildTest(unittest.TestCase):
             self.assertIn("package_json_file: web/package.json", text, name)
             self.assertLess(text.index("pnpm/action-setup@"), text.index("run: make verify"), name)
             self.assertLess(text.index("actions/setup-node@"), text.index("run: make verify"), name)
+
+    def test_playwright_is_pinned_to_one_version(self):
+        # The browser build `playwright install` downloads follows this version.
+        self.assertRegex(PACKAGE["devDependencies"]["@playwright/test"], r"^\d+\.\d+\.\d+$")
 
     def test_image_builds_the_frontend_before_go(self):
         self.assertLess(DOCKERFILE.index("pnpm build"), DOCKERFILE.index("go build"))
