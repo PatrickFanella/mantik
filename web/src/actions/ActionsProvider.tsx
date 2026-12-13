@@ -2,6 +2,7 @@
 // the whole app. Sections read their actions and run them through
 // useActions().
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { tabs } from "@/layout/tabs";
 import { toneClass } from "@/table/DataTable";
@@ -47,6 +48,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export function ActionsProvider({ children }: { children: ReactNode }) {
   const { tab, section } = useParams({ strict: false }) as { tab?: string; section?: string };
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const actions = actionsFor(tab, section);
   const [selected, select] = useState<Row>();
   const [layer, setLayer] = useState<Layer>();
@@ -65,11 +67,13 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [notice]);
 
+  // Every read the open page has is read again.
+  const reload = useCallback(() => void queryClient.invalidateQueries(), [queryClient]);
   const openPage = useCallback((to: Destination) => void navigate({ to: "/$tab/$section", params: { tab: to.tab, section: to.section }, search: to.search }), [navigate]);
   const ask = useCallback((form: Ask) => setLayer({ kind: "ask", form }), []);
   // The path is in the URL, so Back returns to the section that opened it.
   const openRecords = useCallback((path: string) => openPage({ tab: "records", section: "list", search: { path } }), [openPage]);
-  const context = useCallback((row?: Row): ActionContext => ({ row, say, go: openPage, ask, openRecords }), [say, openPage, ask, openRecords]);
+  const context = useCallback((row?: Row): ActionContext => ({ row, say, go: openPage, ask, openRecords, reload }), [say, openPage, ask, openRecords, reload]);
 
   const run = useCallback(
     (action: Action, row?: Row) => {
@@ -104,6 +108,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
 
   const pick = (c: PaletteChoice) => {
     setLayer(undefined);
+    if (c.kind === "stock") {
+      setLayer({ kind: "stock" });
+      return;
+    }
     if (c.kind === "action" && c.here) {
       perform(c.action, selected);
       return;

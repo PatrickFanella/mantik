@@ -28,6 +28,9 @@ export interface ActionContext {
   /** say shows a line at the foot of the page, like the terminal app's status
    * line. */
   say: (text: string, tone?: Tone) => void;
+  /** reload reads the open section again, as the terminal app's refresh
+   * after an action does. */
+  reload?: () => void;
   /** openRecords opens a service path in Records › Opened, as the terminal
    * app's openRecords does. */
   openRecords: (path: string) => void;
