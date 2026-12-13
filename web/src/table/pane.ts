@@ -2,6 +2,9 @@
 // (internal/cli/tui.go): columns, rows of plain cells each with one tone, and
 // what each row opens to. A later section ports its Go loader to a function
 // that returns a Pane.
+import type { stockLink } from "@/lib/stock";
+import { jsonTime } from "@/lib/fields";
+import { shortTime } from "@/lib/time";
 
 /** Tone carries the terminal app's meaning; colours come from the theme. */
 export type Tone = "none" | "dim" | "good" | "bad" | "warn";
@@ -11,6 +14,9 @@ export interface Cell {
   tone?: Tone;
   /** num sorts the column numerically, as Go's numeric cells do. */
   num?: number;
+  /** stocks makes the cell's text a link to each stock's page, in order. The
+   * text still says them, for the filter and the sort. */
+  stocks?: string[];
 }
 
 export interface Column {
@@ -28,21 +34,54 @@ export interface Column {
  * optional heading, drawn by the generic field viewer. */
 export interface Detail {
   title: string;
+  /** stocks are linked to their pages above the parts. */
+  stocks?: string[];
   parts: { heading?: string; value: unknown }[];
+  /** stock is a symbol whose page (/stocks/<symbol>) the row opens to. */
+  stock?: string;
 }
+
+/** Fact is one labelled line above a table or on a page, as the terminal
+ * app's factLines draw it. */
+export interface Fact {
+  label: string;
+  text: string;
+  tone?: Tone;
+}
+
+/** RowLink is where a row goes instead of opening its details. */
+export type RowLink = ReturnType<typeof stockLink>;
 
 export interface Row {
   /** key names the row in the URL (row=<key>). */
   key: string;
   cells: Cell[];
   detail?: Detail;
+  /** link makes the row a link: its first cell is the anchor, and pressing
+   * the row follows it. */
+  link?: RowLink;
 }
+
+/** HeadLine is one line above the table, as pieces that each have a tone. */
+export type HeadLine = { text: string; tone?: Tone }[];
 
 export interface Pane {
   columns: Column[];
   rows: Row[];
+  /** head is what the terminal app draws above the table: facts about the rows as a whole. */
+  head?: Fact[];
   /** empty is said instead of a table without rows. */
   empty: string;
+  /** headLines is what the section says above the table, rows or not, as
+   * lines of toned pieces rather than labelled facts. */
+  headLines?: HeadLine[];
+}
+
+/** timeCell is the terminal app's timeCell: a dim time that sorts by its
+ * second. A missing or unreadable time is Go's zero time, "—". */
+export function timeCell(iso: string | undefined, now: Date): Cell {
+  const t = (iso === undefined ? undefined : jsonTime(iso)) ?? new Date("0001-01-01T00:00:00Z");
+  return { text: shortTime(t, now), tone: "dim", num: Math.floor(t.getTime() / 1000) };
 }
 
 /** rowText is what the filter searches: the key and every cell. */
