@@ -3,6 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { builtSection, tabs } from "./layout/tabs";
 import { makeRouter } from "./router";
 
 function renderAt(url: string) {
@@ -38,11 +39,14 @@ describe("App", () => {
     expect(form?.getAttribute("action")).toBe("/sign-out");
   });
 
-  it("starts no network request on a section it has not built", async () => {
+  // The first section not built yet, so the test survives each section PR.
+  const unbuilt = tabs.flatMap((tab) => tab.sections.map((section) => ({ tab, section }))).find(({ tab, section }) => !builtSection(tab.id, section.id));
+  it.skipIf(!unbuilt)("starts no network request on a section it has not built", async () => {
+    const { tab, section } = unbuilt!;
     const fetch = vi.fn(() => Promise.reject(new Error("unexpected fetch")));
     vi.stubGlobal("fetch", fetch);
-    renderAt("/system/problems");
-    await screen.findByText("System › Problems is not in the web app yet.");
+    renderAt(`/${tab.id}/${section.id}`);
+    await screen.findByText(`${tab.title} › ${section.title} is not in the web app yet.`);
     expect(fetch).not.toHaveBeenCalled();
   });
 
