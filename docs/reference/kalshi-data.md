@@ -60,3 +60,137 @@ later work.
 
 Provider contracts: [public market-data quick start](https://docs.kalshi.com/getting_started/quick_start_market_data)
 and [market order book](https://docs.kalshi.com/api-reference/market/get-market-orderbook).
+
+## Public API spike (2026-12-13, issue #399)
+
+Every answer below comes from unauthenticated requests made on 2026-12-13 to
+`https://api.elections.kalshi.com/trade-api/v2`, plus the public docs at
+`docs.kalshi.com`. Raw responses stay outside Git. Requests were paced at
+about two a second.
+
+### 1. Trade prints per market
+
+Yes, and they carry the taker side. `GET /markets/trades?ticker=<market>&limit=1000`
+returns `trade_id`, `ticker`, `created_time`, `yes_price_dollars`,
+`no_price_dollars`, `count_fp`, `taker_side` (`yes` or `no`), `taker_outcome_side`,
+`taker_book_side` (`bid` or `ask`) and `is_block_trade`. Paging uses `cursor`;
+`min_ts` and `max_ts` also work without a ticker. One page held up to 1,000
+trades. A weather market had 46 trades over two days.
+
+History is deep but split. `GET /historical/cutoff` says trades before
+2026-10-14 leave `/markets/trades` and are served only by
+`GET /historical/trades?ticker=...`. That route is public too. It returned
+`HIGHCHI-21AUG19-T81` prints from 2021-08-18, the oldest market in the series.
+For maker fills (#409): the taker side lets us ask whether a resting bid or
+ask would have been hit at a price, but there is no queue position or order
+ID, so queue priority must be assumed, not measured.
+
+### 2. Settled markets, official result and pre-close price
+
+Yes. `GET /markets?status=settled&series_ticker=KXHIGHCHI&limit=1000` returned
+408 markets from 2026-10-07 to 2026-12-13. Each has `result` (`yes` or `no`),
+`settlement_value_dollars`, `expiration_value` (the observed temperature, such
+as `57.00`), `settlement_ts` and `last_price_dollars`. `last_price_dollars` is
+the last trade, not a price before close, so take pre-close prices from trades
+or candlesticks.
+
+Older settled markets are on `GET /historical/markets?series_ticker=KXHIGHCHI`
+with the same fields. It returned 9,727 Chicago markets from 2021-08-20 to
+2026-10-13 (7,846 no, 1,881 yes), ten pages of 1,000. The oldest tickers have
+no `KX` prefix (`HIGHCHI-21AUG19-T81`) yet match the series filter.
+
+Candlesticks work without credentials:
+`GET /series/KXHIGHCHI/markets/<ticker>/candlesticks?start_ts=&end_ts=&period_interval=60`
+gave 27 hourly rows for a market that settled on 2026-12-13. Intervals are 1,
+60 or 1440 minutes. Markets settled before the cutoff use
+`GET /historical/markets/<ticker>/candlesticks`; it gave hourly rows for a
+2021 market. Rows hold bid and ask open, high, low and close, volume and open
+interest. Price fields are null in hours with no trade.
+
+### 3. Mutual exclusivity and fees
+
+`GET /events/KXHIGHCHI-26DEC14` returns `mutually_exclusive: true` and
+`collateral_return_type: "MECNET"`. The docs say true means at most one market
+in the event can resolve yes. A false value does not by itself mean there is
+no netting; read `collateral_return_type` (`DIRECNET` is directional netting).
+The event response has no fee fields in this case. The event schema has
+`fee_type_override` and `fee_multiplier_override` fields for events that
+override their series; they were absent here.
+
+Fees sit on the series. `GET /series/KXHIGHCHI` returns `fee_type: "quadratic"`
+and `fee_multiplier: 1`. `KXHIGHNY`, `KXBTCD` and `KXINXU` are the same. The
+documented fee types are `quadratic`, `quadratic_with_maker_fees`,
+`quadratic_with_combo_maker_fees` and `flat`. The numbers are in Kalshi's fee
+schedule PDF, which `fee_type` points to, not in the API. A `quadratic` series
+has no maker fee. A `quadratic_with_maker_fees` series does, and the API does
+not state its rate. `GET /series/fee_changes?series_ticker=...&show_historical=true`
+returned no scheduled changes for `KXHIGHCHI`. Authenticated fills carry
+`maker_fees_dollars`; there is no public equivalent.
+
+### 4. Netting of YES and NO
+
+Yes, within a market. The docs describe a position as one signed number:
+positive for YES, negative for NO, zero for none. A position transfer note
+says opposite positions "net like a trade". Collateral-return netting across
+the markets of one event is separate: it needs `collateral_return_type`
+`MECNET` or `DIRECNET` on the event and netting enabled on the trading
+account (`GET /portfolio/subaccounts/netting`, authenticated). The simulated
+book should hold one signed position per market and not model cross-market
+collateral return unless a later issue asks for it.
+
+### 5. Unauthenticated rate limits
+
+Kalshi publishes no number. `docs.kalshi.com/getting_started/rate_limits` says
+only that unauthenticated public requests have separate limits, and to back
+off on 429. The responses carry headers: `/markets/trades` and the candlestick
+route showed `X-RateLimit-Limit: 600`, `X-RateLimit-Cost: 50` and
+`X-RateLimit-Reset: 0.25`. The `/historical/trades` and `/search/tags_by_categories`
+requests cost 10. Docs say public endpoints charge the IP's budget and that
+cacheable responses carry no headers. From a short burst of 16 back-to-back
+trade requests, none returned 429 and the bucket refilled within a second.
+That is consistent with about 12 requests of cost 50 at once and about 200
+tokens a second, but it is inferred, not documented. Keep collection to a few
+requests a second and back off on 429.
+
+### 6. Categories
+
+Series carry `category` and `tags`. `GET /series?category=Climate%20and%20Weather`
+returned 624 series and `category=Economics` 1,026 (one unfiltered pass
+counted 936 for Economics, so a series can list more than one category in its
+`categories` array). `GET /series` with no filter returned 17,890 series in
+one response with no cursor, spread over 20 categories, including Financials
+(1,701), Economics, Climate and Weather, Crypto (326) and Commodities (156).
+`GET /search/tags_by_categories` lists the tags under each category (for
+example Daily temperature under Climate and Weather). A scope such as
+"weather, economics, financials" is three `category` queries. Category names
+contain spaces and must be URL-encoded.
+
+### 7. Rows a day for the weather series
+
+A Chicago event has 6 markets and is open for about two days (opens 15:00 UTC
+two days before the date, closes at local midnight). Two events overlap, so
+`KXHIGHCHI` shows 12 open markets and `KXHIGHNY` also 12 (2026-12-13). Together
+that is 24 open markets.
+
+Assumption: one book row per open market per collection cycle. That gives
+576 rows a day at hourly cycles and 2,304 a day at 15-minute cycles. Each row
+is one `orderbook_fp` response.
+
+Trades. Complete events: Chicago 2026-12-11 had 3,477 trades and 2026-12-12 had
+2,808; New York had 7,082 and 8,601. One new event appears per city per day,
+so a day adds about 3,000 Chicago and 8,000 New York trades, roughly 11,000
+trade rows for the two series, which is about 11 pages of 1,000.
+
+### Effect on other issues
+
+- #408 and #409: public prints exist with taker side, so maker fills can be
+  simulated from them. Queue position is not public.
+- #404 and #416: official results and five years of settled markets are
+  public, but anything settled before the cutoff (2026-10-14 now, moving
+  forward) is read from `/historical/*`. Collectors must read both.
+- #417: the event states `mutually_exclusive` and `collateral_return_type`.
+- #412: use the price from trades or candlesticks, not `last_price_dollars`.
+
+Sources: [rate limits](https://docs.kalshi.com/getting_started/rate_limits),
+[historical data](https://docs.kalshi.com/getting_started/historical_data),
+[OpenAPI spec](https://docs.kalshi.com/openapi.yaml).
