@@ -282,6 +282,9 @@ is only a placeholder page in a binary built without it.
 In Portfolio, Holdings and Orders show the configured Alpaca paper account.
 They flag a selected paper book that uses a different account. Choosing a
 book changes the book, fills and deposits views.
+The [main portfolio overview](docs/reference/web-app.md#main-portfolio-overview)
+shows commitments, deficits and allocation reasons for a separately configured
+pair of paper books. It grants no spending authority.
 
 ### Checks
 
