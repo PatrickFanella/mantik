@@ -73,6 +73,10 @@ The [prospective stock report](docs/research/natural-stock-coverage.md) covers t
   persistent order brakes. Policy `backtest-gate-v3` scores one pooled record
   with a Newey-West alpha test against a declared, possibly composite,
   benchmark over the dated T-bill rate.
+- [Paper position reviews](docs/reference/position-review.md#durable-paper-reviews)
+  retain each prospective plan, actual fills, next deadline and pending
+  reductions across restarts. This internal API runs independently of models
+  and outcome evaluation. It starts no supervisor and submits no orders.
 - **Multi-leg paper orders**: the [durable options lifecycle](docs/reference/alpaca-mleg-paper.md)
   requires an explicit versioned paper atomic-net-premium contract, admits up to
   four protected option legs against dedicated local funding, and reconciles
