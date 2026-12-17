@@ -319,6 +319,10 @@ Retention does not cover assessments or decision reviews; they keep their
 working limits. The retention worker grants no admission, execution or
 qualification authority.
 
+History checks refuse in-window spin-offs and unit splits by default. The
+[distribution review](docs/reference/theory-check.md) describes the evidence
+needed to exclude an unaffected holder.
+
 ## Deploy
 
 The Dockerfile builds a static `mantik` binary on Alpine and runs `serve` as a
