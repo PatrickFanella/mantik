@@ -151,7 +151,7 @@ type projection struct {
 
 func (s *projection) fill(b Binding, f Effect, at time.Time) error {
 	if s.Settled != 0 || !identifier(f.ID) || s.seen[f.ID] || !identifier(f.Source) || f.At.IsZero() ||
-		f.At.Before(s.LastFillAt) || f.AvailableAt.Before(s.available) ||
+		b.StockNanos == 0 && f.At.Before(s.LastFillAt) || f.AvailableAt.Before(s.available) ||
 		f.AvailableAt.Before(f.At) || f.AvailableAt.After(at) {
 		return ErrHistory
 	}
@@ -183,7 +183,7 @@ func (s *projection) fill(b Binding, f Effect, at time.Time) error {
 			}
 			s.Triggered = EntryOutsidePlan
 		}
-		if s.Entered == 0 {
+		if s.Entered == 0 || f.At.Before(s.FirstFillAt) {
 			s.FirstFillAt = f.At
 		}
 		s.Entered += f.Quantity
@@ -202,7 +202,10 @@ func (s *projection) fill(b Binding, f Effect, at time.Time) error {
 		s.Exited += f.Quantity
 		s.PendingExit -= f.Quantity
 	}
-	s.LastFillAt = f.At
+	// A delayed activity can predate a fill on a different order.
+	if f.At.After(s.LastFillAt) {
+		s.LastFillAt = f.At
+	}
 	return nil
 }
 
@@ -247,6 +250,28 @@ func (s *projection) step(b Binding, seq int, last time.Time, t Tick, effects []
 		if err := s.fill(b, f, t.At); err != nil {
 			return Record{}, err
 		}
+	}
+	// A stop or thesis invalidation can arrive while the buy is working.
+	// It authorizes cancellation only. Never price a sale from a pre-fill bid.
+	if b.StockNanos > 0 && s.Entered == 0 {
+		if t.Bid != (Quote{}) && !t.Bid.ObservedAt.After(b.Decision.At) ||
+			t.Signal != (Signal{}) && !t.Signal.ObservedAt.After(b.Decision.At) {
+			return Record{}, ErrHistory
+		}
+		if err := s.observe(b.Plan, t); err != nil {
+			return Record{}, err
+		}
+		switch {
+		case t.Bid != (Quote{}) && t.Bid.BidMicros <= b.Plan.StopMicros:
+			s.Triggered = Stop
+		case t.Signal.State == "invalidated":
+			s.Triggered = Invalidation
+		default:
+			return Record{}, ErrHistory
+		}
+		r.Position = s.Position
+		r.Result = Result{Action: Unavailable, Reason: "no_position", Protection: s.Triggered}
+		return r, nil
 	}
 	if s.Entered == 0 || s.Open() == 0 && (t.Bid != (Quote{}) || t.Signal != (Signal{})) {
 		return Record{}, ErrHistory
